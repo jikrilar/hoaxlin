@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Datasets\Pages;
 
+use App\Filament\Actions\ImportCurationCsvAction;
 use App\Filament\Resources\Datasets\DatasetResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -16,6 +17,7 @@ class ListDatasets extends ListRecords
     {
         return [
             CreateAction::make(),
+            ImportCurationCsvAction::make(),
         ];
     }
 }

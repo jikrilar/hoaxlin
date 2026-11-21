@@ -47,6 +47,7 @@ final class MonitoringPresentation
             'submission_retried' => 'Pemeriksaan dicoba ulang',
             'feedback_reviewed' => 'Umpan balik ditinjau',
             'table_exported' => 'Tabel diekspor',
+            'curation_imported' => 'Impor Data Kurasi',
             default => 'Tindakan tidak dikenali',
         };
     }
@@ -55,7 +56,7 @@ final class MonitoringPresentation
     {
         return match ($state) {
             'delete' => 'danger',
-            'update', 'dataset_updated', 'user_updated', 'system_configuration_updated', 'submission_retried', 'feedback_reviewed' => 'warning',
+            'update', 'dataset_updated', 'user_updated', 'system_configuration_updated', 'submission_retried', 'feedback_reviewed', 'curation_imported' => 'warning',
             'create', 'login' => 'success',
             default => 'gray',
         };
@@ -69,6 +70,7 @@ final class MonitoringPresentation
             'submission_retried' => Heroicon::OutlinedArrowPath,
             'feedback_reviewed' => Heroicon::OutlinedCheckCircle,
             'table_exported' => Heroicon::OutlinedArrowDownTray,
+            'curation_imported' => Heroicon::OutlinedArrowUpTray,
             'delete' => Heroicon::OutlinedTrash,
             'login' => Heroicon::OutlinedShieldCheck,
             default => Heroicon::OutlinedQuestionMarkCircle,
