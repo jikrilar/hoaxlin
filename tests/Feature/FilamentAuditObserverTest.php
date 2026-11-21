@@ -108,8 +108,11 @@ class FilamentAuditObserverTest extends TestCase
 
         $this->assertSame('hoax', $changes['label']);
         $this->assertSame($admin->id, $changes['verified_by']);
-        $this->assertSame(self::REDACTED, $changes['text']);
-        $this->assertSame(self::REDACTED, $changes['source']);
+        // T4.1 narrowed the dataset allowlist to operational fields: free text and
+        // source are not listed at all, which is stronger than redacting them.
+        $this->assertArrayNotHasKey('text', $changes);
+        $this->assertArrayNotHasKey('source', $changes);
+        $this->assertArrayNotHasKey('content_hash', $changes);
         $this->assertStringNotContainsString($secret, json_encode($log->metadata, JSON_THROW_ON_ERROR));
         $this->assertSame($admin->id, $log->admin_id);
         $this->assertSame('update', $log->action);

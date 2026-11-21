@@ -30,13 +30,13 @@ class DatasetForm
                     ])
                     ->columnSpanFull(),
                 Section::make('Label, sumber, dan verifier')
-                    ->description('Label katalog adalah catatan kurasi. Meragukan pada katalog bukan kelas training aktif BERT.')
+                    ->description('Label Data Kurasi adalah catatan kurasi. Meragukan pada Data Kurasi bukan kelas training aktif BERT.')
                     ->schema([
                         Select::make('label')
-                            ->label('Label katalog')
+                            ->label('Label Data Kurasi')
                             ->options(DatasetResource::labelOptions())
                             ->required()
-                            ->validationMessages(['required' => 'Pilih label katalog.', 'in' => 'Pilih label katalog yang tersedia.']),
+                            ->validationMessages(['required' => 'Pilih label Data Kurasi.', 'in' => 'Pilih label Data Kurasi yang tersedia.']),
                         TextInput::make('source')
                             ->label('Sumber')
                             ->required()
@@ -54,7 +54,7 @@ class DatasetForm
                             ->searchable()
                             ->preload()
                             ->nullable()
-                            ->helperText('Opsional. Hanya akun administrator yang dapat dipilih sebagai verifier katalog.')
+                            ->helperText('Opsional. Hanya akun administrator yang dapat dipilih sebagai verifier Data Kurasi.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2)

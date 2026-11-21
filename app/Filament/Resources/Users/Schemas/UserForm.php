@@ -36,7 +36,7 @@ class UserForm
                     ->schema([
                         Toggle::make('is_admin')
                             ->label('Administrator')
-                            ->helperText('Peran tidak dapat diturunkan selama akun masih menjadi verifier katalog dataset.'),
+                            ->helperText('Peran tidak dapat diturunkan selama akun masih menjadi verifier Data Kurasi.'),
                         TextEntry::make('email_verified_at')
                             ->label('Email diverifikasi')
                             ->dateTime('d/m/Y H:i')

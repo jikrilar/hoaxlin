@@ -17,9 +17,9 @@ class DatasetInfolist
                     TextEntry::make('text')->label('Teks lengkap')->extraAttributes(['class' => 'whitespace-pre-line'])->columnSpanFull(),
                 ])->columnSpanFull(),
                 Section::make('Label, sumber, dan verifier')
-                    ->description('Label katalog adalah catatan kurasi. Meragukan pada katalog bukan kelas training aktif BERT.')
+                    ->description('Label Data Kurasi adalah catatan kurasi. Meragukan pada Data Kurasi bukan kelas training aktif BERT.')
                     ->schema([
-                        TextEntry::make('label')->label('Label katalog')->formatStateUsing(DatasetResource::labelText(...)),
+                        TextEntry::make('label')->label('Label Data Kurasi')->formatStateUsing(DatasetResource::labelText(...)),
                         TextEntry::make('source')->label('Sumber')->placeholder('Sumber belum tercatat'),
                         TextEntry::make('verifier.name')->label('Diverifikasi oleh')->placeholder('Belum diverifikasi'),
                         TextEntry::make('created_at')->label('Dibuat')->dateTime('d/m/Y H:i'),

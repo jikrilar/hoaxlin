@@ -463,15 +463,22 @@ Berlaku untuk Pemeriksaan, Umpan Balik, Pengguna, Log Admin, Versi Model, Data K
 **Aturan kelayakan data latih (kontrak):** baris Data Kurasi **layak dilatih** bila `label ∈ {valid, hoax}` **dan** `verified_by IS NOT NULL`. Label `meragukan` tetap boleh ada di katalog sebagai catatan kurasi tetapi **tidak pernah diekspor** untuk pelatihan (sejalan dengan `BertCsvValidator`).
 
 ### T4.1 (M) Skema Data Kurasi
-- [ ] Migrasi **additive & reversible** pada `datasets`:
+- [x] Migrasi **additive & reversible** pada `datasets`:
   - `origin` string/enum: `manual|import|feedback` (default `manual`)
   - `feedback_id` nullable FK → `feedback` (`nullOnDelete`), `submission_id` nullable FK → `submissions` (`nullOnDelete`)
   - `content_hash` char(64) nullable + **unique index** (SHA-256 dari teks yang dinormalisasi: Unicode NFKC, trim, spasi ruas dipadatkan, huruf kecil)
   - `verified_at` nullable timestamp
-- [ ] **Backfill** `content_hash` untuk baris lama secara chunked di dalam migrasi (atau command terpisah yang aman diulang). Tangani duplikat lama: laporkan, jangan hapus otomatis; bila ada duplikat yang membuat unique index gagal, hentikan dan laporkan ke pemilik (Lampiran E-6).
-- [ ] Model `Dataset`: isi hash saat `saving`; scope `trainable()` (aturan kelayakan), `needsVerification()`; pertahankan validasi `verified_by` = admin dan relasi `verifier`. Perbarui `DatasetFactory`, `DatasetSeeder` (tetap berjalan; `AdminLogSeeder` tidak boleh rusak), `FilamentAuditObserver` allowlist (kolom baru **tanpa** menyalin teks bebas ke log), `MonitoringPresentation`.
-- [ ] Ganti nama kelas/teks UI dari "katalog dataset" ke "Data Kurasi" (label sudah di T1.6). Tambahkan komentar kode yang membedakan **tabel `datasets`** dari **disk `datasets`** (pelatihan) untuk mencegah salah paham.
+  - `2026_11_21_000001_add_curation_provenance_to_datasets_table.php`; `origin` juga diindeks untuk filter tab T4.4.
+- [x] **Backfill** `content_hash` untuk baris lama secara chunked di dalam migrasi (atau command terpisah yang aman diulang). Tangani duplikat lama: laporkan, jangan hapus otomatis; bila ada duplikat yang membuat unique index gagal, hentikan dan laporkan ke pemilik (Lampiran E-6).
+  - Backfill chunked 500 baris di dalam migrasi; mengumpulkan id per hash lalu melempar `RuntimeException` berisi hash + id bila ada duplikat, **sebelum** unique index dibuat. Diverifikasi manual pada data lama: 2 baris unik → berhasil; 2 baris duplikat (beda spasi/kapital) → migrasi berhenti dan kedua baris tetap ada.
+- [x] Model `Dataset`: isi hash saat `saving`; scope `trainable()` (aturan kelayakan), `needsVerification()`; pertahankan validasi `verified_by` = admin dan relasi `verifier`. Perbarui `DatasetFactory`, `DatasetSeeder` (tetap berjalan; `AdminLogSeeder` tidak boleh rusak), `FilamentAuditObserver` allowlist (kolom baru **tanpa** menyalin teks bebas ke log), `MonitoringPresentation`.
+  - `App\Support\CurationTextNormalizer` (NFKC + zero-width + spasi + lowercase) **terpisah** dari `TextNormalizer` agar cache key pipeline classifier tidak berubah. `verified_at` mengikuti `verified_by` (diisi saat verifier ditetapkan, dikosongkan saat dilepas). Factory: `unique()` text + state `import()`, `fromFeedback()`, `verifiedBy()`. `DatabaseSeeder` penuh dijalankan: 12 baris, 12 hash, 12 `verified_at`, `AdminLogSeeder` tetap jalan. Allowlist audit dipersempit ke field operasional: `text`, `source`, `content_hash` tidak lagi muncul (lebih kuat daripada redaksi).
+- [x] Ganti nama kelas/teks UI dari "katalog dataset" ke "Data Kurasi" (label sudah di T1.6). Tambahkan komentar kode yang membedakan **tabel `datasets`** dari **disk `datasets`** (pelatihan) untuk mencegah salah paham.
+  - Teks diganti di form, infolist, tabel, halaman edit, `UserForm`, dan pesan validasi model (`User` + test terkait). Docblock `Dataset` menyatakan eksplisit perbedaan tabel vs disk.
 - **Test:** hash konsisten untuk teks setara (spasi/kapital), duplikat ditolak, scope `trainable()`, FK null-on-delete, rollback migrasi.
+  - `tests/Feature/DatasetSchemaTest.php` (13 test) mencakup semua itu plus NFKC, backfill duplikat, invariant verifier admin, dan audit allowlist. Suite penuh 1057 lulus.
+- **Bukti:** `tests/Feature/DatasetSchemaTest.php`, `tests/Feature/FilamentAuditObserverTest.php` (allowlist diperbarui).
+- **Catatan agent:** test lama `FilamentAuditObserverTest` menegaskan `text`/`source` muncul sebagai `[nilai disembunyikan]`; allowlist baru menghilangkannya sepenuhnya. Assertion diubah menjadi "tidak ada key" — lebih ketat, bukan pelonggaran.
 
 ### T4.2 (M) Impor CSV massal ke Data Kurasi
 - [ ] Aksi header "Impor CSV" pada daftar Data Kurasi: unggah → **pratinjau/dry-run** ("N baris valid, X duplikat, Y ditolak + alasan") → konfirmasi → simpan. Besar file/baris dibatasi dari config (reuse `services.bert.max_train_csv_bytes` atau config baru `curation.*`); proses antrean bila besar.

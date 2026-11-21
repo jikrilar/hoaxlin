@@ -133,7 +133,7 @@ class AdminUsersResourceTest extends TestCase
             $this->fail('A verifier must not be demoted.');
         } catch (ValidationException $exception) {
             $this->assertSame(
-                'Administrator masih tercatat sebagai verifier katalog dataset.',
+                'Administrator masih tercatat sebagai verifier Data Kurasi.',
                 $exception->errors()['is_admin'][0],
             );
         }
@@ -213,7 +213,7 @@ class AdminUsersResourceTest extends TestCase
         Dataset::factory()->create(['verified_by' => $verifier->id]);
         Livewire::test(EditUser::class, ['record' => $verifier->getRouteKey()])->fillForm(['is_admin' => false])
             ->call('save')->assertHasFormErrors(['is_admin'])
-            ->assertSee('Administrator masih tercatat sebagai verifier katalog dataset.');
+            ->assertSee('Administrator masih tercatat sebagai verifier Data Kurasi.');
         $this->assertTrue($verifier->fresh()->is_admin);
         $this->assertDatabaseHas('datasets', ['verified_by' => $verifier->id]);
     }

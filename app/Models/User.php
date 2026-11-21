@@ -52,7 +52,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
             if ($isBeingDemoted && $user->verifiedDatasets()->exists()) {
                 throw ValidationException::withMessages([
-                    'is_admin' => 'Administrator masih tercatat sebagai verifier katalog dataset.',
+                    'is_admin' => 'Administrator masih tercatat sebagai verifier Data Kurasi.',
                 ]);
             }
         });

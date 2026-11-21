@@ -19,7 +19,7 @@ class EditDataset extends EditRecord
             ViewAction::make(),
             DeleteAction::make()
                 ->modalHeading('Hapus data kurasi ini?')
-                ->modalDescription('Data akan dihapus dari katalog. Tindakan ini tidak dapat dibatalkan dan tidak melatih ulang atau mengganti model BERT aktif.')
+                ->modalDescription('Data akan dihapus dari Data Kurasi. Tindakan ini tidak dapat dibatalkan dan tidak melatih ulang atau mengganti model BERT aktif.')
                 ->modalSubmitActionLabel('Hapus data kurasi'),
         ];
     }

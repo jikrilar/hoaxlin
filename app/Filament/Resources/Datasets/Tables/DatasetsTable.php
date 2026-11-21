@@ -20,13 +20,13 @@ class DatasetsTable
         return $table
             ->columns([
                 TextColumn::make('text')->label('Cuplikan teks')->limit(70)->searchable()->wrap(),
-                TextColumn::make('label')->label('Label katalog')->badge()->icon(fn (?string $state) => ReadOnlyPresentation::labelIcon($state))->color(fn (?string $state): string => ReadOnlyPresentation::labelColor($state))->formatStateUsing(DatasetResource::labelText(...))->sortable(),
+                TextColumn::make('label')->label('Label Data Kurasi')->badge()->icon(fn (?string $state) => ReadOnlyPresentation::labelIcon($state))->color(fn (?string $state): string => ReadOnlyPresentation::labelColor($state))->formatStateUsing(DatasetResource::labelText(...))->sortable(),
                 TextColumn::make('source')->label('Sumber')->limit(80)->searchable()->sortable()->placeholder('Sumber belum tercatat')->wrap()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('verifier.name')->label('Diverifikasi oleh')->placeholder('Belum diverifikasi')->wrap(),
                 TextColumn::make('created_at')->label('Dibuat')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->filters([
-                SelectFilter::make('label')->label('Label katalog')->options(DatasetResource::labelOptions()),
+                SelectFilter::make('label')->label('Label Data Kurasi')->options(DatasetResource::labelOptions()),
                 SelectFilter::make('verified_by')
                     ->label('Verifikasi')
                     ->relationship(
@@ -45,7 +45,7 @@ class DatasetsTable
                 DeleteBulkAction::make()
                     ->label('Hapus data kurasi terpilih')
                     ->modalHeading('Hapus data kurasi terpilih?')
-                    ->modalDescription(fn (DeleteBulkAction $action): string => 'Anda memilih '.$action->getSelectedRecordsQuery()->count().' data kurasi. Data akan dihapus dari katalog. Tindakan ini tidak dapat dibatalkan dan tidak melatih ulang atau mengganti model BERT aktif.')
+                    ->modalDescription(fn (DeleteBulkAction $action): string => 'Anda memilih '.$action->getSelectedRecordsQuery()->count().' data kurasi. Data akan dihapus dari Data Kurasi. Tindakan ini tidak dapat dibatalkan dan tidak melatih ulang atau mengganti model BERT aktif.')
                     ->modalSubmitActionLabel('Hapus data kurasi terpilih'),
             ])
             ->defaultSort('created_at', 'desc')
