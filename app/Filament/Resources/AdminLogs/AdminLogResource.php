@@ -59,6 +59,7 @@ class AdminLogResource extends Resource
                     'feedback_reviewed' => 'Umpan balik ditinjau',
                     'table_exported' => 'Tabel diekspor',
                     'curation_imported' => 'Impor Data Kurasi',
+                    'feedback_curated' => 'Umpan balik dikurasi',
                 ]),
             ])
             ->filtersLayout(FiltersLayout::AboveContent)

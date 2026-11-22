@@ -41,9 +41,11 @@ final class FeedbackReview
      * Claim one row without writing an audit entry.
      *
      * Bulk review uses this so the whole action produces a single audit row
-     * instead of one per record.
+     * instead of one per record. Promotion to Data Kurasi uses it for the same
+     * reason: the admin already recorded the stronger fact (a curated row), and a
+     * second "reviewed" line would only duplicate it.
      */
-    private function claim(Feedback $feedback): bool
+    public function claim(Feedback $feedback): bool
     {
         $admin = auth()->user();
 
