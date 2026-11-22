@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Datasets\Tables;
 
+use App\Filament\Actions\VerifyCurationBulkAction;
 use App\Filament\Resources\Datasets\DatasetResource;
 use App\Filament\Support\ReadOnlyPresentation;
 use Filament\Actions\DeleteBulkAction;
@@ -27,6 +28,13 @@ class DatasetsTable
             ])
             ->filters([
                 SelectFilter::make('label')->label('Label Data Kurasi')->options(DatasetResource::labelOptions()),
+                SelectFilter::make('origin')
+                    ->label('Asal data')
+                    ->options([
+                        'manual' => 'Ditambahkan manual',
+                        'import' => 'Impor CSV',
+                        'feedback' => 'Umpan balik pengguna',
+                    ]),
                 SelectFilter::make('verified_by')
                     ->label('Verifikasi')
                     ->relationship(
@@ -42,6 +50,8 @@ class DatasetsTable
                 EditAction::make()->label('Ubah'),
             ])
             ->toolbarActions([
+                VerifyCurationBulkAction::verify(),
+                VerifyCurationBulkAction::changeLabel(),
                 DeleteBulkAction::make()
                     ->label('Hapus data kurasi terpilih')
                     ->modalHeading('Hapus data kurasi terpilih?')

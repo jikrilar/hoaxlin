@@ -60,6 +60,8 @@ class AdminLogResource extends Resource
                     'table_exported' => 'Tabel diekspor',
                     'curation_imported' => 'Impor Data Kurasi',
                     'feedback_curated' => 'Umpan balik dikurasi',
+                    'curation_verified' => 'Data kurasi diverifikasi',
+                    'curation_label_changed' => 'Label data kurasi diubah',
                 ]),
             ])
             ->filtersLayout(FiltersLayout::AboveContent)

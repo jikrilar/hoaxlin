@@ -27,6 +27,8 @@ class Dataset extends Model
 
     public const ORIGINS = ['manual', 'import', 'feedback'];
 
+    public const LABELS = ['valid', 'hoax', 'meragukan'];
+
     /**
      * @var list<string>
      */
