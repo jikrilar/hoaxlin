@@ -93,7 +93,7 @@ class AdminSubmissionSecurityTest extends TestCase
             ->assertSee('Prediksi model: Valid')
             ->assertSee('12,5%')
             ->assertSee('indobert-hoax-v1.0.0')
-            ->assertSee('Record classifier pada submission selesai')
+            ->assertSee('Hasil model pada pemeriksaan yang selesai')
             ->assertSee('Penjelasan tidak tersedia.');
     }
 

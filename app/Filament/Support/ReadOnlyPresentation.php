@@ -13,9 +13,9 @@ use Filament\Support\Icons\Heroicon;
 /** Presentation of persisted admin records; never changes pipeline state. */
 final class ReadOnlyPresentation
 {
-    public const RESULT_NOTICE = 'Hasil merupakan prediksi model, bukan verifikasi kebenaran yang definitif. Record classifier dapat tersedia sebelum submission selesai.';
+    public const RESULT_NOTICE = 'Hasil merupakan prediksi model, bukan verifikasi kebenaran yang definitif. Hasil model dapat tersedia sebelum pemeriksaan selesai.';
 
-    public const FEEDBACK_NOTICE = 'Penilaian diberikan oleh pengguna terhadap prediksi model. Feedback bukan verifikasi fakta dan tidak otomatis mengubah label classifier.';
+    public const FEEDBACK_NOTICE = 'Penilaian diberikan oleh pengguna terhadap prediksi model. Umpan balik bukan verifikasi fakta dan tidak otomatis mengubah label model.';
 
     public static function status(?string $state): string
     {
@@ -35,14 +35,14 @@ final class ReadOnlyPresentation
             return DetectionPresentation::label($result->label)['text'];
         }
 
-        return $result === null ? 'Hasil belum tersedia' : 'Record classifier parsial; bukan hasil final';
+        return $result === null ? 'Hasil belum tersedia' : 'Hasil model sementara; bukan hasil final';
     }
 
     public static function resultContext(DetectionResult $record): string
     {
         return $record->submission !== null && DetectionPresentation::finalResult($record->submission, $record) !== null
-            ? 'Record classifier pada submission selesai'
-            : 'Record classifier parsial; bukan hasil final';
+            ? 'Hasil model pada pemeriksaan yang selesai'
+            : 'Hasil model sementara; bukan hasil final';
     }
 
     public static function resultLabel(DetectionResult $record): string

@@ -42,7 +42,7 @@ final class AddFeedbackToCurationAction
                     ->color('gray'),
                 Textarea::make('text')
                     ->label('Teks untuk Data Kurasi')
-                    ->helperText('Terisi dari teks yang dibaca classifier. Dapat diedit untuk menghapus data pribadi.')
+                    ->helperText('Terisi dari teks yang dibaca model analisis. Dapat diedit untuk menghapus data pribadi.')
                     ->default(fn (Feedback $record): string => app(FeedbackCuration::class)->sourceText($record))
                     ->required()
                     ->minLength(FeedbackCuration::MIN_TEXT_LENGTH)

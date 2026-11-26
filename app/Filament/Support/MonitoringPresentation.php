@@ -20,7 +20,7 @@ use Filament\Support\Icons\Heroicon;
 /** An explicit projection of operational data, never a dump of log payloads. */
 final class MonitoringPresentation
 {
-    public const EVENTS_NOTICE = 'Catatan tahap, hasil operasi, dan waktu pipeline. Status operasi bukan penilaian benar atau palsu atas informasi.';
+    public const EVENTS_NOTICE = 'Catatan tahap, hasil operasi, dan waktu pemeriksaan. Status operasi bukan penilaian benar atau palsu atas informasi.';
 
     public const LOGS_NOTICE = 'Catatan tindakan administrasi yang tersimpan, beserta target dan waktu operasi.';
 
