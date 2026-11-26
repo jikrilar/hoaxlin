@@ -565,7 +565,8 @@ Berlaku untuk Pemeriksaan, Umpan Balik, Pengguna, Log Admin, Versi Model, Data K
 
 ## TAHAP 5 — Verifikasi akhir dan serah terima
 
-- [ ] **T5.1 (M) Regresi penuh:** suite Laravel penuh (Docker target `test`), Pint (`--test`), `node --test tests/Frontend/*.test.mjs`, `npm run build`, pytest `bert-service` (`-m 'not release'`), pytest `rag-service`, `python -m unittest discover -s tests/rag -p 'test_*.py'`, validasi Compose. Laporkan hasil aktual, skip, warning, blocker di `reports/frontend-revamp/final.md`.
+- [x] **T5.1 (M) Regresi penuh:** suite Laravel penuh (Docker target `test`), Pint (`--test`), `node --test tests/Frontend/*.test.mjs`, `npm run build`, pytest `bert-service` (`-m 'not release'`), pytest `rag-service`, `python -m unittest discover -s tests/rag -p 'test_*.py'`, validasi Compose. Laporkan hasil aktual, skip, warning, blocker di `reports/frontend-revamp/final.md`.
+  - **Bukti:** [`reports/frontend-revamp/final.md`](reports/frontend-revamp/final.md). Laravel **1127 passed** (4 skipped, 25 warning), Pint PASS (343 file), frontend **124 passed**, `npm run build` PASS (3,08s), BERT **161 passed** (22 deselected), RAG **44 passed**, `tests/rag` **26 passed**, KB validator 61 dokumen, Compose config PASS. 0 gagal, 0 blocker.
 - [ ] **T5.2 (M) QA lintas perangkat:** screenshot "after-final" semua halaman publik & admin pada 375/768/1280; uji Chrome + satu browser lain; keyboard-only; zoom 200%; reduced-motion; pembaca layar pada halaman hasil & form.
 - [ ] **T5.3 (S) Audit istilah:** jalankan ulang grep Lampiran A (publik & admin); pastikan semua istilah teknis berpenjelasan.
 - [ ] **T5.4 (S) Audit keamanan UI:** form tunggal — CSRF, honeypot, CAPTCHA atomik, kuota; tidak ada URL publik untuk media/hasil; "Salin ringkasan" tanpa ID; log audit tanpa payload; unggahan CSV Data Kurasi hanya admin.
