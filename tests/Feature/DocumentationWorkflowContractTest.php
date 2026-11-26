@@ -86,15 +86,45 @@ class DocumentationWorkflowContractTest extends TestCase
     {
         $this->travelTo('2032-01-06 12:00:00');
         $this->get(route('kebijakan-privasi'))->assertOk()
-            ->assertSee('<time datetime="2026-10-14">14 Oktober 2026</time>', false)
-            ->assertDontSee('18 September 2026');
+            ->assertSee('<time datetime="2026-11-26">26 November 2026</time>', false)
+            ->assertDontSee('14 Oktober 2026');
+    }
+
+    public function test_privacy_copy_explains_curation_access_and_what_survives_account_deletion(): void
+    {
+        Http::preventStrayRequests();
+        $html = $this->get(route('kebijakan-privasi'))->assertOk()->getContent();
+        $dom = $this->dom($html);
+
+        $section = $dom->query('//section[.//h2[contains(., "Data kurasi untuk pelatihan")]]')->item(0);
+        $this->assertNotNull($section, 'privacy policy explains curation');
+        $text = trim(preg_replace('/\s+/u', ' ', $section->textContent));
+
+        // The promotion path is admin-triggered, not automatic.
+        $this->assertStringContainsString('tidak menjadi data pelatihan tanpa tindakan admin', $text);
+        // Source of the curated text and the admin's duty to strip personal data.
+        $this->assertStringContainsString('teks yang dibaca model analisis', $text);
+        $this->assertStringContainsString('menghapus data pribadi', $text);
+        // Label choice is explicit, and only verified valid/hoaks rows train.
+        $this->assertStringContainsString('memilih label secara eksplisit', $text);
+        $this->assertStringContainsString('Hanya baris berlabel valid atau hoaks yang sudah diverifikasi admin', $text);
+        // Access boundary: panel admin only.
+        $this->assertStringContainsString('hanya administrator', $text);
+        // What deletion does and does not remove.
+        $this->assertStringContainsString('tetap tersimpan sebagai salinan', $text);
+        $this->assertStringContainsString('tautan ke umpan balik dan pemeriksaan sumbernya dikosongkan', $text);
+        $this->assertStringContainsString('tidak lagi dihitung sebagai terverifikasi', $text);
+        // No overclaim that deletion scrubs every copy.
+        $this->assertStringNotContainsString('seluruh salinan', $text);
+
+        Http::assertNothingSent();
     }
 
     public function test_privacy_copy_preserves_actual_data_provider_access_and_deletion_boundaries(): void
     {
         Http::preventStrayRequests();
         $this->get(route('kebijakan-privasi'))->assertOk()
-            ->assertSeeInOrder(['Data yang diproses', 'Pemrosesan dan layanan pendukung', 'Penyimpanan dan akses', 'Retensi media dan data lain', 'Pilihan akun dan penghapusan', 'Pembaruan kebijakan'])
+            ->assertSeeInOrder(['Data yang diproses', 'Pemrosesan dan layanan pendukung', 'Penyimpanan dan akses', 'Retensi media dan data lain', 'Data kurasi untuk pelatihan', 'Pilihan akun dan penghapusan', 'Pembaruan kebijakan'])
             ->assertSee('kata sandi yang disimpan sebagai hash')->assertSee('verifikasi dan pemulihan kata sandi')
             ->assertSee('file media untuk transkripsi')->assertSee('teks untuk terjemahan Inggris ke Indonesia')
             ->assertSee('prediksi, cuplikan teks, dan referensi')->assertSee('tidak berlangsung hanya di perangkatmu')

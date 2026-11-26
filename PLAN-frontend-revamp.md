@@ -623,7 +623,7 @@ git diff --check
 |---|---|---|
 | E-1 | Nama pembuat yang benar untuk meta author dan footer? (saat ini berbeda) | Jangan diubah; tandai TODO di PR |
 | E-2 | Menampilkan hasil evaluasi eksternal (akurasi rendah) di dashboard admin? | Tidak; hanya tampilkan metadata evaluasi artefak + catatan keterbatasan |
-| E-3 | Teks final Kebijakan Privasi untuk kurasi data dari umpan balik | Draft; tombol T4.3 jangan diaktifkan di produksi sebelum disetujui |
+| E-3 | Teks final Kebijakan Privasi untuk kurasi data dari umpan balik | Draft ditulis di T4.6 (bagian "Data kurasi untuk pelatihan"); tombol T4.3 jangan diaktifkan di produksi sebelum pemilik menyetujui |
 | E-4 | Boleh menampilkan daftar tautan statis situs cek-fakta resmi di "Langkah selanjutnya"? | Tidak ada tautan eksternal |
 | E-5 | Jumlah minimum baris per kelas dan batas ketidakseimbangan untuk pelatihan | 50 per kelas, peringatan di atas 70:30 (placeholder, bukan rekomendasi statistik) |
 | E-6 | Bila backfill `content_hash` menemukan duplikat lama | Berhenti dan laporkan; jangan hapus otomatis |

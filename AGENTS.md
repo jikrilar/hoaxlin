@@ -10,9 +10,16 @@ dengan file bila tersedia; lingkup pengguna menentukan pekerjaan yang diizinkan.
   fine-tuning, calibration ulang, mengubah threshold/tokenizer/preprocessing/bobot,
   atau mengganti model tanpa instruksi eksplisit. Jangan memakai model substitute
   untuk mengatasi artefak privat yang tidak tersedia.
-- Tidak ada retraining dalam roadmap aktif. Kurasi dataset dan benchmark BERT
-  lanjutan ditunda. Tooling `bert-service/train/`, `dataset/`, dan laporan lama
-  merupakan konteks historis, bukan mandat untuk menjalankannya.
+- Alur **Data Kurasi → pelatihan versi model** tersedia sebagai fitur admin
+  (`/admin/datasets`, `/admin/model-versions`). Area kerja yang diizinkan: skema/UI
+  Data Kurasi, impor CSV, promosi umpan balik, verifikasi, ekspor snapshot, dan
+  wizard pelatihan. **Menjalankan training sungguhan, mengubah threshold/kalibrasi,
+  dan mengganti model aktif tetap memerlukan instruksi eksplisit pemilik.** Tidak ada
+  data yang masuk berkas latih secara otomatis: hanya baris `label ∈ {valid, hoax}`
+  dengan `verified_by` yang diekspor, dan `meragukan` tidak pernah menjadi label latih.
+- Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan tetap ditunda.
+  Tooling `bert-service/train/`, `dataset/`, dan laporan lama merupakan konteks
+  historis, bukan mandat untuk menjalankannya.
 - `PLAN-frontend-revamp.md` merupakan instruksi eksplisit pemilik untuk: (a) mengubah
   UI publik dan panel admin, (b) menyesuaikan tipografi, animasi, dan gaya komponen,
   serta (c) mengembangkan alur Data Kurasi → pelatihan versi model. Rencana tersebut
@@ -74,6 +81,16 @@ mengganti framework atau meng-upgrade dependency di luar scope.
 
 - Pisahkan KB, retrieval relevance set, classifier training/test dan frozen external
   challenge. Jangan mengambil training/challenge sebagai evidence production.
+  Jangan memasukkan teks dari external challenge atau set evaluasi beku ke Data Kurasi;
+  aplikasi hanya memperingatkan secara tekstual karena daftar checksum challenge tidak
+  disertakan ke image. Data Kurasi juga bukan KB: baris latih tidak boleh dipakai
+  sebagai evidence production.
+- Data Kurasi (tabel `datasets`) bukan disk `datasets` (`storage/app/datasets`).
+  Kontrak kelayakan latih: `label ∈ {valid, hoax}` **dan** `verified_by IS NOT NULL`;
+  ekspor memakai `Dataset::trainable()` dan divalidasi `BertCsvValidator`. Snapshot
+  `batches/curated-*.csv` imutabel: jangan menulis ulang berkas yang sudah dipakai
+  versi model. Provenance versi (`dataset_source`, `dataset_checksum`, `label_counts`)
+  tidak boleh dihapus atau ditebak untuk baris historis.
 - v1.1.1 berisi 24 dokumen legacy ditinjau dan 37 automated passes; automated checks
   bukan human approval. Judgment 20 query evaluation-v1 disetujui untuk corpus
   v1.0.0, bukan seluruh tambahan runtime v1.1.1.
