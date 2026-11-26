@@ -59,8 +59,26 @@ class ListDatasets extends ListRecords
     {
         return $schema->components([
             $this->readinessSection(),
+            $this->challengeNoticeSection(),
             ...parent::content($schema)->getComponents(),
         ]);
+    }
+
+    /**
+     * Text-only warning: the frozen challenge manifest is not part of the
+     * application image, so there is no checksum list to compare against (E-7).
+     */
+    private function challengeNoticeSection(): Section
+    {
+        return Section::make('Batas data evaluasi')
+            ->description(DatasetResource::EXTERNAL_CHALLENGE_NOTICE)
+            ->schema([
+                UnorderedList::make([
+                    Text::make('Pemeriksaan otomatis tidak tersedia karena daftar checksum external challenge tidak disertakan ke aplikasi.'),
+                    Text::make('Tanggung jawab admin memastikan teks tidak berasal dari set evaluasi beku sebelum menyimpan.'),
+                ])->columns(1),
+            ])
+            ->columnSpanFull();
     }
 
     private function readinessSection(): Section

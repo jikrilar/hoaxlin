@@ -12,6 +12,27 @@ use Filament\Support\Icons\Heroicon;
 
 class ModelVersionInfolist
 {
+    /**
+     * Plain-language provenance: where the training rows came from and how to
+     * recognize the exact file. `label_counts` is null for versions created before
+     * T4.5, so the wording says what is known instead of guessing.
+     */
+    public static function provenance(ModelVersion $record): string
+    {
+        $source = $record->isFromCuration() ? 'Data Kurasi terverifikasi' : 'Berkas CSV yang diunggah';
+
+        $counts = $record->label_counts;
+        $detail = is_array($counts) && $counts !== []
+            ? (($counts['valid'] ?? 0).' valid + '.($counts['hoax'] ?? 0).' hoaks')
+            : 'komposisi label tidak tercatat';
+
+        $checksum = filled($record->dataset_checksum)
+            ? 'checksum '.substr((string) $record->dataset_checksum, 0, 12).'…'
+            : 'checksum tidak tercatat';
+
+        return $source.' · '.$detail.' · '.$checksum.'.';
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -43,6 +64,10 @@ class ModelVersionInfolist
                         TextEntry::make('total_rows')
                             ->label('Jumlah baris dataset')
                             ->formatStateUsing(static fn (?int $state): string => number_format((int) $state, 0, ',', '.').' baris'),
+                        TextEntry::make('dataset_provenance')
+                            ->label('Data latih')
+                            ->state(static fn (ModelVersion $record): string => self::provenance($record))
+                            ->columnSpanFull(),
                         TextEntry::make('created_at')
                             ->label('Dibuat')
                             ->dateTime('d/m/Y H:i:s'),
