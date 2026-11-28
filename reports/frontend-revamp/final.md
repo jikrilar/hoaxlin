@@ -9,7 +9,7 @@ Base: `main` pada `cb4fb61` (merge PR #59, tahap 3); HEAD `e4c7739`
 | Area | Perintah / Lingkungan | Hasil Aktual | Gagal | Skip / Deselected | Warning |
 | --- | --- | --- | --- | --- | --- |
 | Docker target `test` build | `docker build --target test -t hoaxlin-app:test .` | PASS | 0 | 0 | 0 |
-| Laravel PHPUnit suite | `docker run --rm --network none -e APP_KEY=base64:AAAA… hoaxlin-app:test` | **1127 passed** (7.945 assertions, 73,82s) | 0 | **4 skipped** | **25 warnings** |
+| Laravel PHPUnit suite | `docker run --rm --network none -e APP_KEY=base64:AAAA… hoaxlin-app:test` | **1128 passed** (7.973 assertions, 74,78s) | 0 | **4 skipped** | **25 warnings** |
 | Laravel Pint | `docker run --rm --network none hoaxlin-app:test vendor/bin/pint --test` | **PASS** (343 file) | 0 | 0 | 0 |
 | Blade view cache/clear | `php artisan view:cache && php artisan view:clear` (di `hoaxlin-app:test`) | **PASS** | 0 | 0 | 0 |
 | Frontend unit tests | `node --test tests/Frontend/*.test.mjs` (Node v26.13.1 host) | **124 passed** (1,72s) | 0 | 0 | 0 |
@@ -21,7 +21,7 @@ Base: `main` pada `cb4fb61` (merge PR #59, tahap 3); HEAD `e4c7739`
 | Docker Compose config | `docker compose --env-file <fixture> config --quiet` (env fixture sementara) | **PASS** | 0 | 0 | 0 |
 | Setup script | `bash -n scripts/docker-setup.sh`, `bash scripts/docker-setup.sh --help` | **PASS** | 0 | 0 | 0 |
 
-Bandingkan dengan [baseline T0.1](baseline.md): 834 → **1127** test Laravel (+293), 308 → **343** file Pint, 69 → **124** test frontend.
+Bandingkan dengan [baseline T0.1](baseline.md): 834 → **1128** test Laravel (+294), 308 → **343** file Pint, 69 → **124** test frontend.
 
 ## Rincian Skip / Deselected
 
