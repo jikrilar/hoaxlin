@@ -103,8 +103,8 @@ Tahap A dan C tidak saling bergantung (boleh paralel di worktree berbeda). B ber
 Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 
 ### RA.1 (S) Kolom `released_at`
-- [ ] Migrasi baru `add_released_at_to_model_versions_table`: `timestamp('released_at')->nullable()` setelah `status`. Additive, reversible (`dropColumn`).
-- [ ] `ModelVersion`: tambah `released_at` ke `$fillable` dan cast `datetime`. Atribut ini **write-once**: setelah terisi tidak boleh berubah lewat alur normal (guard di model `saving`; test).
+- [x] Migrasi baru `add_released_at_to_model_versions_table`: `timestamp('released_at')->nullable()` setelah `status`. Additive, reversible (`dropColumn`).
+- [x] `ModelVersion`: tambah `released_at` ke `$fillable` dan cast `datetime`. Atribut ini **write-once**: setelah terisi tidak boleh berubah lewat alur normal (guard di model `saving`; test).
 - **Penerimaan:** `php artisan migrate` lalu `migrate:rollback --step=1` berjalan; data lama utuh; test model hijau.
 
 ### RA.2 (M) Pengisian tanggal rilis
