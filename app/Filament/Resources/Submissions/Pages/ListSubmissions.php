@@ -19,7 +19,7 @@ class ListSubmissions extends ListRecords
 {
     protected static string $resource = SubmissionResource::class;
 
-    protected ?string $subheading = 'Catatan input dan status pipeline. Record classifier parsial tidak ditampilkan sebagai hasil final.';
+    protected ?string $subheading = 'Catatan input dan tahap pemeriksaan. Hasil model yang belum final tidak ditampilkan sebagai hasil pemeriksaan.';
 
     public function getTabs(): array
     {

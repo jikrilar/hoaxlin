@@ -39,14 +39,14 @@ class SubmissionInfolist
                             ->icon(fn (?string $state) => ReadOnlyPresentation::statusIcon($state))
                             ->color(fn (?string $state): string => ReadOnlyPresentation::statusColor($state))
                             ->formatStateUsing(ReadOnlyPresentation::status(...)),
-                        TextEntry::make('processing_stage')->label('Tahap pipeline')
+                        TextEntry::make('processing_stage')->label('Tahap pemeriksaan')
                             ->hintIcon(Heroicon::OutlinedQuestionMarkCircle)
                             ->hintIconTooltip(AdminGlossary::explain('pipeline_stage'))
                             ->formatStateUsing(ReadOnlyPresentation::stage(...))
                             ->placeholder('Tahap belum tercatat'),
                         TextEntry::make('created_at')->label('Dikirim')->dateTime('d/m/Y H:i'),
                         TextEntry::make('processing_completed_at')->label('Pemrosesan selesai')->dateTime('d/m/Y H:i')->placeholder('Tidak tercatat'),
-                        TextEntry::make('pipeline_version')->label('Versi pipeline')->placeholder('Tidak tercatat'),
+                        TextEntry::make('pipeline_version')->label('Versi tahap pemeriksaan')->placeholder('Tidak tercatat'),
                         TextEntry::make('failure_reason')->label('Alasan gagal')->placeholder('Tidak ada alasan gagal tercatat')
                             ->extraAttributes(['class' => 'whitespace-pre-line'])->columnSpanFull(),
                         ViewEntry::make('user_view')->label('Tampilan pengguna')
@@ -55,11 +55,11 @@ class SubmissionInfolist
                     ])->columns(2)->columnSpanFull(),
 
                 Section::make('Hasil')
-                    ->description('Prediksi model, bukan verifikasi kebenaran. Skor keyakinan bukan persentase kebenaran, bukan bukti informasi benar atau palsu, dan bukan akurasi produk. Meragukan adalah abstention.')
+                    ->description('Prediksi model, bukan verifikasi kebenaran. Skor keyakinan bukan persentase kebenaran, bukan bukti informasi benar atau palsu, dan bukan akurasi produk. Meragukan berarti model menahan keputusan karena keyakinannya belum cukup.')
                     ->schema([
                         TextEntry::make('result_context')->label('Konteks record')
                             ->state(fn (Submission $record): string => $record->detectionResult === null
-                                ? 'Record classifier belum tersedia.'
+                                ? 'Hasil model belum tersedia.'
                                 : ReadOnlyPresentation::resultContext($record->detectionResult))
                             ->columnSpanFull(),
                         TextEntry::make('detectionResult.label')->label('Prediksi tersimpan')
@@ -70,15 +70,15 @@ class SubmissionInfolist
                         TextEntry::make('detectionResult.confidence_score')->label('Skor keyakinan model')
                             ->formatStateUsing(fn (mixed $state): string => ReadOnlyPresentation::confidence($state) ?? 'Belum tersedia')
                             ->placeholder('Belum tersedia'),
-                        TextEntry::make('detectionResult.model_version')->label('Versi model classifier')->placeholder('Versi model tidak tersedia'),
-                        TextEntry::make('detectionResult.inference_ms')->label('Waktu inferensi')->suffix(' ms')->placeholder('Tidak tercatat'),
-                        TextEntry::make('detectionResult.classifier_cached')->label('Cache classifier')
+                        TextEntry::make('detectionResult.model_version')->label('Versi model')->placeholder('Versi model tidak tersedia'),
+                        TextEntry::make('detectionResult.inference_ms')->label('Waktu analisis model')->suffix(' ms')->placeholder('Tidak tercatat'),
+                        TextEntry::make('detectionResult.classifier_cached')->label('Hasil model dari cache')
                             ->formatStateUsing(fn (?bool $state): string => $state === null ? 'Tidak tercatat' : ($state ? 'Digunakan' : 'Tidak digunakan')),
                         TextEntry::make('detectionResult.explanation_status')->label('Status penjelasan')
                             ->formatStateUsing(fn (?string $state): string => ExplanationStatus::tryFrom($state ?? '')?->label() ?? 'Status belum tersedia')
                             ->placeholder('Status belum tersedia'),
                         TextEntry::make('detectionResult.explanation_model')->label('Model penjelasan')->placeholder('Tidak tercatat'),
-                        TextEntry::make('detectionResult.explanation_cached')->label('Cache penjelasan')
+                        TextEntry::make('detectionResult.explanation_cached')->label('Penjelasan dari cache')
                             ->formatStateUsing(fn (?bool $state): string => $state === null ? 'Tidak tercatat' : ($state ? 'Digunakan' : 'Tidak digunakan')),
                         TextEntry::make('explanation_content')->label('Isi penjelasan')
                             ->state(fn (Submission $record): string => $record->detectionResult === null
@@ -109,7 +109,7 @@ class SubmissionInfolist
                         TextEntry::make('source_language')->label('Bahasa sumber')->placeholder('Belum tercatat'),
                         TextEntry::make('translation_provider')->label('Provider terjemahan')->placeholder('Belum tercatat'),
                         TextEntry::make('translation_model')->label('Model terjemahan')->placeholder('Belum tercatat'),
-                        TextEntry::make('translation_cached')->label('Cache terjemahan')
+                        TextEntry::make('translation_cached')->label('Terjemahan dari cache')
                             ->formatStateUsing(fn (?bool $state): string => $state === null ? 'Tidak tercatat' : ($state ? 'Digunakan' : 'Tidak digunakan')),
                         TextEntry::make('translated_text')->label('Teks terjemahan untuk IndoBERT')
                             ->placeholder('Teks terjemahan tidak tersedia')

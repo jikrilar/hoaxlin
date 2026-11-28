@@ -19,6 +19,15 @@ class ModelVersion extends Model
 
     public const STATUS_FAILED = 'failed';
 
+    public const SOURCE_UPLOAD = 'upload';
+
+    public const SOURCE_CURATED = 'curated';
+
+    /**
+     * @var list<string>
+     */
+    public const SOURCES = [self::SOURCE_UPLOAD, self::SOURCE_CURATED];
+
     /**
      * @var list<string>
      */
@@ -35,6 +44,9 @@ class ModelVersion extends Model
     protected $fillable = [
         'version_name',
         'dataset_path',
+        'dataset_source',
+        'dataset_checksum',
+        'label_counts',
         'total_rows',
         'status',
         'accuracy',
@@ -50,6 +62,7 @@ class ModelVersion extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'dataset_source' => self::SOURCE_UPLOAD,
         'total_rows' => 0,
         'status' => self::STATUS_PENDING,
         'is_active' => false,
@@ -69,6 +82,7 @@ class ModelVersion extends Model
             'baseline_f1_score' => 'float',
             'training_duration' => 'integer',
             'is_active' => 'boolean',
+            'label_counts' => 'array',
         ];
     }
 
@@ -161,6 +175,17 @@ class ModelVersion extends Model
     public static function currentActive(): ?self
     {
         return static::query()->where('is_active', true)->first();
+    }
+
+    /** Versions trained from verified Data Kurasi rather than an uploaded file. */
+    public function scopeFromCuration(Builder $query): void
+    {
+        $query->where('dataset_source', self::SOURCE_CURATED);
+    }
+
+    public function isFromCuration(): bool
+    {
+        return $this->dataset_source === self::SOURCE_CURATED;
     }
 
     public function scopeActive(Builder $query): void

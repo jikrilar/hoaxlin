@@ -270,16 +270,22 @@ class AdminFeedbackReviewTest extends TestCase
         $this->assertStringContainsString('ID pemeriksaan', $csv);
     }
 
-    public function test_curation_action_is_not_rendered_until_stage_four(): void
+    public function test_review_actions_never_offer_a_bulk_curation_shortcut(): void
     {
+        // T4.3 deliberately adds a per-record "Tambahkan ke Data Kurasi" action, so
+        // the old "does not exist yet" placeholder no longer holds. What must stay
+        // true is that curation is never a bulk, one-click operation: each row needs
+        // its own edited text and an explicit label. The promotion itself is covered
+        // by FeedbackToCurationTest.
         $this->admin();
         $feedback = Feedback::factory()->create();
 
-        Livewire::test(ListFeedback::class)
-            ->assertTableActionDoesNotExist('addToCuration')
-            ->assertTableBulkActionDoesNotExist('addToCuration');
+        $bulkNames = array_keys(
+            Livewire::test(ListFeedback::class)->instance()->getTable()->getToolbarActions(),
+        );
+        $this->assertNotContains('addToCuration', $bulkNames, 'curation is per record, never bulk');
         Livewire::test(ViewFeedback::class, ['record' => $feedback->getRouteKey()])
-            ->assertActionDoesNotExist('addToCuration');
+            ->assertActionExists('addToCuration');
     }
 
     public function test_review_state_survives_a_reload_and_is_queryable(): void

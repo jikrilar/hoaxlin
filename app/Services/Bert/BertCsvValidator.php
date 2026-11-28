@@ -7,44 +7,6 @@ use InvalidArgumentException;
 class BertCsvValidator
 {
     /**
-     * @var list<string>
-     */
-    private const VALID_LABEL_ALIASES = [
-        'valid',
-        '0',
-        'true',
-        'benar',
-        'fakta',
-        'fact',
-        'info',
-    ];
-
-    /**
-     * @var list<string>
-     */
-    private const HOAX_LABEL_ALIASES = [
-        'hoax',
-        'hoaks',
-        'hoaks:',
-        'hoax:',
-        '1',
-        'false',
-        'salah',
-        'keliru',
-        'misinformasi',
-        'disinformasi',
-        'penipuan',
-    ];
-
-    /**
-     * @var list<string>
-     */
-    private const ABSTAIN_LABELS = [
-        'meragukan',
-        'uncertain',
-    ];
-
-    /**
      * Validate a training CSV against the bert-service contract before persistence/queueing.
      *
      * @return array{total_rows: int, valid_rows: int, hoax_rows: int}
@@ -175,14 +137,17 @@ class BertCsvValidator
                 throw new InvalidArgumentException("Baris {$rowNumber}: kolom `label` tidak boleh kosong.");
             }
 
-            $normalized = mb_strtolower($rawLabel);
-            if (in_array($normalized, self::ABSTAIN_LABELS, true)) {
+            // Aliases come from the shared normalizer so the curation import cannot
+            // drift from what training accepts. `meragukan` stays rejected here.
+            $normalized = CsvLabelNormalizer::normalize($rawLabel);
+
+            if ($normalized === CsvLabelNormalizer::ABSTAIN) {
                 throw new InvalidArgumentException("Baris {$rowNumber}: label `meragukan` berasal dari threshold confidence dan tidak dapat dilatih; gunakan `valid` atau `hoax`.");
             }
 
-            if (in_array($normalized, self::VALID_LABEL_ALIASES, true)) {
+            if ($normalized === CsvLabelNormalizer::VALID) {
                 $validRows++;
-            } elseif (in_array($normalized, self::HOAX_LABEL_ALIASES, true)) {
+            } elseif ($normalized === CsvLabelNormalizer::HOAX) {
                 $hoaxRows++;
             } else {
                 throw new InvalidArgumentException("Baris {$rowNumber}: label `{$rawLabel}` tidak dikenali; gunakan `valid` atau `hoax`.");

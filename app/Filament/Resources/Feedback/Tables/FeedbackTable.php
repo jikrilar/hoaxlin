@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Feedback\Tables;
 
+use App\Filament\Actions\AddFeedbackToCurationAction;
 use App\Filament\Actions\MarkFeedbackReviewedAction;
 use App\Filament\Support\ReadOnlyPresentation;
 use App\Filament\Support\TableCsvExport;
@@ -42,6 +43,7 @@ class FeedbackTable
             ->persistFiltersInSession()
             ->recordActions([
                 ViewAction::make()->label('Lihat detail'),
+                AddFeedbackToCurationAction::make(),
                 MarkFeedbackReviewedAction::make(),
             ])
             ->toolbarActions([

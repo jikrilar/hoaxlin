@@ -20,7 +20,7 @@ use Filament\Support\Icons\Heroicon;
 /** An explicit projection of operational data, never a dump of log payloads. */
 final class MonitoringPresentation
 {
-    public const EVENTS_NOTICE = 'Catatan tahap, hasil operasi, dan waktu pipeline. Status operasi bukan penilaian benar atau palsu atas informasi.';
+    public const EVENTS_NOTICE = 'Catatan tahap, hasil operasi, dan waktu pemeriksaan. Status operasi bukan penilaian benar atau palsu atas informasi.';
 
     public const LOGS_NOTICE = 'Catatan tindakan administrasi yang tersimpan, beserta target dan waktu operasi.';
 
@@ -47,6 +47,10 @@ final class MonitoringPresentation
             'submission_retried' => 'Pemeriksaan dicoba ulang',
             'feedback_reviewed' => 'Umpan balik ditinjau',
             'table_exported' => 'Tabel diekspor',
+            'curation_imported' => 'Impor Data Kurasi',
+            'feedback_curated' => 'Umpan balik dikurasi',
+            'curation_verified' => 'Data kurasi diverifikasi',
+            'curation_label_changed' => 'Label data kurasi diubah',
             default => 'Tindakan tidak dikenali',
         };
     }
@@ -55,7 +59,7 @@ final class MonitoringPresentation
     {
         return match ($state) {
             'delete' => 'danger',
-            'update', 'dataset_updated', 'user_updated', 'system_configuration_updated', 'submission_retried', 'feedback_reviewed' => 'warning',
+            'update', 'dataset_updated', 'user_updated', 'system_configuration_updated', 'submission_retried', 'feedback_reviewed', 'curation_imported', 'feedback_curated', 'curation_verified', 'curation_label_changed' => 'warning',
             'create', 'login' => 'success',
             default => 'gray',
         };
@@ -69,6 +73,10 @@ final class MonitoringPresentation
             'submission_retried' => Heroicon::OutlinedArrowPath,
             'feedback_reviewed' => Heroicon::OutlinedCheckCircle,
             'table_exported' => Heroicon::OutlinedArrowDownTray,
+            'curation_imported' => Heroicon::OutlinedArrowUpTray,
+            'feedback_curated' => Heroicon::OutlinedRectangleStack,
+            'curation_verified' => Heroicon::OutlinedCheckBadge,
+            'curation_label_changed' => Heroicon::OutlinedTag,
             'delete' => Heroicon::OutlinedTrash,
             'login' => Heroicon::OutlinedShieldCheck,
             default => Heroicon::OutlinedQuestionMarkCircle,
@@ -171,7 +179,7 @@ final class MonitoringPresentation
         }
         $fields = match ($table) {
             'users' => ['id', 'name', 'email', 'is_admin', 'email_verified_at', 'created_at', 'updated_at'],
-            'datasets' => ['id', 'text', 'label', 'source', 'verified_by', 'created_at', 'updated_at'],
+            'datasets' => ['id', 'label', 'origin', 'feedback_id', 'submission_id', 'verified_by', 'verified_at', 'created_at', 'updated_at'],
             'submissions' => ['id', 'user_id', 'input_type', 'raw_input', 'extracted_text', 'source_language', 'translated_text', 'translation_provider', 'translation_model', 'translation_cached', 'translation_input_tokens', 'translation_output_tokens', 'translation_estimated_cost_usd', 'media_path', 'source_url', 'status', 'failure_reason', 'processing_stage', 'processing_started_at', 'processing_completed_at', 'last_error_service', 'last_error_code', 'attempt_count', 'pipeline_version', 'created_at', 'updated_at'],
             'model_versions' => ['id', 'version_name', 'dataset_path', 'total_rows', 'status', 'accuracy', 'f1_score', 'baseline_accuracy', 'baseline_f1_score', 'training_duration', 'error_message', 'is_active', 'created_at', 'updated_at'],
             default => [],
@@ -183,7 +191,8 @@ final class MonitoringPresentation
             }
             $value = $changes[$field];
             $safe[$field] = match ($field) {
-                'id', 'user_id', 'verified_by', 'attempt_count', 'translation_input_tokens', 'translation_output_tokens', 'total_rows', 'training_duration' => $value === null ? null : (self::unsignedInteger($value) ?? self::HIDDEN),
+                'id', 'user_id', 'verified_by', 'feedback_id', 'submission_id', 'attempt_count', 'translation_input_tokens', 'translation_output_tokens', 'total_rows', 'training_duration' => $value === null ? null : (self::unsignedInteger($value) ?? self::HIDDEN),
+                'origin' => is_string($value) && in_array($value, Dataset::ORIGINS, true) ? $value : self::HIDDEN,
                 'is_admin', 'translation_cached', 'is_active' => in_array($value, [true, false, 0, 1, '0', '1'], true) ? (bool) $value : self::HIDDEN,
                 'label' => is_string($value) ? (DetectionLabel::tryFrom($value)?->value ?? self::HIDDEN) : self::HIDDEN,
                 'input_type' => is_string($value) ? (InputType::tryFrom($value)?->value ?? self::HIDDEN) : self::HIDDEN,

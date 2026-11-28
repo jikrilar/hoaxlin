@@ -130,11 +130,11 @@ class AdminSubmissionDetailTest extends TestCase
             ->assertSee('92,34%')
             ->assertSee('indobert-hoax-v1.0.0')
             ->assertSee('143 ms')
-            ->assertSee('Cache classifier')
-            ->assertSee('Cache penjelasan')
+            ->assertSee('Hasil model dari cache')
+            ->assertSee('Penjelasan dari cache')
             ->assertSee('Penjelasan tersimpan untuk audit.')
             ->assertSee('explainer-model')
-            ->assertSee('Record classifier pada submission selesai');
+            ->assertSee('Hasil model pada pemeriksaan yang selesai');
 
         $this->assertNotNull($result->fresh());
         $response->assertDontSee('href="javascript:', false);
@@ -233,7 +233,7 @@ class AdminSubmissionDetailTest extends TestCase
             ->assertSee('Terjemahan')
             ->assertSee('openai')
             ->assertSee('translator-model')
-            ->assertSee('Cache terjemahan')
+            ->assertSee('Terjemahan dari cache')
             ->assertSee('Teks terjemahan untuk IndoBERT.')
             ->assertSee('pipeline-2026.11')
             ->assertSee('01/11/2026 10:00')
@@ -281,7 +281,7 @@ class AdminSubmissionDetailTest extends TestCase
         DetectionResult::factory()->for($submission)->create(['label' => 'hoax']);
 
         $this->get(SubmissionResource::getUrl('view', ['record' => $submission]))->assertOk()
-            ->assertSee('Record classifier parsial; bukan hasil final')
+            ->assertSee('Hasil model sementara; bukan hasil final')
             ->assertDontSee('Prediksi model: Hoaks');
     }
 

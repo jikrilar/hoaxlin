@@ -43,7 +43,7 @@ class ModelVersionWidget extends BaseWidget
                 ($available && filled($runtime['model_version'] ?? null) ? 'Sumber: layanan model aktif. ' : 'Layanan model tidak tersedia; versi historis tidak dipakai sebagai model aktif. ')
                 .AdminGlossary::explain('active_inference_status'),
             ),
-            Stat::make('Batas keyakinan (abstention)', $threshold)->description(AdminGlossary::explain('threshold')),
+            Stat::make('Batas keyakinan model', $threshold)->description(AdminGlossary::explain('threshold')),
             Stat::make('Akurasi evaluasi artefak', $evaluationValue)->description(
                 $this->evaluationDescription($evaluation, $runtimeVersion, $available).' '.AdminGlossary::explain('baseline_comparison'),
             ),

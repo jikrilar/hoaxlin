@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Feedback\Pages;
 
+use App\Filament\Actions\AddFeedbackToCurationAction;
 use App\Filament\Actions\MarkFeedbackReviewedAction;
 use App\Filament\Resources\Feedback\FeedbackResource;
 use App\Filament\Support\ReadOnlyPresentation;
@@ -16,6 +17,7 @@ class ViewFeedback extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            AddFeedbackToCurationAction::make(),
             MarkFeedbackReviewedAction::make(),
         ];
     }

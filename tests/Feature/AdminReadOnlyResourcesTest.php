@@ -78,7 +78,7 @@ class AdminReadOnlyResourcesTest extends TestCase
         $this->admin();
         $submission = Submission::factory()->create(['status' => $status, 'processing_stage' => 'explaining']);
         $result = DetectionResult::factory()->for($submission)->create(['label' => $label, 'explanation_status' => 'unavailable']);
-        $expected = $status === 'completed' ? DetectionPresentation::label($label)['text'] : 'Record classifier parsial; bukan hasil final';
+        $expected = $status === 'completed' ? DetectionPresentation::label($label)['text'] : 'Hasil model sementara; bukan hasil final';
         Livewire::test(ListSubmissions::class)->assertTableColumnStateSet('detectionResult.label', $expected, $submission);
         $response = $this->get(SubmissionResource::getUrl('view', ['record' => $submission]))->assertOk()->assertSee($expected)->assertSee('Menyusun penjelasan');
         if ($status !== 'completed') {
@@ -87,7 +87,7 @@ class AdminReadOnlyResourcesTest extends TestCase
         // The standalone result screen is gone (T3.6); its projection now renders on the
         // submission detail and its security assertions live in AdminSubmissionSecurityTest.
         $this->get(SubmissionResource::getUrl('view', ['record' => $submission]))->assertOk()
-            ->assertSee($status === 'completed' ? 'Record classifier pada submission selesai' : 'Record classifier parsial; bukan hasil final')
+            ->assertSee($status === 'completed' ? 'Hasil model pada pemeriksaan yang selesai' : 'Hasil model sementara; bukan hasil final')
             ->assertSee('bukan persentase kebenaran')
             ->assertSee('bukan bukti informasi benar atau palsu')
             ->assertSee('Penjelasan tidak tersedia.');
@@ -156,7 +156,7 @@ class AdminReadOnlyResourcesTest extends TestCase
         $this->get(SubmissionResource::getUrl('view', ['record' => $submission]))->assertOk()
             ->assertSee('openai')->assertSee('translator-model')->assertSee('pipeline-2026.11')
             ->assertSee('indobert-hoax-v1.0.0')->assertSee('explainer-model')->assertSee('143 ms')
-            ->assertSee('Cache terjemahan')->assertSee('Cache classifier')->assertSee('Cache penjelasan')
+            ->assertSee('Terjemahan dari cache')->assertSee('Hasil model dari cache')->assertSee('Penjelasan dari cache')
             ->assertSee('01/11/2026 10:00');
 
         $this->assertSame('indobert-hoax-v1.0.0', $result->fresh()->model_version);

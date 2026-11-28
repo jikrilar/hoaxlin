@@ -99,7 +99,7 @@ Hoaxlin bukan lembaga pemeriksa fakta resmi, keputusan hukum, atau sumber kebena
 
 # 5. Kondisi Sistem Saat Ini
 
-Keputusan proyek C-04: IndoBERT v1.0.0 tetap classifier utama; tidak ada retraining/fine-tuning dalam roadmap aktif. Kurasi dataset dan benchmark BERT lanjutan ditunda. Fokus berikutnya adalah evaluasi dan peningkatan kualitas RAG melalui perbandingan baseline vs improvement; KB v1.1.1 tetap baseline. Tooling/laporan lama dipertahankan untuk provenance, bukan instruksi menjalankan roadmap BERT lama. Panduan setup dan operasi utama ada di [README](README.md).
+Keputusan proyek C-04 (diperbarui untuk alur Data Kurasi): IndoBERT v1.0.0 tetap classifier utama dan artefak baseline-nya tidak ditimpa. Alur **Data Kurasi → pelatihan versi model** aktif sebagai fitur admin di `/admin`; tidak ada training otomatis dan tidak ada baris yang masuk data latih tanpa tindakan admin. Kurasi dataset skala penuh serta benchmark BERT eksternal lanjutan tetap ditunda. Fokus berikutnya adalah evaluasi dan peningkatan kualitas RAG melalui perbandingan baseline vs improvement; KB v1.1.1 tetap baseline. Tooling/laporan lama dipertahankan untuk provenance, bukan instruksi menjalankan roadmap BERT lama. Kontrak kelayakan data latih dan provenance versi ada di [24.7](#247-data-kurasi-kelayakan-data-latih-dan-provenance-versi). Panduan setup dan operasi utama ada di [README](README.md).
 
 R1-R11 telah diimplementasikan dan digabungkan ke `main`; setelah R12, snapshot corpus 24 dokumen dan 20 relevance judgment disiapkan, disetujui owner, lalu dievaluasi dengan framework R11. Report final terikat pada kedua checksum snapshot tersebut. Evaluasi classifier tetap terpisah.
 
@@ -416,6 +416,8 @@ Prioritas: **Must / Should / Could**.
 | FR-30 | Admin dapat melihat informasi versi knowledge base RAG | Should |
 | FR-31 | Admin dapat menjalankan incremental fine-tuning IndoBERT secara asynchronous dan melihat perbandingan metrik (`Accuracy` & `Macro F1 Score`) terhadap baseline `v1.0.0` sebelum aktivasi | Should |
 | FR-32 | Admin dapat mengaktifkan versi model yang telah selesai dilatih (*hot-swap*) atau melakukan rollback ke baseline `v1.0.0` tanpa me-restart container | Should |
+| FR-33 | Admin dapat mengimpor CSV dan mengurasi umpan balik menjadi baris Data Kurasi, lalu memverifikasinya; hanya baris berlabel `valid`/`hoax` yang terverifikasi yang layak dilatih | Should |
+| FR-34 | Admin dapat melatih versi baru dari Data Kurasi terverifikasi sebagai snapshot ber-checksum, dan versi tersebut menyimpan provenance sumber data | Should |
 
 ---
 
@@ -854,10 +856,11 @@ R13 memperluas corpus melalui pemeriksaan otomatis atas provenance dan isi. Seba
 | Status | Arah kerja |
 | --- | --- |
 | Baseline dipertahankan | IndoBERT v1.0.0 dan KB RAG v1.1.1; report historis tidak ditimpa |
+| Tersedia sebagai fitur admin | Alur Data Kurasi → pelatihan versi model (impor CSV, kurasi umpan balik, verifikasi, ekspor, antrean pelatihan, aktivasi manual); lihat [24.7](#247-data-kurasi-kelayakan-data-latih-dan-provenance-versi) |
 | Prioritas berikutnya | Query/judgment relevansi independen yang sesuai baseline runtime, lalu evaluasi baseline vs improvement yang sederhana |
 | Rencana, belum dijalankan | Bekukan corpus/query/model/code/parameter/resource, ukur baseline, uji satu perubahan yang disetujui pada kondisi sepadan, laporkan metrik retrieval dan failure analysis pada output berbeda |
-| Ditunda | Kurasi dataset dan benchmark BERT lanjutan |
-| Tidak aktif | Retraining/fine-tuning, perubahan threshold/calibration/model BERT |
+| Ditunda | Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan |
+| Tidak aktif | Penimpaan baseline `v1.0.0`, perubahan threshold/calibration, dan training otomatis tanpa tindakan admin |
 
 Evaluator yang ada tetap mengikat checksum corpus melalui manifest; default-nya R11 v1.0.0. Mengarahkan flag corpus ke v1.1.1 saja bukan evaluasi baru yang sah. Set/judgment yang cocok dan output versioned terpisah perlu disiapkan dalam tugas berikutnya. Tidak ada klaim peningkatan akurasi dari roadmap ini; promosi improvement memerlukan hasil evaluasi yang mendukung. RAG tidak mengubah classifier accuracy secara otomatis.
 
@@ -868,6 +871,28 @@ Dukungan pelatihan bertahap (*incremental fine-tuning*) dan manajemen versi mode
 - **Perlindungan artefak baseline `v1.0.0` & auto-seed volume**: artefak `indobert-hoax v1.0.0` tidak pernah ditimpa; image `bert` menyimpan salinan fallback di `/opt/hoaxlin/baseline/indobert-hoax/v1.0.0` yang otomatis di-*seed* ke volume `ai_models` (`/app/models/indobert-hoax/v1.0.0`) bila direktori belum ada atau kosong. `ModelVersionSeeder` pada `DatabaseSeeder` memastikan baris acuan `v1.0.0` tampil dan aktif di `/admin/model-versions`.
 - **Validasi mutu berbasis perbandingan metrik otomatis (Accuracy & F1 Score) terhadap baseline**: sebelum model baru diaktifkan, `trainer.py` menghitung `baseline_accuracy` dan `baseline_f1_score` dari `v1.0.0` pada split validasi yang sama dengan model kandidat, lalu menampilkannya beserta selisih (*delta*) di `/admin/model-versions`.
 - **Aktivasi eksplisit (*hot-swap*) dan rollback**: model yang selesai dilatih (`completed`) tetap nonaktif sampai admin menekan **Aktifkan Model** (`POST /activate-model` dengan `threading.RLock()` tanpa me-restart container) setelah meninjau perbandingan metrik, dengan opsi rollback instan melalui **Aktifkan Baseline v1.0.0**.
+
+## 24.7 Data Kurasi, Kelayakan Data Latih, dan Provenance Versi
+
+Alur **Umpan Balik → Data Kurasi → Latih Versi** tersedia sebagai fitur admin di panel `/admin`. Semua langkah bersifat manual: tidak ada pemeriksaan, umpan balik, atau baris kurasi yang masuk data latih tanpa tindakan administrator, dan model aktif tidak berubah tanpa aktivasi manual.
+
+**Kelayakan data latih (kontrak).** Baris pada tabel `datasets` (Data Kurasi) layak dilatih bila `label ∈ {valid, hoax}` **dan** `verified_by IS NOT NULL`. Label `meragukan` boleh disimpan sebagai catatan kurasi tetapi tidak pernah diekspor; `BertCsvValidator` juga menolaknya pada jalur unggahan. Tabel `datasets` berbeda dari disk `datasets` (`storage/app/datasets`) yang menyimpan berkas CSV pelatihan.
+
+**Sumber baris Data Kurasi.**
+
+- `origin=manual` — dibuat administrator langsung di panel.
+- `origin=import` — impor CSV massal dengan pratinjau/dry-run (jumlah siap diimpor, duplikat, baris ditolak beserta alasan) sebelum konfirmasi; baris masuk dengan `verified_by=null`.
+- `origin=feedback` — promosi satu umpan balik lewat aksi admin; teks awal adalah teks yang dibaca classifier (`Submission::analysis_text`, dipotong ke `services.bert.max_text_length`), dapat diedit untuk menghapus data pribadi, dan label dipilih eksplisit tanpa default dari prediksi maupun penilaian pengguna.
+
+Duplikat dicegah dengan hash teks ternormalisasi (`content_hash`, unik) dan dilewati, bukan ditimpa. Verifikasi massal hanya menyentuh baris yang belum diverifikasi dan mencatat admin verifier beserta waktunya.
+
+**Ekspor dan prasyarat.** `CuratedDatasetExporter` menulis snapshot imutabel `batches/curated-{timestamp}-{checksum8}.csv` pada disk `datasets` dengan UTF-8 BOM dan CRLF, urut `id`, hanya dari `Dataset::trainable()`, lalu memvalidasinya dengan `BertCsvValidator` yang sama dengan jalur unggahan; berkas yang gagal dihapus. Kumpulan data kosong memblokir pengiriman; jumlah di bawah `curation.minimum_per_class` (default 50 per kelas) atau sebaran di atas `curation.imbalance_ratio` (default 0,7) hanya dapat dilanjutkan setelah konfirmasi eksplisit yang divalidasi ulang di server. Angka-angka tersebut placeholder, bukan rekomendasi statistik.
+
+**Provenance versi.** Setiap `model_versions` baru mencatat `dataset_source` (`upload|curated`), `dataset_checksum` (sha256 berkas), dan `label_counts` (jumlah baris per label), dan detail versi menampilkan asal data tersebut. Baris historis tetap `upload` dengan checksum/kount kosong karena data lamanya tidak ditebak. Perubahan atau penambahan Data Kurasi setelah ekspor tidak mengubah snapshot versi yang sudah dibuat.
+
+**Batas yang dipertahankan.** Baseline `v1.0.0` tidak dapat ditimpa (aturan nama versi dan perlindungan artefak); pelatihan tetap memakai `CreateModelVersion` → `StartBertTrainingJob` tanpa perubahan kontrak ke `bert-service`, threshold, kalibrasi, atau aktivasi. Teks dari external challenge/set evaluasi beku tidak boleh masuk Data Kurasi; aplikasi hanya menampilkan peringatan teks karena daftar checksum challenge tidak disertakan ke image aplikasi.
+
+**Penghapusan akun.** Baris Data Kurasi tidak ikut terhapus bersama akun: relasi `feedback_id`/`submission_id` menjadi kosong dan `verified_by` menjadi kosong (baris tidak lagi terverifikasi sampai ditinjau ulang). Berkas snapshot yang sudah diekspor tidak ditulis ulang. Kebijakan Privasi menjelaskan batas ini ke pengguna.
 
 ---
 

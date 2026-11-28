@@ -15,6 +15,9 @@ class ModelVersionFactory extends Factory
         return [
             'version_name' => 'v1.'.fake()->unique()->numberBetween(1, 9999),
             'dataset_path' => 'train_'.fake()->lexify('????').'.csv',
+            'dataset_source' => ModelVersion::SOURCE_UPLOAD,
+            'dataset_checksum' => null,
+            'label_counts' => null,
             'total_rows' => fake()->numberBetween(50, 5000),
             'status' => ModelVersion::STATUS_PENDING,
             'accuracy' => null,

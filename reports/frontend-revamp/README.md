@@ -20,6 +20,10 @@ Direktori ini menyimpan hasil baseline, pemetaan test, dan tangkapan layar untuk
 - [Bukti Auth/Profil/Error T2.11 (`after-s2/t211/`)](after-s2/t211/) — heading auth UI-face, copy ramah, halaman error dengan kode sebagai catatan, screenshot 375/768/1280.
 - [QA visual & aksesibilitas T2.12 (`after-s2/qa/`)](after-s2/qa/) — 27 screenshot 375/768/1280, audit keyboard/zoom/reduced-motion/kontras/konsol.
 - [Bukti Tema Admin T3.1 (`after-s3/`)](after-s3/) — tipografi/tabel/badge bertoken, palet selaras, screenshot 375/768/1280.
+- [Bukti T5.1 Regresi Penuh (`final.md`)](final.md) — hasil seluruh suite `AGENTS.md` §6 pada akhir Tahap 5, termasuk skip, warning, dan blocker.
+- [Bukti T5.2 QA Lintas Perangkat (`after-final/`)](after-final/) — 57 screenshot 375/768/1280 untuk publik, hasil, akun, dan admin, plus audit keyboard/zoom/reduced-motion/kontras/struktur a11y.
+- [Bukti T5.3/T5.4 Audit Istilah & Keamanan UI (`term-audit-final.md`)](term-audit-final.md) — jargon admin yang diganti istilah Lampiran A dan regresi keamanan UI.
+- [CHANGELOG Revamp (`CHANGELOG.md`)](CHANGELOG.md) — ringkasan Tahap 0–5, test yang diubah, keputusan terbuka, dan langkah rilis.
 - [Screenshot Baseline (`before/`)](before/) — 60 tangkapan layar *full-page* kondisi awal pada viewport `375px`, `768px`, dan `1280px`:
   - Publik & autentikasi: [`home`](before/home-1280.png), [`cara-kerja`](before/cara-kerja-1280.png), [`tentang`](before/tentang-1280.png), [`statistik`](before/statistik-1280.png), [`login`](before/login-1280.png), [`register`](before/register-1280.png)
   - Hasil pemeriksaan: [`hasil-selesai`](before/hasil-selesai-1280.png), [`hasil-gagal`](before/hasil-gagal-1280.png), [`hasil-meragukan`](before/hasil-meragukan-1280.png)

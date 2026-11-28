@@ -9,6 +9,7 @@ use App\Filament\Resources\Submissions\SubmissionResource;
 use App\Filament\Support\AdminGlossary;
 use App\Filament\Widgets\ModelVersionWidget;
 use App\Filament\Widgets\NeedsActionWidget;
+use App\Models\DetectionResult;
 use App\Models\Submission;
 use App\Models\User;
 use App\Services\Bert\BertRuntimeMetadata;
@@ -111,6 +112,36 @@ class AdminJargonTest extends TestCase
 
         $this->assertStringNotContainsString('Entri failed jobs', $html);
         $this->assertStringContainsString('Tugas latar belakang gagal', $html);
+    }
+
+    public function test_admin_surfaces_render_no_unexplained_technical_jargon(): void
+    {
+        $this->admin();
+        $submission = Submission::factory()->create(['status' => 'completed', 'processing_stage' => 'done']);
+        DetectionResult::factory()->for($submission)->create([
+            'label' => 'valid', 'confidence_score' => 0.9, 'model_version' => 'indobert-hoax-v1.0.0',
+            'inference_ms' => 120, 'classifier_cached' => true, 'explanation_status' => 'unavailable',
+        ]);
+
+        // Lampiran A: these are the exact phrasings the panel must not show bare.
+        $jargon = [
+            'Tahap pipeline', 'Versi pipeline', 'Hasil classifier', 'Versi model classifier',
+            'Cache classifier', 'Cache penjelasan', 'Cache terjemahan', 'Waktu inferensi',
+            'Meragukan adalah abstention', 'Batas keyakinan (abstention)',
+            'Record classifier', 'status pipeline',
+        ];
+
+        foreach ([
+            SubmissionResource::getUrl('index'),
+            SubmissionResource::getUrl('view', ['record' => $submission]),
+        ] as $url) {
+            $response = $this->get($url)->assertOk();
+            foreach ($jargon as $term) {
+                $response->assertDontSee($term);
+            }
+            // The plain replacements are what an admin actually reads.
+            $response->assertSee('tahap pemeriksaan');
+        }
     }
 
     private function admin(): User
