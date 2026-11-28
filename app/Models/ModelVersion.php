@@ -5,7 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 
 class ModelVersion extends Model
 {
@@ -49,6 +51,7 @@ class ModelVersion extends Model
         'label_counts',
         'total_rows',
         'status',
+        'released_at',
         'accuracy',
         'f1_score',
         'baseline_accuracy',
@@ -81,6 +84,7 @@ class ModelVersion extends Model
             'baseline_accuracy' => 'float',
             'baseline_f1_score' => 'float',
             'training_duration' => 'integer',
+            'released_at' => 'datetime',
             'is_active' => 'boolean',
             'label_counts' => 'array',
         ];
@@ -98,6 +102,8 @@ class ModelVersion extends Model
     protected static function booted(): void
     {
         static::saving(function (ModelVersion $modelVersion): void {
+            $modelVersion->guardReleasedAtIsWriteOnce();
+
             $modelVersion->pendingSoleActiveEnforcement = $modelVersion->is_active && (
                 ! $modelVersion->exists
                 || $modelVersion->isDirty('is_active')
@@ -130,6 +136,37 @@ class ModelVersion extends Model
                     ]);
             });
         });
+    }
+
+    /**
+     * A release date records when a version shipped. It may be filled once and
+     * is then immutable through normal Eloquent writes; activation, callback
+     * updates and other attribute changes must never move it.
+     */
+    private function guardReleasedAtIsWriteOnce(): void
+    {
+        if (! $this->exists || ! $this->isDirty('released_at')) {
+            return;
+        }
+
+        $stored = $this->getOriginal('released_at');
+        $incoming = $this->getAttribute('released_at');
+
+        // Unset -> set is the one allowed transition.
+        if ($stored === null) {
+            return;
+        }
+
+        if ($incoming !== null) {
+            $storedAt = $stored instanceof \DateTimeInterface ? $stored : Carbon::parse($stored);
+            $incomingAt = $incoming instanceof \DateTimeInterface ? $incoming : Carbon::parse($incoming);
+
+            if ($storedAt->getTimestamp() === $incomingAt->getTimestamp()) {
+                return;
+            }
+        }
+
+        throw new LogicException('released_at bersifat write-once dan tidak dapat diubah setelah terisi.');
     }
 
     /**
