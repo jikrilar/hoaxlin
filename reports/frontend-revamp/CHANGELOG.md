@@ -60,7 +60,7 @@ HEAD tahap 5. Rincian bukti per tugas ada di direktori ini dan di bagian
   (snapshot BOM+CRLF ber-checksum, divalidasi `BertCsvValidator`); migrasi provenance
   `dataset_source`/`dataset_checksum`/`label_counts`.
 - **T4.6** Dokumentasi: PRD (C-04, 24.7, FR-33/34), README (alur 4 langkah), AGENTS §1/§4,
-  dan bagian Kebijakan Privasi "Data kurasi untuk pelatihan" (draft E-3).
+  dan bagian Kebijakan Privasi "Data kurasi untuk pelatihan" (disetujui pemilik, E-3).
 
 ## Tahap 5 — Verifikasi akhir (branch `feat/frontend-revamp-s4`)
 
@@ -97,7 +97,7 @@ Tidak ada assertion keamanan yang dilonggarkan.
 | --- | --- |
 | E-1 | Nama pembuat di meta author/footer belum diputuskan; tidak diubah |
 | E-2 | Hasil evaluasi eksternal tidak ditampilkan di dashboard |
-| E-3 | **Draft** teks Kebijakan Privasi sudah ditulis (T4.6); tombol T4.3 belum boleh aktif di produksi sampai pemilik menyetujui |
+| E-3 | **Disetujui pemilik 2026-11-28.** Teks Kebijakan Privasi (T4.6) final; tombol T4.3 boleh aktif di produksi |
 | E-4 | Tidak ada tautan eksternal di "Langkah selanjutnya" |
 | E-5 | 50 baris/kelas dan 70:30 tetap placeholder |
 | E-6 | Backfill berhenti dan melaporkan bila menemukan duplikat lama |
@@ -106,8 +106,8 @@ Tidak ada assertion keamanan yang dilonggarkan.
 
 ## Langkah rilis yang disarankan
 
-1. Tinjau dan setujui **E-3** (teks Kebijakan Privasi) sebelum mengaktifkan tombol
-   promosi umpan balik di produksi.
+1. E-3 sudah disetujui pemilik (2026-11-28); tombol promosi umpan balik boleh aktif
+   setelah migrasi dan rebuild aset selesai.
 2. Jalankan `php artisan migrate --force` pada DB produksi; migrasi additive dan
    reversible. Bila backfill `content_hash` menemukan duplikat lama, migrasi berhenti
    dan melaporkan — tinjau manual, jangan hapus otomatis.
