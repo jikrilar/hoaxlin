@@ -120,11 +120,11 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 - **Penerimaan:** unit test (ada tanggal, tidak ada tanggal, versi tak dikenal → null, tidak ada query berulang).
 
 ### RA.4 (M) Tampilan publik
-- [ ] **Footer** (`partials/footer.blade.php`) atau blok kecil di beranda: "Model IndoBERT {versi} · dirilis {tanggal}". Bila tanggal null: tampilkan hanya versi.
-- [ ] **Halaman hasil**: tampilkan versi model **yang dipakai untuk hasil itu** (`detection_results.model_version`) beserta tanggal rilis versi tersebut via `forVersion()`. Jangan memakai model aktif saat ini.
-- [ ] **`/statistik` → disclosure "Tentang model"**: ganti "Tanggal evaluasi: `updated_at`" menjadi "Dirilis: {released_at}". Hapus pemakaian `updated_at` untuk tanggal. Pertahankan kalimat bahwa halaman tidak menerbitkan angka akurasi produk.
-- [ ] **PDF hasil** (`hasil-pdf.blade.php`): tambahkan tanggal rilis pada baris "Versi model analisis".
-- [ ] Glosarium: tambahkan istilah `model_release` bila diperlukan (≤160 karakter).
+- [x] **Footer** (`partials/footer.blade.php`) atau blok kecil di beranda: "Model IndoBERT {versi} · dirilis {tanggal}". Bila tanggal null: tampilkan hanya versi.
+- [x] **Halaman hasil**: tampilkan versi model **yang dipakai untuk hasil itu** (`detection_results.model_version`) beserta tanggal rilis versi tersebut via `forVersion()`. Jangan memakai model aktif saat ini.
+- [x] **`/statistik` → disclosure "Tentang model"**: ganti "Tanggal evaluasi: `updated_at`" menjadi "Dirilis: {released_at}". Hapus pemakaian `updated_at` untuk tanggal. Pertahankan kalimat bahwa halaman tidak menerbitkan angka akurasi produk.
+- [x] **PDF hasil** (`hasil-pdf.blade.php`): tambahkan tanggal rilis pada baris "Versi model analisis".
+- [x] Glosarium: tambahkan istilah `model_release` bila diperlukan (≤160 karakter).
 - **Penerimaan:** tidak ada pemanggilan jaringan ke BERT saat render halaman publik; tampilan 375/768/1280 rapi; `ModelStatisticsClaimsTest` dan test hasil/PDF disesuaikan dan hijau.
 
 ### RA.5 (S) Admin
