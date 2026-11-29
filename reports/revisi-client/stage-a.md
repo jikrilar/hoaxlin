@@ -1,7 +1,7 @@
 # Tahap A — Tanggal rilis model BERT
 
-Status: **RA.1–RA.5 selesai dan terverifikasi.** RA.6 belum dikerjakan
-(lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
+Status: **Tahap A selesai (RA.1–RA.6).** Semua tugas terverifikasi; satu
+keputusan pemilik (E-1) masih terbuka dan sengaja tidak ditebak. Tanggal: 2026-11-29. Branch:
 `feat/revisi-a-model-release-date` dari `docs/revisi-client-s0` (`4b651fe`, memuat
 `main` `e810ae0`).
 
@@ -10,14 +10,18 @@ Status: **RA.1–RA.5 selesai dan terverifikasi.** RA.6 belum dikerjakan
 | Pemeriksaan | Hasil |
 | --- | --- |
 | PHPUnit penuh (target Docker `test`) | **Lulus** — 1162 tes, 8105 assertion, 4 skip, 25 warning |
-| Pint pada file yang berubah | **PASS** — 11 file |
+| Pint seluruh repo (`--test`) | **PASS** — 349 file |
+| `node --test tests/Frontend/*.test.mjs` | **Lulus** — 124 tes, 0 gagal |
+| `npm run build` (image `frontend-build`) | **Lulus** — 25 modul, 3,29 s |
+| RAG `pytest tests` / `unittest discover` / validator KB | **Lulus** — 44 tes, 26 tes, `valid: 61 documents` |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom hilang saat rollback, baris legacy tetap utuh |
 | `git diff --check` | bersih |
 
 4 skip tetap `RealBertInferenceTest` (`BERT service not reachable`); 25 warning
 tetap `DOMDocument::loadHTML(): Tag section invalid` di
-`SubmissionProgressUnitTest` (baseline, bukan regresi). Tidak ada UI berubah pada
-RA.1–RA.2, jadi pemeriksaan 375/768/1280 px belum dijalankan.
+`SubmissionProgressUnitTest` (baseline, bukan regresi). Pemeriksaan visual
+375/768/1280 px untuk perubahan UI RA.4 tersimpan di
+`reports/revisi-client/after/`; RA.5 (admin) tidak menambah halaman baru.
 
 ## RA.1 — kolom `released_at`
 
@@ -118,6 +122,25 @@ Bukti visual 375/768/1280: `reports/revisi-client/after/` (`home-*`, `statistik-
   `AdminTableStandardTest` dan `AdminModelVersionClarityTest` disesuaikan dengan
   urutan/isi kolom baru (bukan pelonggaran assertion).
 
+## RA.6 — dokumentasi dan penutup tahap
+
+- README: blok "Tanggal rilis model (`released_at`)" diperluas dengan daftar
+  permukaan tampilan (beranda, hasil, PDF, `/statistik`, admin), penegasan bahwa
+  pembacaan berasal dari database dan halaman publik tidak memanggil BERT, serta
+  perilaku saat tanggal kosong. Tabel status mendapat baris
+  "Menunggu keputusan pemilik" yang menunjuk E-1.
+- PRD §24.6: paragraf yang sama ditambahkan pada butir tanggal rilis; §30 Glossary
+  mendapat entri "Tanggal Rilis Model".
+- `.env.docker.example`, `.env.example`, dan `docker-compose.yml` sudah membawa
+  `BERT_BASELINE_RELEASED_AT` (kosong) sejak RA.2 — diverifikasi ulang, tidak ada
+  perubahan yang diperlukan.
+- Verifikasi §0.3 dijalankan penuh (lihat tabel): PHPUnit 1162 tes, Pint seluruh
+  repo (349 file), `node --test` (124 tes), `npm run build` di image
+  `frontend-build`, RAG `pytest` (44 tes) + `unittest discover` (26 tes) +
+  validator KB (`61 documents`), dan `git diff --check`. BERT `pytest` tidak
+  dijalankan karena tidak ada perubahan di `bert-service/` dan tidak ada venv
+  host; artefak BERT tidak disentuh.
+
 ## ⚠ VERIFIKASI — `exported_at` rilis v1.0.0
 
 Terkonfirmasi terisi: `2026-08-21T01:03:52.509812+00:00` (dari
@@ -128,6 +151,7 @@ tanggal rilis resmi. `BERT_BASELINE_RELEASED_AT` sengaja dibiarkan kosong.
 
 ## Sisa tahap
 
-RA.6 (dokumentasi penutup + regresi penuh).
-E-1 masih terbuka: tanpa tanggal baseline, UI menampilkan versi saja atau
-"Belum tersedia".
+Tidak ada tugas Tahap A yang tersisa. Tahap B–E belum dimulai; E-1 masih terbuka
+(tanpa tanggal baseline, UI menampilkan versi saja atau "Belum tersedia"), dan
+E-3–E-6 tetap menjadi gerbang sebelum Tahap B/C/D bergerak ke bagian yang
+bergantung pada persetujuan pemilik.

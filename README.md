@@ -439,6 +439,7 @@ docker compose exec app php artisan db:seed --class=DatabaseSeeder --force
   - Versi hasil pelatihan mendapat tanggal rilis otomatis saat callback pertama mengubah status menjadi `completed`; callback gagal tidak mengisi apa pun.
   - Baseline `v1.0.0` hanya diisi dari keputusan pemilik lewat `BERT_BASELINE_RELEASED_AT` (format `YYYY-MM-DD`) dan hanya bila baris belum punya nilai. Bila variabel kosong, tanggal dibiarkan kosong dan UI menampilkan "Belum tersedia"; jangan menebak tanggal.
   - Untuk mengisi atau mengoreksi baris lama, jalankan `php artisan model-versions:set-release-date {versi} {YYYY-MM-DD}` dengan `--admin=<id|email>` milik akun admin (audit log butuh pelaku). Tanpa `--force`, perintah menolak menimpa tanggal yang sudah ada; `--dry-run` hanya melaporkan.
+  - Tanggal ini tampil di beranda (di bawah catatan hero), halaman hasil dan PDF hasil (versi yang dipakai untuk hasil itu), disclosure "Tentang model" di `/statistik`, serta kolom dan detail **Dirilis** di `/admin/model-versions`. Semua pembacaan berasal dari database; halaman publik tidak memanggil layanan BERT. Bila tanggal belum ada, UI hanya menampilkan versi atau "Belum tersedia".
 
 ## RAG knowledge base dan retrieval
 
@@ -511,5 +512,6 @@ PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-
 | Ditunda | Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan |
 | Tidak dalam roadmap aktif | Penimpaan artefak baseline IndoBERT `v1.0.0` atau kalibrasi ulang threshold/temperature tanpa persetujuan eksplisit |
 | Belum tuntas | Judgment representatif KB v1.1.1, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
+| Menunggu keputusan pemilik | Tanggal rilis baseline `v1.0.0` (E-1 pada [rencana revisi client](PLAN-revisi-client.md)); tanpa nilai itu UI menampilkan versi saja atau "Belum tersedia" |
 
 Build/test sukses tidak membuktikan kualitas prediksi atau peningkatan akurasi. Laporan historis dipertahankan sebagai bukti dengan cakupan/waktu aslinya, bukan instruksi roadmap aktif. Lihat [PRD](PRD.md) untuk kontrak produk, [AGENTS.md](AGENTS.md) untuk aturan kontribusi agent, [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) untuk rencana revamp UI dan alur kurasi, dan [laporan cleanup](reports/repository-cleanup/c03.md) untuk batas verifikasi tahap sebelumnya. C-05 tidak dijalankan otomatis.
