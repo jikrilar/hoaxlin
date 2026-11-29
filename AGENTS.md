@@ -171,3 +171,14 @@ Progress dari backend, bukan persen/countdown palsu. Inisialisasi JS idempotent,
 kontrol dapat diakses keyboard, form/error memiliki label/hint, reduced motion dan
 kontras WCAG AA. Uji desktop/mobile, error/empty/long content, console/network bila
 UI berubah; PDF diuji terpisah karena tidak memakai Vite/JS.
+
+## 8. Revisi client
+
+Revisi client mengikuti [`PLAN-revisi-client.md`](PLAN-revisi-client.md): statistik
+per kategori berita, relevansi referensi RAG, dan tanggal rilis model BERT. Rencana
+itu bukan izin untuk mengubah threshold/kalibrasi/model aktif, menimpa snapshot KB
+atau laporan historis, atau menjalankan training. Empat gerbang memerlukan
+persetujuan pemilik sebelum dilanjutkan: E-3 (sampel KB v1.2.0, RC.4), E-4 (label
+set evaluasi kategori, RB.2e), E-5 (judgment `evaluation-v2`, RD.1), dan E-6
+(pemilihan ambang `min_score`, RD.3). Tanpa persetujuan, kerjakan bagian lain dan
+catat blocker di `reports/revisi-client/BLOCKERS.md`.

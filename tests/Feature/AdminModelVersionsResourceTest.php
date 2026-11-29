@@ -280,6 +280,53 @@ class AdminModelVersionsResourceTest extends TestCase
             ->assertDontSee('wire:poll.5s');
     }
 
+    public function test_release_date_is_read_only_and_shown_in_the_table_and_detail(): void
+    {
+        $this->admin();
+
+        $released = ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.5.2',
+            'released_at' => '2026-08-21 00:00:00',
+        ]);
+        $unreleased = ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.5.3',
+            'released_at' => null,
+        ]);
+
+        $this->get(ModelVersionResource::getUrl('view', ['record' => $released]))
+            ->assertOk()
+            ->assertSee('Dirilis')
+            ->assertSee('21/08/2026');
+
+        $this->get(ModelVersionResource::getUrl('view', ['record' => $unreleased]))
+            ->assertOk()
+            ->assertSee('Dirilis')
+            ->assertSee('Belum tersedia');
+
+        $list = Livewire::test(ListModelVersions::class)
+            ->assertTableColumnExists('released_at')
+            ->assertTableColumnFormattedStateSet('released_at', '21/08/2026', $released);
+
+        // An unset date renders the explicit placeholder instead of an empty cell.
+        $this->assertSame('Belum tersedia', $list->instance()->getTable()->getColumn('released_at')->getPlaceholder());
+
+        // Read-only: the resource still exposes no edit/delete path.
+        $this->assertFalse(ModelVersionResource::canEdit($released));
+        $this->get(ModelVersionResource::getUrl('view', ['record' => $released]).'/edit')->assertNotFound();
+    }
+
+    public function test_release_date_column_explains_that_activation_does_not_change_it(): void
+    {
+        $this->admin();
+
+        $table = Livewire::test(ListModelVersions::class)->instance()->getTable();
+
+        $this->assertSame(
+            'Tanggal versi ini dirilis; tidak berubah saat diaktifkan.',
+            $table->getColumn('released_at')->getTooltip(),
+        );
+    }
+
     public function test_sample_incremental_training_csv_exists_and_can_be_submitted_via_admin(): void
     {
         Storage::fake('datasets');

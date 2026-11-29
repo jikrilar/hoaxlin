@@ -8,12 +8,16 @@ use App\Support\SubmissionFormOptions;
 use App\View\Presenters\DetectionPresentation;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class DocumentationWorkflowContractTest extends TestCase
 {
+    // Public pages now read the active model version for the release line.
+    use RefreshDatabase;
+
     #[DataProvider('informationPages')]
     public function test_information_pages_are_public_readable_and_link_to_the_real_examination_form(string $route, string $title, ?bool $verified): void
     {

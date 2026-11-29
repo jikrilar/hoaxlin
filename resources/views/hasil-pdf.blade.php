@@ -7,6 +7,8 @@
     $explanationState = ExplanationStatus::tryFrom($result->explanation_status ?? '');
     $timezone = config('app.timezone');
     $sourceUrl = DetectionPresentation::sourceUrl($submission->source_url);
+    $modelRelease = $modelRelease ?? null;
+
     $excerptLimit = 1600;
 @endphp
 <!DOCTYPE html>
@@ -57,7 +59,7 @@
     <p>Hasil merupakan prediksi model, bukan verifikasi kebenaran yang definitif.</p>
     <table class="metadata">
         <tr><th>Skor Keyakinan Model</th><td>{{ $score ?? 'Tidak tersedia' }}</td></tr>
-        <tr><th>Versi model analisis</th><td>{{ filled($result->model_version) ? $result->model_version : 'Tidak tersedia' }}</td></tr>
+        <tr><th>Versi model analisis</th><td>{{ filled($result->model_version) ? $result->model_version : 'Tidak tersedia' }}@if($modelRelease !== null && $modelRelease['released_at_label'] !== null) · dirilis {{ $modelRelease['released_at_label'] }}@endif</td></tr>
     </table>
     <p class="hint">Skor ini menunjukkan keyakinan model analisis pada prediksinya, bukan persentase kebenaran berita. {{-- Compact next steps keep the one-page contract. --}}<strong>Langkah selanjutnya:</strong> {{ implode(' ', array_slice(DetectionPresentation::nextSteps($result->label), 0, 2)) }}</p>
     {{-- Same static steps as the web page, compacted so the PDF keeps its one-page contract. --}}

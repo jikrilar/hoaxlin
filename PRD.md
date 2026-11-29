@@ -871,6 +871,8 @@ Dukungan pelatihan bertahap (*incremental fine-tuning*) dan manajemen versi mode
 - **Perlindungan artefak baseline `v1.0.0` & auto-seed volume**: artefak `indobert-hoax v1.0.0` tidak pernah ditimpa; image `bert` menyimpan salinan fallback di `/opt/hoaxlin/baseline/indobert-hoax/v1.0.0` yang otomatis di-*seed* ke volume `ai_models` (`/app/models/indobert-hoax/v1.0.0`) bila direktori belum ada atau kosong. `ModelVersionSeeder` pada `DatabaseSeeder` memastikan baris acuan `v1.0.0` tampil dan aktif di `/admin/model-versions`.
 - **Validasi mutu berbasis perbandingan metrik otomatis (Accuracy & F1 Score) terhadap baseline**: sebelum model baru diaktifkan, `trainer.py` menghitung `baseline_accuracy` dan `baseline_f1_score` dari `v1.0.0` pada split validasi yang sama dengan model kandidat, lalu menampilkannya beserta selisih (*delta*) di `/admin/model-versions`.
 - **Aktivasi eksplisit (*hot-swap*) dan rollback**: model yang selesai dilatih (`completed`) tetap nonaktif sampai admin menekan **Aktifkan Model** (`POST /activate-model` dengan `threading.RLock()` tanpa me-restart container) setelah meninjau perbandingan metrik, dengan opsi rollback instan melalui **Aktifkan Baseline v1.0.0**.
+- **Tanggal rilis versi (`released_at`)**: setiap baris `model_versions` dapat menyimpan tanggal rilis. Nilainya *write-once* — diisi sekali dan tidak berubah ketika versi diaktifkan/dinonaktifkan — sehingga bukan `updated_at` dan bukan tanggal aktivasi. Callback `completed` pertama mengisi tanggal rilis versi hasil pelatihan; baseline `v1.0.0` hanya diisi dari keputusan pemilik (`BERT_BASELINE_RELEASED_AT`, format `YYYY-MM-DD`) atau command `model-versions:set-release-date`, dan dibiarkan kosong bila pemilik belum menetapkannya.
+  Tanggal ini ditampilkan kepada pengguna di beranda, halaman hasil dan PDF hasil (selalu versi yang menghasilkan hasil itu, bukan model aktif saat ini), disclosure "Tentang model" di `/statistik`, serta kolom **Dirilis** pada tabel dan detail versi di panel admin. Nilainya dibaca dari database; halaman publik tidak memanggil `bert-service /version`. Bila tanggal belum tersedia, UI menampilkan versi saja atau "Belum tersedia" — sistem tidak menebak tanggal.
 
 ## 24.7 Data Kurasi, Kelayakan Data Latih, dan Provenance Versi
 
@@ -995,6 +997,7 @@ Jangan membaca checklist framework yang selesai sebagai klaim bahwa retrieval pr
 | Similarity Score | Ukuran kedekatan semantik, bukan ukuran kebenaran |
 | Grounded Explanation | Penjelasan yang dibatasi pada classifier result dan evidence tersedia |
 | Confidence Score | Tingkat keyakinan classifier terhadap prediksi, bukan persentase kebenaran absolut |
+| Tanggal Rilis Model | Tanggal versi model diterbitkan (`model_versions.released_at`); tetap sama saat versi diaktifkan atau dinonaktifkan |
 | Provenance | Informasi asal dokumen/model/dataset yang memungkinkan audit dan reproduksi |
 | External Challenge | Dataset evaluasi eksternal yang dibekukan dan tidak digunakan untuk training atau knowledge base |
 

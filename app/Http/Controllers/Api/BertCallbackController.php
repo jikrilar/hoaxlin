@@ -64,6 +64,8 @@ class BertCallbackController extends Controller
             if ($incomingStatus === ModelVersion::STATUS_COMPLETED) {
                 $version->forceFill([
                     'status' => ModelVersion::STATUS_COMPLETED,
+                    // Release date is write-once: only stamp an unset version.
+                    'released_at' => $version->released_at ?? now(),
                     'accuracy' => round((float) $validated['accuracy'], 6),
                     'f1_score' => round((float) $validated['f1_score'], 6),
                     'baseline_accuracy' => isset($validated['baseline_accuracy'])

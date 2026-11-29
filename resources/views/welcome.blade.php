@@ -21,6 +21,9 @@
         <h1 id="hero-title" class="hl-heading-editorial">Periksa informasi sebelum Anda membagikannya.</h1>
         <p class="hl-hero__lead">Tempel informasi untuk mendapatkan prediksi model dan rujukan terkait, tanpa perlu akun.</p>
         <p class="hl-hero__note">Hasil berupa prediksi model, bukan keputusan akhir.</p>
+        @if(($modelRelease ?? null) !== null)
+            <p class="hl-hero__note" data-model-release>Model IndoBERT {{ $modelRelease['version'] }}@if($modelRelease['released_at_label'] !== null) · dirilis {{ $modelRelease['released_at_label'] }}@endif</p>
+        @endif
     </header>
 
     <section id="cek-berita" class="hl-submission-surface" aria-labelledby="submission-title">

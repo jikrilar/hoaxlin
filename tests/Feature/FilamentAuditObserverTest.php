@@ -368,6 +368,10 @@ class FilamentAuditObserverTest extends TestCase
         $deactivateChanges = AdminLog::forTarget('model_versions', $version->id)->latest('id')->firstOrFail()->metadata['changes'];
         $this->assertFalse($deactivateChanges['is_active']);
 
+        $version->forceFill(['released_at' => '2026-11-29 00:00:00'])->save();
+        $releaseChanges = AdminLog::forTarget('model_versions', $version->id)->latest('id')->firstOrFail()->metadata['changes'];
+        $this->assertSame('2026-11-29 00:00:00', $releaseChanges['released_at']);
+
         $stored = AdminLog::query()->toBase()->pluck('metadata')->implode("\n");
         $this->assertStringNotContainsString($secretPath, $stored);
         $this->assertStringNotContainsString($secretError, $stored);

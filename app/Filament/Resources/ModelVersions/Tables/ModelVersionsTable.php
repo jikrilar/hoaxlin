@@ -30,6 +30,12 @@ class ModelVersionsTable
                     ->formatStateUsing(ModelVersionResource::statusText(...))
                     ->color(ModelVersionResource::statusColor(...))
                     ->sortable(),
+                TextColumn::make('released_at')
+                    ->label('Dirilis')
+                    ->tooltip('Tanggal versi ini dirilis; tidak berubah saat diaktifkan.')
+                    ->date('d/m/Y')
+                    ->placeholder('Belum tersedia')
+                    ->sortable(),
                 TextColumn::make('total_rows')
                     ->label('Baris dataset')
                     ->formatStateUsing(static fn (?int $state): string => number_format((int) $state, 0, ',', '.'))
@@ -69,7 +75,9 @@ class ModelVersionsTable
                 TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime('d/m/Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    // Audit timestamp: available behind the toggle, not part of the default view.
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')

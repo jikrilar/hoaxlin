@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\ModelVersion;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use LogicException;
 use Tests\TestCase;
 
 class ModelVersionTest extends TestCase
@@ -48,6 +50,54 @@ class ModelVersionTest extends TestCase
         $this->assertEqualsWithDelta(0.951, $completed->f1_score, 0.0001);
         $this->assertSame(240, $completed->training_duration);
         $this->assertTrue($completed->is_active);
+    }
+
+    public function test_released_at_is_fillable_and_cast_to_datetime(): void
+    {
+        $this->assertNull(ModelVersion::factory()->create()->released_at);
+
+        $version = ModelVersion::create([
+            'version_name' => 'v1.2',
+            'released_at' => '2026-11-02 09:30:00',
+        ]);
+
+        $version->refresh();
+
+        $this->assertInstanceOf(Carbon::class, $version->released_at);
+        $this->assertSame('2026-11-02 09:30:00', $version->released_at->format('Y-m-d H:i:s'));
+    }
+
+    public function test_released_at_can_be_filled_once_but_never_changed_afterwards(): void
+    {
+        $version = ModelVersion::factory()->create(['version_name' => 'v1.3']);
+        $this->assertNull($version->released_at);
+
+        $version->update(['released_at' => '2026-11-02 09:30:00']);
+        $this->assertSame('2026-11-02', $version->fresh()->released_at->format('Y-m-d'));
+
+        // Saving unrelated attributes keeps the release date untouched.
+        $version->update(['training_duration' => 120]);
+        $this->assertSame('2026-11-02', $version->fresh()->released_at->format('Y-m-d'));
+
+        // Re-assigning the identical value is not a change.
+        $version->update(['released_at' => '2026-11-02 09:30:00']);
+        $this->assertSame('2026-11-02', $version->fresh()->released_at->format('Y-m-d'));
+
+        $this->expectException(LogicException::class);
+        $version->update(['released_at' => '2026-12-01 00:00:00']);
+    }
+
+    public function test_released_at_guard_survives_activation_changes(): void
+    {
+        $version = ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.4',
+            'released_at' => '2026-11-02 09:30:00',
+            'is_active' => true,
+        ]);
+
+        $version->activate();
+
+        $this->assertSame('2026-11-02', $version->fresh()->released_at->format('Y-m-d'));
     }
 
     public function test_version_name_must_be_unique(): void

@@ -3,14 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\DetectionResult;
+use App\Models\ModelVersion;
 use App\Models\Submission;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PdfResultPresentationTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_pdf_video_category_does_not_misrepresent_a_normalized_link_as_an_upload(): void
     {
         foreach ([['media_path' => 'private/video.mp4'], ['source_url' => 'https://example.test/video.mp4']] as $source) {
@@ -177,8 +181,42 @@ class PdfResultPresentationTest extends TestCase
         $this->assertGreaterThan(3, $pdf->getDomPDF()->getCanvas()->get_page_count());
     }
 
+    public function test_pdf_shows_the_release_date_of_the_analysed_version(): void
+    {
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.0.0',
+            'released_at' => '2026-08-21 00:00:00',
+        ]);
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'v9.9.9',
+            'released_at' => '2026-12-31 00:00:00',
+            'is_active' => true,
+        ]);
+
+        $html = view('hasil-pdf', $this->data())->render();
+
+        $this->assertStringContainsString('<th>Versi model analisis</th><td>v1.0.0 · dirilis 21 Agustus 2026</td>', $html);
+        $this->assertStringNotContainsString('31 Desember 2026', $html);
+    }
+
+    public function test_pdf_keeps_the_version_alone_when_its_release_date_is_unknown(): void
+    {
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.0.0',
+            'released_at' => null,
+        ]);
+
+        $html = view('hasil-pdf', $this->data())->render();
+
+        $this->assertStringContainsString('<th>Versi model analisis</th><td>v1.0.0</td>', $html);
+        $this->assertStringNotContainsString('dirilis', $html);
+    }
+
     private function data(array $submission = [], array $result = []): array
     {
+        $releaseName = $result['model_version'] ?? 'v1.0.0';
+        $releaseRow = ModelVersion::query()->where('version_name', $releaseName)->first();
+
         return [
             'submission' => Submission::factory()->make(array_merge([
                 'id' => 7, 'user_id' => null, 'status' => 'completed', 'processing_stage' => 'done',
@@ -189,6 +227,11 @@ class PdfResultPresentationTest extends TestCase
                 'submission_id' => 7, 'label' => 'valid', 'confidence_score' => 0.91, 'model_version' => 'v1.0.0',
                 'explanation_status' => 'ready', 'explanation' => 'Penjelasan final: “Periksa sumbernya.”',
             ], $result)),
+            'modelRelease' => $releaseRow === null ? null : [
+                'version' => (string) $releaseRow->version_name,
+                'released_at' => $releaseRow->released_at,
+                'released_at_label' => $releaseRow->released_at?->copy()->locale('id')->translatedFormat('j F Y'),
+            ],
         ];
     }
 }

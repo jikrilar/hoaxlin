@@ -20,6 +20,10 @@ return [
         'label' => 'skor keyakinan model',
         'description' => 'Seberapa yakin model terhadap tebakannya. Bukan persentase kebenaran berita.',
     ],
+    'model_release' => [
+        'label' => 'tanggal rilis model',
+        'description' => 'Tanggal versi model diterbitkan. Tetap sama saat model diaktifkan atau dinonaktifkan.',
+    ],
     'abstention' => [
         'label' => 'belum terverifikasi',
         'description' => 'Model menahan diri karena belum cukup yakin. Bukan bukti informasi benar atau palsu.',

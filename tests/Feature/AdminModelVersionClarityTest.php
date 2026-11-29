@@ -36,12 +36,14 @@ class AdminModelVersionClarityTest extends TestCase
         $this->admin();
         $table = Livewire::test(ListModelVersions::class)->instance()->getTable();
 
+        // RA.5 adds the release date to the summary and moves the audit timestamp
+        // behind the toggle, keeping the default view at six columns.
         $this->assertSame(
-            ['version_name', 'status', 'accuracy', 'baseline_accuracy', 'is_active', 'created_at'],
+            ['version_name', 'status', 'released_at', 'accuracy', 'baseline_accuracy', 'is_active'],
             array_keys($table->getVisibleColumns()),
         );
 
-        foreach (['total_rows', 'f1_score', 'training_duration'] as $column) {
+        foreach (['total_rows', 'f1_score', 'training_duration', 'created_at'] as $column) {
             $this->assertTrue($table->getColumn($column)->isToggleable(), "{$column} can be toggled back on");
             $this->assertTrue($table->getColumn($column)->isToggledHiddenByDefault(), "{$column} starts hidden");
         }

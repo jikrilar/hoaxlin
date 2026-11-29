@@ -166,7 +166,7 @@ Sumber konfigurasi: [template Docker](.env.docker.example), [template manual](.e
 | Aplikasi | `APP_URL=http://localhost:8000`, `APP_HOST_PORT=8000`, `APP_DEBUG=false` | Set URL sesuai server; `APP_KEY` unik dan stabil, jangan regenerasi pada deployment berdata |
 | DB | host `mysql`, user `MYSQL_APP_USER`/`DB_USERNAME` harus sama dan bukan root | host `127.0.0.1`, DB/user lokal berizin minimum; template root bukan rekomendasi deployment |
 | Redis/driver | host `redis`, queue/cache/session Redis | template manual memakai database; driver Redis perlu service + phpredis |
-| BERT | URL internal, `BERT_MODEL_VERSION=v1.0.0`, secret bootstrap | URL loopback; token Laravel harus cocok dengan `BERT_INTERNAL_API_TOKEN` atau fallback `BERT_SERVICE_TOKEN` service |
+| BERT | URL internal, `BERT_MODEL_VERSION=v1.0.0`, `BERT_BASELINE_RELEASED_AT` kosong, secret bootstrap | URL loopback; token Laravel harus cocok dengan `BERT_INTERNAL_API_TOKEN` atau fallback `BERT_SERVICE_TOKEN` service; `BERT_BASELINE_RELEASED_AT` (`YYYY-MM-DD`) hanya diisi setelah pemilik menetapkan tanggal rilis baseline |
 | Policy BERT | threshold release `0.99`, legacy response false | `BERT_POLICY_FINGERPRINT` kosong menonaktifkan prediction cache; pin hanya fingerprint release yang diverifikasi |
 | RAG | URL `http://rag:8002`, top-k 3, min-score kosong | URL loopback; `RAG_SERVICE_TOKEN` hanya menambah header client—service **belum menegakkan bearer auth** |
 | OpenAI | key privat, model sesuai template/Compose | biaya mengikuti kuota/reservation; tidak diperlukan untuk unit test |
@@ -434,6 +434,12 @@ docker compose exec app php artisan db:seed --class=DatabaseSeeder --force
 ```
 
   - Pada environment manual/lokal: `php artisan db:seed --class=DatabaseSeeder`. Jika hanya ingin memuat rekaman baseline `v1.0.0` tanpa data contoh lainnya, jalankan `php artisan db:seed --class=ModelVersionSeeder --force`.
+- **Tanggal rilis model (`released_at`)**:
+  - `model_versions.released_at` menyimpan tanggal versi dirilis. Nilai ini **write-once**: diisi sekali lalu tidak berubah ketika model diaktifkan, dinonaktifkan, atau menerima callback pelatihan ulang. Tanggal rilis berbeda dari `updated_at` (waktu baris terakhir diubah) dan dari tanggal aktivasi.
+  - Versi hasil pelatihan mendapat tanggal rilis otomatis saat callback pertama mengubah status menjadi `completed`; callback gagal tidak mengisi apa pun.
+  - Baseline `v1.0.0` hanya diisi dari keputusan pemilik lewat `BERT_BASELINE_RELEASED_AT` (format `YYYY-MM-DD`) dan hanya bila baris belum punya nilai. Bila variabel kosong, tanggal dibiarkan kosong dan UI menampilkan "Belum tersedia"; jangan menebak tanggal.
+  - Untuk mengisi atau mengoreksi baris lama, jalankan `php artisan model-versions:set-release-date {versi} {YYYY-MM-DD}` dengan `--admin=<id|email>` milik akun admin (audit log butuh pelaku). Tanpa `--force`, perintah menolak menimpa tanggal yang sudah ada; `--dry-run` hanya melaporkan.
+  - Tanggal ini tampil di beranda (di bawah catatan hero), halaman hasil dan PDF hasil (versi yang dipakai untuk hasil itu), disclosure "Tentang model" di `/statistik`, serta kolom dan detail **Dirilis** di `/admin/model-versions`. Semua pembacaan berasal dari database; halaman publik tidak memanggil layanan BERT. Bila tanggal belum ada, UI hanya menampilkan versi atau "Belum tersedia".
 
 ## RAG knowledge base dan retrieval
 
@@ -506,5 +512,6 @@ PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-
 | Ditunda | Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan |
 | Tidak dalam roadmap aktif | Penimpaan artefak baseline IndoBERT `v1.0.0` atau kalibrasi ulang threshold/temperature tanpa persetujuan eksplisit |
 | Belum tuntas | Judgment representatif KB v1.1.1, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
+| Menunggu keputusan pemilik | Tanggal rilis baseline `v1.0.0` (E-1 pada [rencana revisi client](PLAN-revisi-client.md)); tanpa nilai itu UI menampilkan versi saja atau "Belum tersedia" |
 
 Build/test sukses tidak membuktikan kualitas prediksi atau peningkatan akurasi. Laporan historis dipertahankan sebagai bukti dengan cakupan/waktu aslinya, bukan instruksi roadmap aktif. Lihat [PRD](PRD.md) untuk kontrak produk, [AGENTS.md](AGENTS.md) untuk aturan kontribusi agent, [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) untuk rencana revamp UI dan alur kurasi, dan [laporan cleanup](reports/repository-cleanup/c03.md) untuk batas verifikasi tahap sebelumnya. C-05 tidak dijalankan otomatis.

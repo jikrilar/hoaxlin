@@ -21,6 +21,7 @@ use App\Services\Extraction\OpenAiVideoExtractor;
 use App\Services\Extraction\StoredTextExtractor;
 use App\Services\Extraction\TextExtractorResolver;
 use App\Services\Extraction\TextInputExtractor;
+use App\Services\Models\ModelReleaseInfo;
 use App\Services\Network\SafeExternalHttpClient;
 use App\Services\Network\SystemHostResolver;
 use App\Services\OpenAI\OpenAiExplainer;
@@ -52,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
             return new CachedBertClassifier($protected);
         });
         $this->app->singleton(EvidenceRetriever::class, RagRetriever::class);
+        // Request-scoped: memoized within one request, refreshed for the next.
+        $this->app->scoped(ModelReleaseInfo::class, fn (): ModelReleaseInfo => new ModelReleaseInfo);
 
         $this->app->singleton(Explainer::class, function ($app): Explainer {
             $quota = $app->make(OpenAiQuota::class);

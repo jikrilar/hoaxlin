@@ -297,7 +297,10 @@ class DetectionPresentationTest extends TestCase
         foreach (['Tautan video', 'Long <script id="attack">input</script>', 'Extracted <b>literal</b>', 'Translation <img id="attack" src=x>', 'Bahasa terdeteksi', 'Diterjemahkan'] as $value) {
             $this->assertStringContainsString($value, $text);
         }
-        foreach (['provider-fixture', 'translation-fixture', 'pipeline-fixture', 'stored-version', 'stored-explainer', '0 ms', 'Versi classifier', 'Versi pipeline', 'Waktu inferensi', 'Cache classifier', 'Cache penjelasan', 'Cache terjemahan', '01 Sep 2026, 13:45'] as $internal) {
+        // RA.4: the analysed model version is now public, with its release date when known.
+        $this->assertStringContainsString('Versi model analisis', $text);
+        $this->assertStringContainsString('stored-version', $text);
+        foreach (['provider-fixture', 'translation-fixture', 'pipeline-fixture', 'stored-explainer', '0 ms', 'Versi classifier', 'Versi pipeline', 'Waktu inferensi', 'Cache classifier', 'Cache penjelasan', 'Cache terjemahan', '01 Sep 2026, 13:45'] as $internal) {
             $this->assertStringNotContainsString($internal, $text);
         }
         $this->assertStringNotContainsString('Unrelated current prompt', $text);

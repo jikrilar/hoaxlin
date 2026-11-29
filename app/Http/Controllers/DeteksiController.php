@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ProcessingStage;
 use App\Models\Submission;
 use App\Services\Export\SubmissionCsvExporter;
+use App\Services\Models\ModelReleaseInfo;
 use App\Services\Pipeline\PipelineFailureReporter;
 use App\Services\SubmissionAccess;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -41,7 +42,11 @@ class DeteksiController extends Controller
             ? $this->failures->publicMessageForCode($submission->last_error_code)
             : null;
 
-        return view('hasil', compact('submission', 'result', 'feedback', 'failureReason'));
+        $modelRelease = $result !== null && filled($result->model_version)
+            ? app(ModelReleaseInfo::class)->forVersion((string) $result->model_version)
+            : null;
+
+        return view('hasil', compact('submission', 'result', 'feedback', 'failureReason', 'modelRelease'));
     }
 
     // ── Polling endpoint for progress bar (Livewire fallback + JS) ───────────
@@ -93,6 +98,9 @@ class DeteksiController extends Controller
         $pdf = Pdf::loadView('hasil-pdf', [
             'submission' => $submission,
             'result' => $submission->detectionResult,
+            'modelRelease' => filled($submission->detectionResult->model_version)
+                ? app(ModelReleaseInfo::class)->forVersion((string) $submission->detectionResult->model_version)
+                : null,
         ])->setPaper('a4', 'portrait');
 
         $filename = 'hoaxlin-'.$submission->id.'-'.now()->format('Ymd').'.pdf';
