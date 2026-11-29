@@ -62,6 +62,9 @@ return [
         'cache_ttl' => (int) env('BERT_CACHE_TTL', 604800),
         'confidence_threshold' => (float) env('BERT_CONFIDENCE_THRESHOLD', 0.65),
         'model_version' => env('BERT_MODEL_VERSION', 'unknown'),
+        // Owner-supplied release date (YYYY-MM-DD) for the frozen baseline
+        // version. Empty means unknown: never guess a date.
+        'baseline_released_at' => env('BERT_BASELINE_RELEASED_AT') ?: null,
     ],
 
     /*

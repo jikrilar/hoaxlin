@@ -164,6 +164,75 @@ class BertCallbackControllerTest extends TestCase
         $this->assertFalse($version->is_active);
     }
 
+    public function test_completed_callback_stamps_released_at_once(): void
+    {
+        $this->travelTo('2026-11-29 10:15:00');
+
+        $version = ModelVersion::factory()->training()->create([
+            'version_name' => 'v1.5.0',
+            'released_at' => null,
+        ]);
+
+        $this->withToken(self::TOKEN)
+            ->postJson(route('internal.bert.callback'), [
+                'version_id' => $version->id,
+                'status' => ModelVersion::STATUS_COMPLETED,
+                'accuracy' => 0.94,
+                'f1_score' => 0.93,
+                'training_duration' => 100,
+            ])
+            ->assertOk();
+
+        $this->assertSame('2026-11-29 10:15:00', $version->fresh()->released_at?->format('Y-m-d H:i:s'));
+    }
+
+    public function test_repeated_completed_callback_does_not_move_released_at(): void
+    {
+        $this->travelTo('2026-11-29 10:15:00');
+
+        $version = ModelVersion::factory()->training()->create(['version_name' => 'v1.6.0']);
+
+        $this->withToken(self::TOKEN)
+            ->postJson(route('internal.bert.callback'), [
+                'version_id' => $version->id,
+                'status' => ModelVersion::STATUS_COMPLETED,
+                'accuracy' => 0.94,
+                'f1_score' => 0.93,
+                'training_duration' => 100,
+            ])
+            ->assertOk();
+
+        $this->travelTo('2026-12-05 08:00:00');
+
+        $this->withToken(self::TOKEN)
+            ->postJson(route('internal.bert.callback'), [
+                'version_id' => $version->id,
+                'status' => ModelVersion::STATUS_COMPLETED,
+                'accuracy' => 0.95,
+                'f1_score' => 0.94,
+                'training_duration' => 120,
+            ])
+            ->assertOk()
+            ->assertJson(['idempotent' => true]);
+
+        $this->assertSame('2026-11-29', $version->fresh()->released_at?->format('Y-m-d'));
+    }
+
+    public function test_failed_callback_does_not_stamp_released_at(): void
+    {
+        $version = ModelVersion::factory()->training()->create(['version_name' => 'v1.7.0']);
+
+        $this->withToken(self::TOKEN)
+            ->postJson(route('internal.bert.callback'), [
+                'version_id' => $version->id,
+                'status' => ModelVersion::STATUS_FAILED,
+                'error_message' => 'Training gagal.',
+            ])
+            ->assertOk();
+
+        $this->assertNull($version->fresh()->released_at);
+    }
+
     public function test_callback_is_idempotent_for_same_terminal_status_and_conflicts_on_different_terminal_status(): void
     {
         $completed = ModelVersion::factory()->completed()->create([

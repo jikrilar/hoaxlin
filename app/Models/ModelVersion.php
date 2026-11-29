@@ -75,6 +75,8 @@ class ModelVersion extends Model
 
     protected bool $pendingSoleActiveEnforcement = false;
 
+    protected bool $forceReleaseDateChange = false;
+
     protected function casts(): array
     {
         return [
@@ -145,6 +147,10 @@ class ModelVersion extends Model
      */
     private function guardReleasedAtIsWriteOnce(): void
     {
+        if ($this->forceReleaseDateChange) {
+            return;
+        }
+
         if (! $this->exists || ! $this->isDirty('released_at')) {
             return;
         }
@@ -167,6 +173,24 @@ class ModelVersion extends Model
         }
 
         throw new LogicException('released_at bersifat write-once dan tidak dapat diubah setelah terisi.');
+    }
+
+    /**
+     * Replace an already-set release date. Reserved for the explicit,
+     * audited `model-versions:set-release-date --force` correction path; normal
+     * writes stay write-once.
+     */
+    public function forceReleaseDate(\DateTimeInterface $date): self
+    {
+        $this->forceReleaseDateChange = true;
+
+        try {
+            $this->forceFill(['released_at' => $date])->save();
+        } finally {
+            $this->forceReleaseDateChange = false;
+        }
+
+        return $this;
     }
 
     /**

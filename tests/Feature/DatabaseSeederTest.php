@@ -67,6 +67,32 @@ class DatabaseSeederTest extends TestCase
         ];
     }
 
+    public function test_model_version_seeder_fills_baseline_release_date_from_config_only_when_unset(): void
+    {
+        config(['services.bert.baseline_released_at' => '2026-08-21']);
+
+        $this->seed(ModelVersionSeeder::class);
+
+        $baseline = ModelVersion::where('version_name', 'v1.0.0')->firstOrFail();
+        $this->assertSame('2026-08-21', $baseline->released_at?->format('Y-m-d'));
+
+        // An existing date is never overwritten, even when config changes.
+        config(['services.bert.baseline_released_at' => '2026-01-01']);
+        $this->seed(ModelVersionSeeder::class);
+
+        $this->assertSame('2026-08-21', $baseline->fresh()->released_at?->format('Y-m-d'));
+    }
+
+    public function test_model_version_seeder_leaves_release_date_null_when_config_is_empty(): void
+    {
+        config(['services.bert.baseline_released_at' => null]);
+
+        $this->seed(ModelVersionSeeder::class);
+
+        $baseline = ModelVersion::where('version_name', 'v1.0.0')->firstOrFail();
+        $this->assertNull($baseline->released_at);
+    }
+
     public function test_model_version_seeder_does_not_steal_active_flag_when_incremental_version_is_active(): void
     {
         $incremental = ModelVersion::factory()->completed()->active()->create([
