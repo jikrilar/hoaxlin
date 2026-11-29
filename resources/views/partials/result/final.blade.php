@@ -1,6 +1,15 @@
 <section class="hl-result__summary" aria-labelledby="result-heading" data-result-final>
     <h1 id="result-heading">Hasil analisis</h1>
     @include('partials.result.timestamps')
+    @php
+        $modelRelease = $modelRelease ?? null;
+    @endphp
+    <dl class="hl-result__metadata" data-model-release>
+        <div><dt>Versi model analisis</dt><dd>{{ filled($result->model_version) ? $result->model_version : 'Tidak tersedia' }}@if($modelRelease !== null && $modelRelease['released_at_label'] !== null) · dirilis {{ $modelRelease['released_at_label'] }}@endif</dd></div>
+        @if($modelRelease !== null && $modelRelease['released_at_label'] === null)
+            <div><dt>Tanggal rilis model</dt><dd>Belum tersedia</dd></div>
+        @endif
+    </dl>
     <x-results.prediction :label="$result->label" :confidence="$result->confidence_score" />
 </section>
 @include('partials.result.next-steps')

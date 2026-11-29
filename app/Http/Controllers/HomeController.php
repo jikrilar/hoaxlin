@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Media\TranscriptionMediaContract;
+use App\Services\Models\ModelReleaseInfo;
 use App\Services\Security\CaptchaChallenge;
 use App\Support\SubmissionFormOptions;
 use Illuminate\Contracts\View\View;
@@ -14,12 +15,14 @@ class HomeController extends Controller
         Request $request,
         CaptchaChallenge $captcha,
         TranscriptionMediaContract $media,
+        ModelReleaseInfo $releaseInfo,
     ): View {
         $challenge = $captcha->issue($request);
 
         return view('welcome', [
             'captchaQuestion' => $challenge['question'],
             'submissionOptions' => SubmissionFormOptions::from($media),
+            'modelRelease' => $releaseInfo->active(),
             ...$this->formState($request),
         ]);
     }

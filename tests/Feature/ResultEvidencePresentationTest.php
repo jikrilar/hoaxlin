@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ProcessingStage;
 use App\Models\DetectionResult;
 use App\Models\EvidenceReference;
+use App\Models\ModelVersion;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -111,6 +112,76 @@ class ResultEvidencePresentationTest extends TestCase
 
         $this->assertSame('meragukan', $result->fresh()->label);
         $this->assertSame('0.8500', $result->fresh()->confidence_score);
+    }
+
+    public function test_result_page_shows_the_release_date_of_the_version_that_produced_it(): void
+    {
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'indobert-test-v1',
+            'released_at' => '2026-08-21 00:00:00',
+            'is_active' => false,
+        ]);
+        // The active model is a different, newer version with another date.
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'v9.9.9',
+            'released_at' => '2026-12-31 00:00:00',
+            'is_active' => true,
+        ]);
+
+        [$user, $submission] = $this->completedSubmission();
+
+        $response = $this->actingAs($user)->get(route('hasil', $submission));
+
+        $response->assertOk()
+            ->assertSee('Versi model analisis')
+            ->assertSee('indobert-test-v1')
+            ->assertSee('21 Agustus 2026');
+
+        // The footer may name the currently active version; the result block must not.
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $dom = new \DOMDocument;
+            $dom->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        $xpath = new \DOMXPath($dom);
+        $block = $xpath->query('//*[@data-model-release]')->item(0);
+
+        $this->assertNotNull($block, 'the result page states the analysed model version');
+        $this->assertStringContainsString('indobert-test-v1', $block->textContent);
+        $this->assertStringContainsString('21 Agustus 2026', $block->textContent);
+        $this->assertStringNotContainsString('v9.9.9', $block->textContent);
+        $this->assertStringNotContainsString('31 Desember 2026', $block->textContent);
+    }
+
+    public function test_result_page_shows_only_the_version_when_its_release_date_is_unset(): void
+    {
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'indobert-test-v1',
+            'released_at' => null,
+            'is_active' => true,
+        ]);
+
+        [$user, $submission] = $this->completedSubmission();
+
+        $response = $this->actingAs($user)->get(route('hasil', $submission));
+
+        $response->assertOk()
+            ->assertSee('Versi model analisis')
+            ->assertSee('indobert-test-v1')
+            ->assertSee('Belum tersedia');
+    }
+
+    public function test_result_page_does_not_break_when_the_version_row_is_unknown(): void
+    {
+        [$user, $submission] = $this->completedSubmission();
+
+        $this->actingAs($user)->get(route('hasil', $submission))
+            ->assertOk()
+            ->assertSee('indobert-test-v1')
+            ->assertSee('Belum tersedia');
     }
 
     public function test_untrusted_source_url_is_never_rendered_as_a_link(): void

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Widgets\ModelVersionWidget;
 use App\Models\DetectionResult;
+use App\Models\ModelVersion;
 use App\Models\Submission;
 use App\Models\User;
 use App\Services\Bert\BertRuntimeMetadata;
@@ -128,6 +129,51 @@ class ModelStatisticsClaimsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/akurasi\s*[:=]\s*\d/i', $model->textContent);
         $this->assertStringNotContainsString('95%+', $model->textContent);
         $this->assertStringNotContainsString('100% akurat', $model->textContent);
+    }
+
+    public function test_model_disclosure_reports_the_release_date_not_the_updated_at(): void
+    {
+        $this->travelTo('2026-09-15 12:00:00');
+        config(['app.timezone' => 'Asia/Jakarta']);
+
+        $version = ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.0.0',
+            'released_at' => '2026-08-21 00:00:00',
+            'is_active' => true,
+        ]);
+        // Row touched much later: this must never be presented as the release date.
+        $version->forceFill(['updated_at' => '2026-09-14 08:00:00'])->saveQuietly();
+
+        $response = $this->get(route('statistik'))->assertOk();
+        $dom = $this->statisticsDom($response->getContent());
+        $model = $dom->query('//details[.//summary[contains(., "Tentang model")]]')->item(0);
+
+        $this->assertNotNull($model);
+        $this->assertStringContainsString('Dirilis', $model->textContent);
+        $this->assertStringContainsString('21 Agustus 2026', $model->textContent);
+        $this->assertStringNotContainsString('Tanggal evaluasi', $model->textContent);
+        $this->assertStringNotContainsString('14 Sep 2026', $model->textContent);
+        // The product-accuracy disclaimer must survive the change.
+        $this->assertStringContainsString('tidak menerbitkan angka akurasi produk', $model->textContent);
+    }
+
+    public function test_model_disclosure_without_a_release_date_says_belum_tersedia(): void
+    {
+        $this->travelTo('2026-09-15 12:00:00');
+        ModelVersion::factory()->completed()->create([
+            'version_name' => 'v1.0.0',
+            'released_at' => null,
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('statistik'))->assertOk();
+        $dom = $this->statisticsDom($response->getContent());
+        $model = $dom->query('//details[.//summary[contains(., "Tentang model")]]')->item(0);
+
+        $this->assertNotNull($model);
+        $this->assertStringContainsString('Dirilis', $model->textContent);
+        $this->assertStringContainsString('Belum tersedia', $model->textContent);
+        $this->assertStringNotContainsString('Tanggal evaluasi', $model->textContent);
     }
 
     public function test_empty_statistics_keep_twelve_zero_months_and_native_tables_without_a_chart(): void

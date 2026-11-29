@@ -1,7 +1,7 @@
 # Tahap A — Tanggal rilis model BERT
 
-Status: **RA.1, RA.2, dan RA.3 selesai dan terverifikasi.** RA.4–RA.6 belum
-dikerjakan (lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
+Status: **RA.1–RA.4 selesai dan terverifikasi.** RA.5–RA.6 belum dikerjakan
+(lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
 `feat/revisi-a-model-release-date` dari `docs/revisi-client-s0` (`4b651fe`, memuat
 `main` `e810ae0`).
 
@@ -9,7 +9,7 @@ dikerjakan (lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1149 tes, 8032 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1160 tes, 8086 assertion, 4 skip, 25 warning |
 | Pint pada file yang berubah | **PASS** — 11 file |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom hilang saat rollback, baris legacy tetap utuh |
 | `git diff --check` | bersih |
@@ -72,6 +72,37 @@ RA.1–RA.2, jadi pemeriksaan 375/768/1280 px belum dijalankan.
   diminta bukan yang aktif, query tidak berulang (4 query untuk 10 pemanggilan),
   dan cache terbuang saat scope request berakhir.
 
+## RA.4 — tampilan publik
+
+Data rilis dibaca **sekali di controller** lalu dikirim ke view; tidak ada view
+yang membuka koneksi database sendiri dan tidak ada panggilan BERT `/version`.
+
+- **Beranda** (`HomeController` → `welcome.blade.php`): baris kecil di bawah
+  catatan hero, `Model IndoBERT {versi} · dirilis {tanggal}`. Tanpa tanggal hanya
+  versi; tanpa model aktif baris tidak dirender.
+- **Halaman hasil** (`DeteksiController::hasil`): blok
+  `<dl data-model-release>` berisi "Versi model analisis" dari
+  `detection_results.model_version` versi yang menghasilkan hasil itu, plus
+  "· dirilis {tanggal}" bila ada; bila tanggal kosong muncul baris
+  "Tanggal rilis model — Belum tersedia". Tidak memakai model aktif.
+- **`/statistik`** (`StatistikController`): disclosure "Tentang model" memakai
+  `activeModel['version']` dan `Dirilis: {released_at_label}`. Pemakaian
+  `updated_at` sebagai tanggal **dihapus**; kalimat bahwa halaman tidak
+  menerbitkan angka akurasi produk dipertahankan dan ditambah penjelasan bahwa
+  tanggal rilis bukan tanggal aktivasi/pembaruan baris.
+- **PDF** (`hasil-pdf.blade.php`): baris "Versi model analisis" menjadi
+  `{versi} · dirilis {tanggal}` bila tanggal tersedia.
+- **Glosarium**: istilah baru `model_release` (≤160 karakter).
+- Test: `PublicModelReleaseDisplayTest` (4 tes), 3 tes hasil di
+  `ResultEvidencePresentationTest`, 2 tes statistik di `ModelStatisticsClaimsTest`,
+  2 tes PDF. `DocumentationWorkflowContractTest` dan `ExampleTest` kini memakai
+  `RefreshDatabase` karena halaman publik membaca `model_versions`;
+  `DetectionPresentationTest` diperbarui: versi model analisis kini publik
+  (sebelumnya dianggap internal), sedangkan field internal lain tetap dilarang.
+
+Bukti visual 375/768/1280: `reports/revisi-client/after/` (`home-*`, `statistik-*`,
+`hasil-*`). Tidak ada scroll horizontal; baris rilis membungkus rapi di 375 px.
+
 ## ⚠ VERIFIKASI — `exported_at` rilis v1.0.0
 
 Terkonfirmasi terisi: `2026-08-21T01:03:52.509812+00:00` (dari
@@ -82,6 +113,6 @@ tanggal rilis resmi. `BERT_BASELINE_RELEASED_AT` sengaja dibiarkan kosong.
 
 ## Sisa tahap
 
-RA.4 (footer/hasil/statistik/PDF), RA.5 (admin), RA.6 (dokumentasi penutup +
-regresi penuh). RA.4 membutuhkan E-1 hanya untuk
-menampilkan tanggal baseline; versi tetap tampil tanpa tanggal bila null.
+RA.5 (kolom "Dirilis" di admin) dan RA.6 (dokumentasi penutup + regresi penuh).
+E-1 masih terbuka: tanpa tanggal baseline, UI menampilkan versi saja atau
+"Belum tersedia".

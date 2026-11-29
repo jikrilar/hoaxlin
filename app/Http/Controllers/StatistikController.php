@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Submission;
+use App\Services\Models\ModelReleaseInfo;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -10,7 +11,7 @@ use Illuminate\View\View;
 
 class StatistikController extends Controller
 {
-    public function index(): View
+    public function index(ModelReleaseInfo $releaseInfo): View
     {
         $timezone = config('app.timezone');
         $generatedAt = now($timezone)->toImmutable();
@@ -48,7 +49,12 @@ class StatistikController extends Controller
             'timezone' => $timezone,
         ];
 
-        return view('statistik', compact('trend', 'byTopic', 'period'));
+        return view('statistik', [
+            'trend' => $trend,
+            'byTopic' => $byTopic,
+            'period' => $period,
+            'activeModel' => $releaseInfo->active(),
+        ]);
     }
 
     /**

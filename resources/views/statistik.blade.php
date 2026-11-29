@@ -109,10 +109,13 @@
         </table>
         <p class="hl-statistics-note">Status <x-ui.term key="abstention">belum terverifikasi</x-ui.term> berarti informasi belum diverifikasi oleh sumber terpercaya. Ini bukan bukti bahwa informasi benar atau palsu.</p>
         <x-ui.disclosure title="Tentang model" class="hl-statistics-disclosure">
-            @php($activeModel = \App\Models\ModelVersion::currentActive())
-            <p>Model aktif: <strong>{{ $activeModel?->version_name ?? 'Belum tersedia' }}</strong>.
+            @php
+                $activeModel = $activeModel ?? null;
+            @endphp
+            <p>Model aktif: <strong>{{ $activeModel['version'] ?? 'Belum tersedia' }}</strong>.
                 Versi dicatat saat hasil disimpan; agregat ini menggabungkan beberapa versi model.</p>
-            <p>Tanggal evaluasi: <strong>{{ $activeModel?->updated_at?->format('d M Y') ?? 'Belum tersedia' }}</strong>.
+            <p>Dirilis: <strong>{{ $activeModel['released_at_label'] ?? 'Belum tersedia' }}</strong>.
+                Tanggal rilis menandai kapan versi model ini diterbitkan, bukan tanggal aktivasi atau pembaruan terakhir baris data.
                 Halaman ini tidak menerbitkan angka akurasi produk; evaluasi model adalah bukti terbatas pada dataset uji, bukan jaminan atas informasi tertentu.</p>
         </x-ui.disclosure>
 
