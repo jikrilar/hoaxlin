@@ -132,8 +132,8 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 - **Penerimaan:** `AdminModelVersionsResourceTest` diperbarui, hijau.
 
 ### RA.6 (S) Dokumentasi dan penutup tahap
-- [ ] README/PRD: jelaskan arti "tanggal rilis" dan cara mengisinya (env + command). Update `.env.docker.example` (`BERT_BASELINE_RELEASED_AT=`, kosong) dan **`docker-compose.yml`** bila env harus diteruskan eksplisit (README: menambah key ke `.env` saja tidak otomatis diteruskan ke container).
-- [ ] Jalankan verifikasi §0.3. Tulis ringkasan di `reports/revisi-client/stage-a.md` (hasil aktual).
+- [x] README/PRD: jelaskan arti "tanggal rilis" dan cara mengisinya (env + command). Update `.env.docker.example` (`BERT_BASELINE_RELEASED_AT=`, kosong) dan **`docker-compose.yml`** bila env harus diteruskan eksplisit (README: menambah key ke `.env` saja tidak otomatis diteruskan ke container).
+- [x] Jalankan verifikasi §0.3. Tulis ringkasan di `reports/revisi-client/stage-a.md` (hasil aktual).
 
 ---
 
