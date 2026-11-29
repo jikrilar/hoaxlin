@@ -64,7 +64,8 @@ class AdminTableStandardTest extends TestCase
             'datasets' => [ListDatasets::class, Dataset::class, ['source']],
             // T3.8 supersedes T3.3 here: "Dibanding baseline" is a default column now,
             // and only these three stay behind the toggle.
-            'model versions' => [ListModelVersions::class, ModelVersion::class, ['total_rows', 'f1_score', 'training_duration']],
+            // RA.5 adds "Dirilis" to the default view; the audit timestamp moves behind the toggle.
+            'model versions' => [ListModelVersions::class, ModelVersion::class, ['total_rows', 'f1_score', 'training_duration', 'created_at']],
         ];
     }
 

@@ -57,6 +57,12 @@ class ModelVersionInfolist
                             ->badge()
                             ->formatStateUsing(static fn (bool $state): string => $state ? 'Aktif' : 'Tidak aktif')
                             ->color(static fn (bool $state): string => $state ? 'success' : 'gray'),
+                        TextEntry::make('released_at')
+                            ->label('Dirilis')
+                            ->hintIcon(Heroicon::OutlinedQuestionMarkCircle)
+                            ->hintIconTooltip('Tanggal versi ini dirilis; tidak berubah saat diaktifkan.')
+                            ->dateTime('d/m/Y')
+                            ->placeholder('Belum tersedia'),
                         TextEntry::make('dataset_path')
                             ->label('Berkas CSV pelatihan')
                             ->formatStateUsing(static fn (?string $state): ?string => filled($state) ? basename($state) : null)

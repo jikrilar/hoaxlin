@@ -1,6 +1,6 @@
 # Tahap A — Tanggal rilis model BERT
 
-Status: **RA.1–RA.4 selesai dan terverifikasi.** RA.5–RA.6 belum dikerjakan
+Status: **RA.1–RA.5 selesai dan terverifikasi.** RA.6 belum dikerjakan
 (lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
 `feat/revisi-a-model-release-date` dari `docs/revisi-client-s0` (`4b651fe`, memuat
 `main` `e810ae0`).
@@ -9,7 +9,7 @@ Status: **RA.1–RA.4 selesai dan terverifikasi.** RA.5–RA.6 belum dikerjakan
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1160 tes, 8086 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1162 tes, 8105 assertion, 4 skip, 25 warning |
 | Pint pada file yang berubah | **PASS** — 11 file |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom hilang saat rollback, baris legacy tetap utuh |
 | `git diff --check` | bersih |
@@ -103,6 +103,21 @@ yang membuka koneksi database sendiri dan tidak ada panggilan BERT `/version`.
 Bukti visual 375/768/1280: `reports/revisi-client/after/` (`home-*`, `statistik-*`,
 `hasil-*`). Tidak ada scroll horizontal; baris rilis membungkus rapi di 375 px.
 
+## RA.5 — admin
+
+- Tabel Versi Model: kolom **Dirilis** (`d/m/Y`, placeholder "Belum tersedia",
+  sortable) dengan tooltip "Tanggal versi ini dirilis; tidak berubah saat
+  diaktifkan.".
+- Detail versi: entri **Dirilis** read-only dengan tooltip yang sama.
+- Read-only dipertahankan: resource tetap tanpa halaman edit/delete dan tanpa
+  aksi edit/hapus.
+- Kolom audit `created_at` ("Dibuat") dipindah ke balik toggle agar default view
+  tetap enam kolom (`version_name`, `status`, `released_at`, `accuracy`,
+  `baseline_accuracy`, `is_active`) sesuai batas T3.3/T3.8.
+- Test: 2 tes baru di `AdminModelVersionsResourceTest`; kontrak
+  `AdminTableStandardTest` dan `AdminModelVersionClarityTest` disesuaikan dengan
+  urutan/isi kolom baru (bukan pelonggaran assertion).
+
 ## ⚠ VERIFIKASI — `exported_at` rilis v1.0.0
 
 Terkonfirmasi terisi: `2026-08-21T01:03:52.509812+00:00` (dari
@@ -113,6 +128,6 @@ tanggal rilis resmi. `BERT_BASELINE_RELEASED_AT` sengaja dibiarkan kosong.
 
 ## Sisa tahap
 
-RA.5 (kolom "Dirilis" di admin) dan RA.6 (dokumentasi penutup + regresi penuh).
+RA.6 (dokumentasi penutup + regresi penuh).
 E-1 masih terbuka: tanpa tanggal baseline, UI menampilkan versi saja atau
 "Belum tersedia".
