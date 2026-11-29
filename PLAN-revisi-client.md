@@ -128,7 +128,7 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 - **Penerimaan:** tidak ada pemanggilan jaringan ke BERT saat render halaman publik; tampilan 375/768/1280 rapi; `ModelStatisticsClaimsTest` dan test hasil/PDF disesuaikan dan hijau.
 
 ### RA.5 (S) Admin
-- [ ] Kolom "Dirilis" di tabel Versi Model dan detailnya (read-only; tooltip: "Tanggal versi ini dirilis; tidak berubah saat diaktifkan.").
+- [x] Kolom "Dirilis" di tabel Versi Model dan detailnya (read-only; tooltip: "Tanggal versi ini dirilis; tidak berubah saat diaktifkan.").
 - **Penerimaan:** `AdminModelVersionsResourceTest` diperbarui, hijau.
 
 ### RA.6 (S) Dokumentasi dan penutup tahap
