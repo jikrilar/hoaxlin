@@ -1,7 +1,7 @@
 # Tahap A — Tanggal rilis model BERT
 
-Status: **RA.1 dan RA.2 selesai dan terverifikasi.** RA.3–RA.6 belum dikerjakan
-(lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
+Status: **RA.1, RA.2, dan RA.3 selesai dan terverifikasi.** RA.4–RA.6 belum
+dikerjakan (lihat "Sisa tahap"). Tanggal: 2026-11-29. Branch:
 `feat/revisi-a-model-release-date` dari `docs/revisi-client-s0` (`4b651fe`, memuat
 `main` `e810ae0`).
 
@@ -9,7 +9,7 @@ Status: **RA.1 dan RA.2 selesai dan terverifikasi.** RA.3–RA.6 belum dikerjaka
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1143 tes, 8015 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1149 tes, 8032 assertion, 4 skip, 25 warning |
 | Pint pada file yang berubah | **PASS** — 11 file |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom hilang saat rollback, baris legacy tetap utuh |
 | `git diff --check` | bersih |
@@ -52,6 +52,26 @@ RA.1–RA.2, jadi pemeriksaan 375/768/1280 px belum dijalankan.
   `SetModelReleaseDateCommandTest` (7 tes), `FilamentAuditObserverTest` (+1
   assertion `released_at`).
 
+## RA.3 — pembaca data rilis
+
+- `app/Services/Models/ModelReleaseInfo.php`: `active()` dari
+  `ModelVersion::currentActive()` dan `forVersion(string)` dari nama versi persis.
+  Keduanya mengembalikan `array{version, released_at: ?Carbon, released_at_label:
+  ?string}` atau `null` untuk versi tak dikenal/nama kosong. Tanggal diformat
+  `translatedFormat('j F Y')` dengan locale `id` dan zona waktu aplikasi
+  (contoh: `2 November 2026`).
+- Memoize: hasil per nama versi (termasuk nama kosong dan versi tak dikenal) dan
+  hasil `active()` disimpan di instance; instance didaftarkan `scoped` di
+  `AppServiceProvider`, jadi cache hidup satu request dan dibuang oleh
+  `forgetScopedInstances()` (queue worker / request berikutnya).
+- **Tidak memanggil BERT `/version`** — hanya query `model_versions`. Test
+  memasang `Http::preventStrayRequests()`, sehingga panggilan HTTP apa pun akan
+  menggagalkan test.
+- Test: `tests/Feature/ModelReleaseInfoTest.php` (6 tes): ada tanggal, tanpa
+  tanggal (label `null`), tidak ada versi aktif, `forVersion` membaca versi yang
+  diminta bukan yang aktif, query tidak berulang (4 query untuk 10 pemanggilan),
+  dan cache terbuang saat scope request berakhir.
+
 ## ⚠ VERIFIKASI — `exported_at` rilis v1.0.0
 
 Terkonfirmasi terisi: `2026-08-21T01:03:52.509812+00:00` (dari
@@ -62,6 +82,6 @@ tanggal rilis resmi. `BERT_BASELINE_RELEASED_AT` sengaja dibiarkan kosong.
 
 ## Sisa tahap
 
-RA.3 (pembaca data rilis), RA.4 (footer/hasil/statistik/PDF), RA.5 (admin),
-RA.6 (dokumentasi penutup + regresi penuh). RA.4 membutuhkan E-1 hanya untuk
+RA.4 (footer/hasil/statistik/PDF), RA.5 (admin), RA.6 (dokumentasi penutup +
+regresi penuh). RA.4 membutuhkan E-1 hanya untuk
 menampilkan tanggal baseline; versi tetap tampil tanpa tanggal bila null.
