@@ -108,10 +108,10 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 - **Penerimaan:** `php artisan migrate` lalu `migrate:rollback --step=1` berjalan; data lama utuh; test model hijau.
 
 ### RA.2 (M) Pengisian tanggal rilis
-- [ ] **Versi hasil pelatihan:** saat callback mengubah status ke `completed` (di `BertCallbackController`, di dalam transaksi yang sudah ada), set `released_at = now()` **hanya bila null**. Tambah test: callback ulang tidak mengubah `released_at`; status `failed` tidak mengisinya.
-- [ ] **Baseline `v1.0.0`:** tanggal rilis **ditentukan pemilik** (Lampiran E-1). Implementasi: `config/bert.php`/`config/services.php` kunci `baseline_released_at` dari env `BERT_BASELINE_RELEASED_AT` (format `YYYY-MM-DD`); `ModelVersionSeeder` mengisi `released_at` baseline dari config **hanya bila baris belum punya nilai**. Jika env kosong: biarkan null (UI menampilkan "Belum tersedia"), **jangan menebak**.
-- [ ] Command idempoten `model-versions:set-release-date {version} {date} {--dry-run}` untuk mengisi baris lama; menolak menimpa nilai yang sudah ada kecuali `--force`; menulis `AdminLog` (allowlist: version, tanggal).
-- [ ] ⚠ VERIFIKASI: jika `exported_at` pada metadata rilis v1.0.0 terisi, **catat sebagai saran** di laporan (jangan dipakai otomatis); pemilik yang memutuskan.
+- [x] **Versi hasil pelatihan:** saat callback mengubah status ke `completed` (di `BertCallbackController`, di dalam transaksi yang sudah ada), set `released_at = now()` **hanya bila null**. Tambah test: callback ulang tidak mengubah `released_at`; status `failed` tidak mengisinya.
+- [x] **Baseline `v1.0.0`:** tanggal rilis **ditentukan pemilik** (Lampiran E-1). Implementasi: `config/bert.php`/`config/services.php` kunci `baseline_released_at` dari env `BERT_BASELINE_RELEASED_AT` (format `YYYY-MM-DD`); `ModelVersionSeeder` mengisi `released_at` baseline dari config **hanya bila baris belum punya nilai**. Jika env kosong: biarkan null (UI menampilkan "Belum tersedia"), **jangan menebak**.
+- [x] Command idempoten `model-versions:set-release-date {version} {date} {--dry-run}` untuk mengisi baris lama; menolak menimpa nilai yang sudah ada kecuali `--force`; menulis `AdminLog` (allowlist: version, tanggal).
+- [x] ⚠ VERIFIKASI: jika `exported_at` pada metadata rilis v1.0.0 terisi, **catat sebagai saran** di laporan (jangan dipakai otomatis); pemilik yang memutuskan.
 - **Penerimaan:** test untuk tiga jalur (callback, seeder, command); tidak ada nilai ditebak.
 
 ### RA.3 (M) Pembaca data rilis (satu sumber kebenaran)
