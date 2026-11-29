@@ -115,8 +115,8 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 - **Penerimaan:** test untuk tiga jalur (callback, seeder, command); tidak ada nilai ditebak.
 
 ### RA.3 (M) Pembaca data rilis (satu sumber kebenaran)
-- [ ] `app/Services/Models/ModelReleaseInfo.php` dengan dua metode: `active(): ?array{version, released_at}` (dari `ModelVersion::currentActive()`) dan `forVersion(string $versionName): ?array`. Memoize per request. **Tidak memanggil BERT `/version`.**
-- [ ] Format tanggal Indonesia via `translatedFormat('j F Y')`; zona waktu aplikasi.
+- [x] `app/Services/Models/ModelReleaseInfo.php` dengan dua metode: `active(): ?array{version, released_at}` (dari `ModelVersion::currentActive()`) dan `forVersion(string $versionName): ?array`. Memoize per request. **Tidak memanggil BERT `/version`.**
+- [x] Format tanggal Indonesia via `translatedFormat('j F Y')`; zona waktu aplikasi.
 - **Penerimaan:** unit test (ada tanggal, tidak ada tanggal, versi tak dikenal → null, tidak ada query berulang).
 
 ### RA.4 (M) Tampilan publik
