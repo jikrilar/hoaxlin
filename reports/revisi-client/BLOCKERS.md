@@ -83,3 +83,26 @@ Format entri:
 - **Status:** terbuka. RB.2 kode endpoint selesai dengan default tanpa ambang
   (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
   kategori selalu berupa estimasi terbaik yang tersedia.
+
+## 2026-12-05 — RC.2/RC.4, cakupan kandidat KB v1.2.0 dan gerbang peninjauan
+
+- **Masalah:** baru kategori `politik-pemerintahan` yang terkumpul (31 dokumen
+  dari `turnbackhoax.id`). Target kerja 275 dokumen untuk 10 kategori belum
+  tercapai, dan beberapa domain prioritas tidak dapat dipakai karena
+  pembatasan/penolakan yang tidak dapat diverifikasi: `bnpb.go.id` memuat
+  content-signal `ai-train=no` plus `Disallow` untuk ClaudeBot/GPTBot/CCBot
+  (ditolak), sedangkan `komdigi.go.id`, `kemensos.go.id`, `ojk.go.id`,
+  `bi.go.id`, dan `bmkg.go.id` menolak akses `robots.txt` sehingga tidak dapat
+  dipastikan diizinkan. Detail per domain ada di
+  `datasets/rag/knowledge-base-v1.2.0-candidates/sources-review.md`.
+- **Masalah (lanjutan):** RC.4 adalah gerbang pemilik (E-3). `human-review-sample.md`
+  sudah disiapkan tetapi belum ditinjau; snapshot v1.2.0 (RC.5) tidak boleh
+  dibuat sebelum persetujuan tercatat.
+- **Yang dibutuhkan:** (a) keputusan pemilik E-3 atas sampel di
+  `datasets/rag/knowledge-base-v1.2.0-candidates/human-review-sample.md`;
+  (b) keputusan pemilik apakah sumber tingkat-2 selain MAFINDO (mis.
+  `cekfakta.com`, Liputan6/Tempo Cek Fakta) dan domain instansi yang saat ini
+  memblokir akses otomatis boleh dipakai lewat penelusuran manual; (c) arahan
+  apakah target 275 dokumen dipertahankan atau diturunkan.
+- **Status:** terbuka. Tidak ada snapshot v1.2.0, tidak ada perubahan versi
+  runtime, dan tidak ada training yang dijalankan.
