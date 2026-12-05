@@ -84,6 +84,23 @@ Format entri:
   (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
   kategori selalu berupa estimasi terbaik yang tersedia.
 
+## 2026-12-05 — RC.2/RC.4, cakupan kandidat KB v1.2.0 dan gerbang peninjauan (diperbarui)
+
+- **Pembaruan 2026-12-05 (sore):** pemilik mengizinkan penelusuran manual domain
+  instansi dan meminta target 275 dokumen dipertahankan. Realisasi kini 255
+  dokumen pada sembilan kategori; 137 lolos saringan otomatis. Persetujuan
+  pemilik tercatat hanya untuk sampel 6 dokumen `politik-pemerintahan`;
+  kumpulan diperluas (69 dokumen sampel) **belum** ditinjau. Snapshot v1.2.0
+  (RC.5) tetap diblokir sampai E-3 diperbarui.
+- **Shortfall:** `hiburan-olahraga-gaya-hidup` baru 6 dokumen (target 25);
+  `penipuan` dan `agama`/`sosial-budaya` belum punya dokumen yang lolos gate
+  otomatis meski seluruh sumbernya terverifikasi. Gate `sufficient_content`
+  menolak 107 dokumen karena cakupan istilah/entitas, bukan karena isi salah.
+- **Yang dibutuhkan:** persetujuan E-3 untuk kumpulan diperluas; keputusan
+  apakah gate otomatis yang konservatif boleh dilonggarkan (mis. mengizinkan
+  sinonim/entitas yang disebut tanpa nama lengkap) atau dokumen yang tertahan
+  cukup dikeluarkan.
+
 ## 2026-12-05 — RC.2/RC.4, cakupan kandidat KB v1.2.0 dan gerbang peninjauan
 
 - **Masalah:** baru kategori `politik-pemerintahan` yang terkumpul (31 dokumen
