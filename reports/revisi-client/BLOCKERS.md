@@ -123,3 +123,23 @@ Format entri:
   apakah target 275 dokumen dipertahankan atau diturunkan.
 - **Status:** terbuka. Tidak ada snapshot v1.2.0, tidak ada perubahan versi
   runtime, dan tidak ada training yang dijalankan.
+
+## 2026-12-05 — RC.5, build image `rag-service` gagal karena konflik dependency lama
+
+- **Masalah:** `docker build -f rag-service/Dockerfile` gagal pada langkah pip:
+  `ResolutionImpossible` karena `torch==2.13.0+cpu` butuh `filelock`, sedangkan
+  `rag-service/constraints-runtime.txt` mengunci `filelock==4.2.7` dan versi itu
+  tidak tersedia di index `download.pytorch.org/whl/cpu` (HTTP 403).
+  Konflik ini **sudah ada sebelum tugas ini**: `constraints-runtime.txt` dan
+  `Dockerfile` tidak diubah oleh RC.5, dan kegagalan yang sama tereproduksi dengan
+  `python:3.12.12-slim-bookworm` polos memakai berkas constraint yang sama.
+  Image `hoaxlin-rag-test:local` yang ada dibuat 2026-11-26, sebelum kunci
+  `filelock` ditambahkan pada 2026-11-03? — tidak; kunci itu lebih tua, sehingga
+  image tersebut tampaknya dibangun tanpa langkah pip produksi.
+- **Yang dibutuhkan:** keputusan pemilik untuk menyesuaikan pin
+  `filelock`/index (atau membangun image dengan index PyPI untuk paket non-torch).
+  Ini perubahan dependency, di luar lingkup RC.5 menurut `AGENTS.md` §1.
+- **Status:** terbuka. Verifikasi RC.5 yang tetap bisa dijalankan: validator lulus
+  pada 227 dokumen, dan service berjalan dengan corpus v1.2.0 di image test
+  (`/version` melaporkan `1.2.0`, 227 dokumen, `/health/ready` = ready, `/retrieve`
+  200). Build image produksi belum terbukti.
