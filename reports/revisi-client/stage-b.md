@@ -1,7 +1,7 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1 selesai; RB.2 (kode endpoint) selesai; RB.2e tertahan E-4.**
-RB.3–RB.8 belum dikerjakan.
+Status: **RB.1, RB.2 (kode endpoint), RB.3 selesai; RB.2e tertahan E-4.**
+RB.4–RB.8 belum dikerjakan.
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -9,7 +9,7 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1168 tes, 8443 assertion, 6 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1186 tes, 8579 assertion, 4 skip, 25 warning |
 | `NewsCategoryTest` | **Lulus** — 8 tes, 429 assertion (2 tes skip tanpa corpus di image test) |
 | RAG `pytest tests` | **Lulus** — 56 tes (12 baru), 2 warning |
 | RAG `unittest discover -s tests/rag` | **Lulus** — 29 tes, 1 skip (tanpa `php` di image RAG) |
@@ -76,9 +76,33 @@ manifest, review, pemilihan ambang) memerlukan pelabelan yang **disetujui
 pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
 `BLOCKERS.md`.
 
+## RB.3 — kontrak dan adapter Laravel
+
+- `app/Contracts/CategoryClassifier.php`: `classify(string $text): ?CategoryResult`.
+  `null` berarti "tidak ada kategori tersedia"; kegagalan provider dilaporkan
+  lewat `AiServiceException` seperti kontrak retriever.
+- `app/DataObjects/CategoryResult.php`: `category`, `score` (kosinus, −1..1),
+  `margin` (0..2), `version`, plus `label()` yang membaca
+  `NewsCategory::label()` sehingga slug tak dikenal tampil "Lainnya".
+- `app/Services/Rag/RagCategoryClassifier.php`: POST `/categorize` dengan hanya
+  `{text}`; timeout/connect-timeout dari `services.rag`; 429/5xx transien,
+  4xx permanen; respons yang tidak sesuai kontrak (field berlebih/kurang, skor
+  atau margin di luar rentang, tipe salah) menjadi `AiServiceException`
+  permanen tanpa membocorkan isi respons. Tidak menulis log apa pun, jadi teks
+  pengguna tidak pernah masuk log.
+- `app/Services/Fakes/FakeCategoryClassifier.php`: hasil terkonfigurasi, `null`,
+  atau exception; mencatat query untuk assertion.
+- Binding `CategoryClassifier::class => RagCategoryClassifier::class` di
+  `AppServiceProvider` (singleton, pola sama dengan `EvidenceRetriever`).
+- Catatan plan: RB.3 menyebut "timeout, circuit breaker, pola sama dengan
+  `RagRetriever`". `RagRetriever` sendiri **tidak** memakai `CircuitBreaker`
+  (dikonfirmasi pada verifikasi S0, V-4); adapter ini mengikuti perilaku
+  aktualnya — timeout + `AiServiceException` — agar kedua adapter konsisten.
+  Menambahkan breaker hanya ke kategori akan menciptakan dua kebijakan berbeda.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.3 (adapter Laravel) dapat mulai sekarang: kontrak `/categorize` sudah
-  final, dan kegagalan kategori bersifat non-fatal di sisi pipeline.
+- RB.4 dapat mulai: kontrak adapter siap dipakai di `RetrieveSubmissionEvidence`,
+  dan kegagalan kategori memang dirancang non-fatal.
 - RB.2e menunggu E-4; tanpa itu laporan evaluasi tetap `DRAFT` dan ambang
   produksi tidak dipakai.
