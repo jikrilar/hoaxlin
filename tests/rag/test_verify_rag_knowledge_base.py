@@ -181,7 +181,7 @@ class ReviewReportContextTest(unittest.TestCase):
 
     def test_report_header_defaults_to_the_runtime_snapshot_context(self) -> None:
         report = build_review_report([], [], [], [], [], [], [])
-        self.assertIn("# Automated source verification - knowledge-base-v1.1.1", report)
+        self.assertIn("# Automated source verification - knowledge-base-v1.2.0", report)
 
 
 if __name__ == "__main__":

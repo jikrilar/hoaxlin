@@ -82,8 +82,26 @@ class KnowledgeBaseValidatorTest(unittest.TestCase):
         document_count = validate_knowledge_base(DEFAULT_DIRECTORY)
         self.assertGreater(document_count, 0)
         self.assertEqual(document_count, manifest["document_count"])
-        self.assertEqual(manifest["version"], "1.1.1")
-        self.assertEqual(document_count, 61)
+        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(document_count, 227)
+
+    def test_runtime_snapshot_preserves_every_v1_1_1_document_unchanged(self) -> None:
+        previous = {
+            json.loads(line)["id"]: json.loads(line)
+            for line in (LEGACY_DIRECTORY.parent / "knowledge-base-v1.1.1" / "documents.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        }
+        current = {
+            json.loads(line)["id"]: json.loads(line)
+            for line in (DEFAULT_DIRECTORY / "documents.jsonl").read_text(encoding="utf-8").splitlines()
+        }
+        self.assertEqual(len(previous), 61)
+        for document_id, document in previous.items():
+            with self.subTest(document_id=document_id):
+                self.assertIn(document_id, current)
+                self.assertEqual(current[document_id], document)
+        self.assertEqual(len(current), 227)
 
     def test_unreviewed_candidate_snapshot_remains_valid_and_unchanged(self) -> None:
         manifest = json.loads(

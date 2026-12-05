@@ -111,8 +111,8 @@ def test_runtime_selects_expanded_versioned_snapshot_without_real_model() -> Non
     ) as client:
         version = client.get("/version")
         assert version.status_code == 200
-        assert version.json()["knowledge_base_version"] == "1.1.1"
-        assert version.json()["document_count"] == 61
+        assert version.json()["knowledge_base_version"] == "1.2.0"
+        assert version.json()["document_count"] == 227
         assert client.get("/health/ready").json() == {
             "status": "ready",
             "reason": None,

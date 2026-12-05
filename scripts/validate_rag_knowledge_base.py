@@ -15,8 +15,8 @@ from urllib.parse import urlsplit
 
 DATASET_ROOT = Path(__file__).resolve().parents[1] / "datasets/rag"
 LEGACY_DIRECTORY = DATASET_ROOT / "knowledge-base-v1"
-DEFAULT_DIRECTORY = DATASET_ROOT / "knowledge-base-v1.1.1"
-SUPPORTED_VERSIONS = frozenset({"1.0.0", "1.1.0", "1.1.1"})
+DEFAULT_DIRECTORY = DATASET_ROOT / "knowledge-base-v1.2.0"
+SUPPORTED_VERSIONS = frozenset({"1.0.0", "1.1.0", "1.1.1", "1.2.0"})
 DOCUMENT_FIELDS = frozenset(
     {"id", "title", "content", "source", "source_url", "published_at", "topic"}
 )

@@ -31,7 +31,7 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CANDIDATE = ROOT / "datasets/rag/knowledge-base-v1.1.0"
-DEFAULT_FINAL = ROOT / "datasets/rag/knowledge-base-v1.1.1"
+DEFAULT_FINAL = ROOT / "datasets/rag/knowledge-base-v1.2.0"
 MAX_RESPONSE_BYTES = 5_000_000
 REQUEST_TIMEOUT_SECONDS = 20
 USER_AGENT = "HoaxlinKnowledgeBaseAudit/1.0"
@@ -707,7 +707,7 @@ def _markdown_cell(value: object) -> str:
 class ReportContext:
     """Candidate-specific report header; defaults describe the v1.1.1 runtime snapshot."""
 
-    title: str = "knowledge-base-v1.1.1"
+    title: str = "knowledge-base-v1.2.0"
     candidate_note: str = "v1.1.0 (98 dokumen; 74 tambahan baru dan 24 legacy v1.0.0)"
     legacy_note: str = "24 dokumen legacy v1.0.0 yang dipertahankan"
     baseline_note: str = "v1.0.0 dan v1.1.0 tetap tersedia; report evaluasi R11 dan relevance set tidak berubah."

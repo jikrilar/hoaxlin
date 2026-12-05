@@ -14,9 +14,9 @@
 
 !datasets/
 !datasets/rag/
-!datasets/rag/knowledge-base-v1.1.1/
-!datasets/rag/knowledge-base-v1.1.1/documents.jsonl
-!datasets/rag/knowledge-base-v1.1.1/manifest.json
+!datasets/rag/knowledge-base-v1.2.0/
+!datasets/rag/knowledge-base-v1.2.0/documents.jsonl
+!datasets/rag/knowledge-base-v1.2.0/manifest.json
 
 **/__pycache__/
 **/*.py[cod]
