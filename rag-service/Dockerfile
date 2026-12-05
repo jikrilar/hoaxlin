@@ -28,9 +28,14 @@ COPY rag-service/constraints-runtime.txt /tmp/constraints-runtime.txt
 
 # Install a CPU-only torch wheel before the service requirements so pip does
 # not resolve a CUDA-enabled wheel for this CPU runtime.
+# The CPU index carries torch but lags some pure-Python pins in the constraint
+# file (for example filelock 4.2.7), so PyPI is added as a fallback index. The
+# torch requirement keeps the +cpu local version label, which only the CPU index
+# publishes, so the CUDA wheel cannot be selected.
 RUN python -m pip install \
         -c /tmp/constraints-runtime.txt \
         --index-url https://download.pytorch.org/whl/cpu \
+        --extra-index-url https://pypi.org/simple \
         "torch==${TORCH_VERSION}" \
     && python -m pip install -c /tmp/constraints-runtime.txt -r /tmp/requirements.txt \
     && python -m pip check \
