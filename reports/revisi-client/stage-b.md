@@ -1,6 +1,7 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1 selesai dan terverifikasi.** RB.2–RB.8 belum dikerjakan.
+Status: **RB.1 selesai; RB.2 (kode endpoint) selesai; RB.2e tertahan E-4.**
+RB.3–RB.8 belum dikerjakan.
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -8,15 +9,21 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1169 tes, 8529 assertion, 4 skip, 25 warning |
-| `NewsCategoryTest` | **Lulus** — 7 tes, 424 assertion |
-| Pint pada file baru | **PASS** — 3 file |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1168 tes, 8443 assertion, 6 skip, 25 warning |
+| `NewsCategoryTest` | **Lulus** — 8 tes, 429 assertion (2 tes skip tanpa corpus di image test) |
+| RAG `pytest tests` | **Lulus** — 56 tes (12 baru), 2 warning |
+| RAG `unittest discover -s tests/rag` | **Lulus** — 29 tes, 1 skip (tanpa `php` di image RAG) |
+| Validator KB | **Lulus** — `Knowledge base valid: 61 documents` |
+| `export_category_prototypes.py --check` | **Current** (snapshot tidak basi) |
+| Pint seluruh repo | **PASS** — 352 file |
 | `git diff --check` | bersih |
 
-4 skip tetap `RealBertInferenceTest` (`BERT service not reachable`); 25 warning
-tetap `DOMDocument::loadHTML(): Tag section invalid` di
+4 skip `RealBertInferenceTest` (`BERT service not reachable`) tetap ada; 2 skip
+baru adalah guard lingkungan di `NewsCategoryTest` (corpus/challenge tidak ikut
+ke image test — keduanya lulus saat `datasets/` di-mount). 25 warning tetap
+`DOMDocument::loadHTML(): Tag section invalid` di
 `SubmissionProgressPresentationTest` (baseline). Belum ada UI yang berubah pada
-RB.1, jadi pemeriksaan 375/768/1280 px dan build frontend belum dijalankan.
+RB.1–RB.2, jadi pemeriksaan 375/768/1280 px dan build frontend belum dijalankan.
 
 ## RB.1 — sumber tunggal kategori
 
@@ -39,10 +46,39 @@ RB.1, jadi pemeriksaan 375/768/1280 px dan build frontend belum dijalankan.
   dan `version`, pemetaan topik unik, seluruh topik runtime terpetakan eksplisit,
   fallback `lainnya`, label, dan prototipe bukan salinan set beku.
 
+## RB.2 — klasifikasi kategori (kode endpoint)
+
+- `rag-service/app/categorizer.py`: `PrototypeSet.load()` memvalidasi berkas
+  prototipe (versi, slug unik, label, 1–8 prototipe, wajib ada `lainnya`);
+  `CategoryClassifier` menghitung embedding prototipe sekali saat startup lalu
+  skor kosinus per kategori dengan agregasi `max` (default) atau `mean`.
+  `classify()` mengembalikan `category`, `score`, `margin` (selisih skor #1–#2),
+  dan `version`; `lainnya` dipakai bila skor atau margin di bawah ambang.
+- `rag-service/app/category_prototypes.json` dihasilkan
+  `scripts/export_category_prototypes.py` dari `config/news_categories.php`
+  (satu sumber). `--check` gagal bila snapshot basi; test PHP
+  `test_rag_prototype_snapshot_matches_this_config` dan test `tests/rag`
+  menegakkan kesamaan itu.
+- `POST /categorize {text}` → `{category, score, margin, version}`. Validasi
+  panjang teks identik dengan `/retrieve` (1–4000 setelah trim, field asing
+  ditolak). `/retrieve` tidak berubah.
+- Isolasi kegagalan: berkas prototipe rusak/hilang hanya menonaktifkan
+  `/categorize` (503 `categorization_unavailable`); `/health/ready` dan
+  `/retrieve` tidak terpengaruh. Port RAG tetap internal (`expose: 8002`, tanpa
+  `ports:`).
+- Ambang produksi **belum** ditetapkan: default `min_score = 0.0`,
+  `min_margin = 0.0` (tanpa angka tebakan). Nilai final menunggu RB.2e + E-4.
+
+### RB.2e — tertahan
+
+Evaluasi kategori (≥12 klaim per kategori, `datasets/category-eval-v1/`,
+manifest, review, pemilihan ambang) memerlukan pelabelan yang **disetujui
+pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
+`BLOCKERS.md`.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.2 membutuhkan `scripts/export_category_prototypes.py` yang menghasilkan
-  `rag-service/app/category_prototypes.json` dari config ini; prototipe dan
-  `version` sengaja stabil agar berkas turunan dapat di-checksum.
-- RB.2e (ambang kategori) memerlukan persetujuan pemilik **E-4**; tanpa itu
-  laporan evaluasi berstatus `DRAFT` dan ambang tidak dipakai produksi.
+- RB.3 (adapter Laravel) dapat mulai sekarang: kontrak `/categorize` sudah
+  final, dan kegagalan kategori bersifat non-fatal di sisi pipeline.
+- RB.2e menunggu E-4; tanpa itu laporan evaluasi tetap `DRAFT` dan ambang
+  produksi tidak dipakai.

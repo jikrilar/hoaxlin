@@ -86,6 +86,11 @@ class NewsCategoryTest extends TestCase
         $topics = [];
 
         $corpus = dirname(__DIR__, 2).'/datasets/rag/knowledge-base-v1.1.1/documents.jsonl';
+        if (! is_file($corpus)) {
+            // The Laravel test image bundles only sample datasets; CI checks the
+            // real corpus from a full checkout.
+            $this->markTestSkipped('runtime knowledge base is not available in this environment');
+        }
 
         foreach (file($corpus, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
             $document = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
@@ -128,9 +133,37 @@ class NewsCategoryTest extends TestCase
         $this->assertSame('agama-sosial-budaya', NewsCategory::fromKbTopic('agama'));
     }
 
+    public function test_rag_prototype_snapshot_matches_this_config(): void
+    {
+        $path = dirname(__DIR__, 2).'/rag-service/app/category_prototypes.json';
+        $this->assertFileExists($path, 'run scripts/export_category_prototypes.py');
+
+        $payload = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame('1.0.0', $payload['schema_version']);
+        $this->assertSame(NewsCategory::version(), $payload['version']);
+        $this->assertSame(
+            array_map(
+                fn (array $category): array => [
+                    'slug' => $category['slug'],
+                    'label' => $category['label'],
+                    'prototypes' => $category['prototypes'],
+                ],
+                NewsCategory::all(),
+            ),
+            $payload['categories'],
+            'the RAG snapshot is stale; run scripts/export_category_prototypes.py',
+        );
+    }
+
     public function test_prototypes_are_not_copied_from_the_frozen_challenge_or_user_data(): void
     {
-        $challenge = file_get_contents(dirname(__DIR__, 2).'/datasets/challenge_set.json');
+        $challengePath = dirname(__DIR__, 2).'/datasets/challenge_set.json';
+        if (! is_file($challengePath)) {
+            $this->markTestSkipped('the frozen challenge set is not available in this environment');
+        }
+
+        $challenge = file_get_contents($challengePath);
         $this->assertIsString($challenge);
         $challengeText = mb_strtolower($challenge);
 
