@@ -523,6 +523,7 @@ GET  /health/live
 GET  /health/ready
 GET  /version
 POST /retrieve
+POST /categorize
 ```
 
 Request:
@@ -552,6 +553,16 @@ Response:
   ]
 }
 ```
+
+## 15.1a Klasifikasi kategori berita (perkiraan otomatis)
+
+Kategori berita adalah pengelompokan topik kasar untuk statistik publik; **bukan fakta, bukan kelas training, dan bukan bagian dari prediksi model**. Daftar kategori bersumber tunggal di `config/news_categories.php` (11 kategori Lampiran A: slug, label, deskripsi, pemetaan topik KB, prototipe), diekspor ke `rag-service/app/category_prototypes.json` oleh `scripts/export_category_prototypes.py` dan dijaga sinkron oleh test.
+
+- `POST /categorize {text}` → `{category, score, margin, version}`; memakai embedding yang sama dengan retrieval dan skor kosinus tertinggi terhadap prototipe. Teks 1–4000 karakter setelah trim; field asing ditolak. Kategori `lainnya` dipakai bila skor/margin di bawah ambang; berkas prototipe rusak hanya menonaktifkan endpoint ini (503) tanpa memengaruhi `/retrieve`.
+- Ambang `min_score`/`margin` **belum ditetapkan** dan menunggu evaluasi berlabel pemilik (E-4); sampai itu selesai kategori tidak boleh dikutip sebagai temuan tervalidasi.
+- Penyimpanan: `detection_results.category` (string 32, nullable, berindeks), `category_score` (decimal 5,4), `category_version` (string 16). Kategori dihitung pada tahap `retrieving` sebelum retrieval; kegagalan bersifat non-fatal (hasil classifier tetap final, event `degraded` tanpa teks) dan retry dengan `category_version` sama tidak menulis ulang.
+- Backfill: `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}` hanya mengisi baris `category IS NULL` yang masih punya teks analisis, mencetak angka saja (tanpa teks pengguna), dan aman diulang. Dijalankan pemilik setelah backup.
+- Tampilan: `/statistik` (bagian "Berita menurut kategori" + tabel), lencana di halaman hasil, detail Pemeriksaan admin, dan view Kategori pada dashboard admin. CSV riwayat tidak memuat kategori.
 
 ## 15.2 Model dan perilaku retrieval aktual
 

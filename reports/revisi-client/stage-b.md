@@ -1,6 +1,6 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1–RB.7 selesai; RB.2e tertahan E-4.** RB.8 belum dikerjakan.
+Status: **Tahap B selesai (RB.1–RB.8), dengan RB.2e tertahan E-4.**
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -9,6 +9,7 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 | Pemeriksaan | Hasil |
 | --- | --- |
 | PHPUnit penuh (target Docker `test`) | **Lulus** — 1206 tes, 8708 assertion, 4 skip, 25 warning |
+| Pint seluruh repo | **PASS** — 360 file |
 | `node --test tests/Frontend/*.test.mjs` | **Lulus** — 126 tes (2 baru untuk grafik kategori) |
 | `npm run build` (image `frontend-build`) | **Lulus** — 25 modul, 3,01 s |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom `category*` hilang saat rollback, baris hasil tetap utuh |
@@ -17,7 +18,6 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 | RAG `unittest discover -s tests/rag` | **Lulus** — 29 tes, 1 skip (tanpa `php` di image RAG) |
 | Validator KB | **Lulus** — `Knowledge base valid: 61 documents` |
 | `export_category_prototypes.py --check` | **Current** (snapshot tidak basi) |
-| Pint seluruh repo | **PASS** — 352 file |
 | `git diff --check` | bersih |
 
 4 skip `RealBertInferenceTest` (`BERT service not reachable`) tetap ada; 2 skip
@@ -207,11 +207,28 @@ pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
   `AdminDashboardWidgetsTest` (daftar view dan tipe chart) diperbarui untuk view
   kategori keenam.
 
+## RB.8 — dokumentasi dan penutup tahap
+
+- README: butir fitur baru untuk kategori perkiraan otomatis; subbagian
+  "Kategori berita (perkiraan otomatis)" di bagian RAG (sumber tunggal config,
+  ekspor prototipe + `--check`, endpoint `/categorize`, penyimpanan dan
+  non-fatal, ambang belum ditetapkan menunggu E-4, command backfill, permukaan
+  tampilan, CSV tidak berubah); baris status "Menunggu keputusan pemilik" kini
+  menyebut E-1 **dan** E-4.
+- PRD: `/categorize` masuk daftar endpoint §15.1 dan subbagian baru §15.1a
+  menjelaskan sifat perkiraan, kontrak respons, penyimpanan, backfill, dan
+  tampilan.
+- Verifikasi §0.3 penuh dijalankan untuk penutup tahap (tabel "Hasil aktual" di
+  atas): PHPUnit, Pint seluruh repo, `node --test`, `npm run build`, RAG
+  `pytest` + `unittest`, validator KB, dan `export_category_prototypes.py
+  --check`. Pemeriksaan tautan Markdown lokal: tidak ada target hilang.
+- Bukti visual RB.6 (375/768/1280) tersimpan di `reports/revisi-client/after/`.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.8 dapat mulai: README/PRD menyebut endpoint `/categorize`, sifat
-  "perkiraan", command backfill, dan laporan `stage-b.md` diperbarui; jalankan
-  verifikasi §0.3 penuh sebagai penutup tahap.
+- Tahap B selesai kecuali RB.2e. Langkah berikutnya adalah Tahap C (KB v1.2.0),
+  yang memerlukan keputusan pemilik E-3 sebelum snapshot dibuat; tanpa itu hanya
+  kerangka kandidat (RC.1) yang dapat dikerjakan.
 - Angka kategori publik **belum** bermakna sebagai klaim kualitas sampai
   E-4/RB.2e menetapkan ambang; halaman sudah menyatakan ini sebagai perkiraan.
 - RB.2e tetap tertahan E-4; tanpa itu `category_version` akan selalu `"1"` dan
