@@ -182,7 +182,7 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - **Penerimaan:** `AdminDashboardTest`, `AdminReadOnlyResourcesTest`, `ResultEvidencePresentationTest` disesuaikan dan hijau.
 
 ### RB.8 (S) Dokumen dan penutup tahap
-- [ ] README/PRD: jelaskan kategori, sifat "perkiraan", endpoint `/categorize`, dan command backfill. Laporan `reports/revisi-client/stage-b.md`.
+- [x] README/PRD: jelaskan kategori, sifat "perkiraan", endpoint `/categorize`, dan command backfill. Laporan `reports/revisi-client/stage-b.md`.
 
 ---
 
