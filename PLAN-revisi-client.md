@@ -141,8 +141,8 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 Branch: `feat/revisi-b-news-category`. Ukuran besar. Daftar kategori: **Lampiran A**.
 
 ### RB.1 (S) Sumber tunggal kategori
-- [ ] `config/news_categories.php`: untuk tiap kategori `slug`, `label` (ID), `description` (satu kalimat), `kb_topics` (pemetaan ke slug topik KB, Lampiran A), `prototypes` (3–6 kalimat contoh klaim ringkas **buatan sendiri**, bukan dari challenge set/data pengguna; dipakai klasifikasi, tahap RB.2). Tambahkan `version` string (mis. `1`) untuk pelacakan.
-- [ ] `app/Support/NewsCategory.php`: helper `label($slug)`, `all()`, `fromKbTopic($topic)`; slug tak dikenal → `lainnya`.
+- [x] `config/news_categories.php`: untuk tiap kategori `slug`, `label` (ID), `description` (satu kalimat), `kb_topics` (pemetaan ke slug topik KB, Lampiran A), `prototypes` (3–6 kalimat contoh klaim ringkas **buatan sendiri**, bukan dari challenge set/data pengguna; dipakai klasifikasi, tahap RB.2). Tambahkan `version` string (mis. `1`) untuk pelacakan.
+- [x] `app/Support/NewsCategory.php`: helper `label($slug)`, `all()`, `fromKbTopic($topic)`; slug tak dikenal → `lainnya`.
 - **Penerimaan:** unit test; seluruh slug KB v1.1.1 terpetakan atau jatuh ke `lainnya` secara eksplisit.
 
 ### RB.2 (L) Klasifikasi kategori (endpoint di layanan RAG)
