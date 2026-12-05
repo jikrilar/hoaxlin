@@ -703,11 +703,23 @@ def _markdown_cell(value: object) -> str:
     return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 
+@dataclass(frozen=True)
+class ReportContext:
+    """Candidate-specific report header; defaults describe the v1.1.1 runtime snapshot."""
+
+    title: str = "knowledge-base-v1.1.1"
+    candidate_note: str = "v1.1.0 (98 dokumen; 74 tambahan baru dan 24 legacy v1.0.0)"
+    legacy_note: str = "24 dokumen legacy v1.0.0 yang dipertahankan"
+    baseline_note: str = "v1.0.0 dan v1.1.0 tetap tersedia; report evaluasi R11 dan relevance set tidak berubah."
+
+
 def build_review_report(
     candidates: list[dict], results: list[dict], final_documents: list[dict],
     excluded_duplicates: list[tuple[str, str]], near_duplicates: list[tuple[str, str, float]],
     automatic_fixes: list[dict], inherited_flags: list[tuple[str, str]],
+    context: ReportContext | None = None,
 ) -> str:
+    context = context or ReportContext()
     result_by_id = {item["document_id"]: item for item in results}
     counts = {key: sum(item["decision"] == key for item in results) for key in (
         "APPROVED_BY_AUTOMATED_CHECKS", "EXCLUDED_BY_AUTOMATED_CHECKS", "REVIEW_REQUIRED"
@@ -726,14 +738,14 @@ def build_review_report(
     )}
     final_short = [item for item in final_documents if len(item["content"].split()) < 30]
     lines = [
-        "# Automated source verification - knowledge-base-v1.1.1", "",
+        f"# Automated source verification - {context.title}", "",
         "**Status: AUTOMATED_CHECKS_ONLY.** Tidak ada klaim human review atau owner approval. Pemeriksaan ini deterministik dan berbasis metadata halaman, domain sumber, title, angka, entitas, topik, dan cakupan istilah. Pemeriksaan otomatis bukan bukti kebenaran dan bukan pengganti penilaian entailment manusia.", "",
-        f"- Candidate snapshot: v1.1.0 ({len(candidates)} dokumen; 74 tambahan baru dan 24 legacy v1.0.0).",
+        f"- Candidate snapshot: {context.candidate_note}.",
         f"- Kandidat baru yang diperiksa: {len(results)}.",
         f"- {counts['APPROVED_BY_AUTOMATED_CHECKS']} `APPROVED_BY_AUTOMATED_CHECKS`; {counts['EXCLUDED_BY_AUTOMATED_CHECKS']} `EXCLUDED_BY_AUTOMATED_CHECKS`; {counts['REVIEW_REQUIRED']} `REVIEW_REQUIRED`.",
-        f"- Final snapshot menyertakan 24 dokumen legacy v1.0.0 yang dipertahankan dan {counts['APPROVED_BY_AUTOMATED_CHECKS']} tambahan yang lolos semua gate otomatis.",
+        f"- Final snapshot menyertakan {context.legacy_note} dan {counts['APPROVED_BY_AUTOMATED_CHECKS']} tambahan yang lolos semua gate otomatis.",
         f"- Ringkasan kandidat baru <30 kata sebelum filtering: {sum(item['word_count'] < 30 for item in results)}; di final snapshot: {len(final_short)}. Perbaikan ringkasan otomatis: {len(automatic_fixes)}.",
-        "- v1.0.0 dan v1.1.0 tetap tersedia; report evaluasi R11 dan relevance set tidak berubah.",
+        f"- {context.baseline_note}",
         "- Isi halaman sumber hanya diproses sementara saat audit; HTML mentah tidak disimpan di repository.", "",
         "## Distribusi sumber (final snapshot)", "", "| Source | Dokumen |", "| --- | ---: |",
     ]
@@ -752,7 +764,7 @@ def build_review_report(
     for candidate in sorted(candidates, key=lambda item: item["id"]):
         result = result_by_id.get(candidate["id"])
         if result is None:
-            legacy_note = "PRESERVED_FROM_V1.0.0; not part of the 74-document automated campaign"
+            legacy_note = "PRESERVED_FROM_V1.0.0; not part of the automated candidate campaign"
             cells = [candidate["id"], "LEGACY_PRESERVED", "LEGACY_PRESERVED", legacy_note, "-", "-", "-", "-", candidate["source"], candidate["published_at"], "-", "-", str(len(candidate["content"].split())), "-", "-"]
         else:
             checks = ", ".join(key for key, passed in result["checks"].items() if not passed)
@@ -796,7 +808,12 @@ def build_review_report(
     return "\n".join(lines)
 
 
-def run_verification(candidate_directory: Path, final_directory: Path, workers: int = 4) -> dict:
+def run_verification(
+    candidate_directory: Path,
+    final_directory: Path,
+    workers: int = 4,
+    context: ReportContext | None = None,
+) -> dict:
     validate_knowledge_base(candidate_directory)
     validate_knowledge_base(ROOT / "datasets/rag/knowledge-base-v1")
     candidate_documents = [
@@ -876,7 +893,7 @@ def run_verification(candidate_directory: Path, final_directory: Path, workers: 
     }
     report = build_review_report(
         candidate_documents, results, final_documents, exact_duplicates, near_duplicates,
-        automatic_fixes, prior_overlap_flags,
+        automatic_fixes, prior_overlap_flags, context,
     )
     with tempfile.TemporaryDirectory(prefix=".rag-kb-verify-", dir=final_directory.parent) as temporary:
         staging = Path(temporary) / final_directory.name
@@ -919,8 +936,37 @@ def main() -> int:
     parser.add_argument("--candidate", type=Path, default=DEFAULT_CANDIDATE)
     parser.add_argument("--output", type=Path, default=DEFAULT_FINAL)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--report-title",
+        default=None,
+        help="heading suffix for review-report.md (defaults to the v1.1.1 runtime snapshot)",
+    )
+    parser.add_argument(
+        "--candidate-note",
+        default=None,
+        help="description of the candidate set for the report header",
+    )
+    parser.add_argument(
+        "--legacy-note",
+        default=None,
+        help="how retained legacy documents are described in the report header",
+    )
+    parser.add_argument(
+        "--baseline-note",
+        default=None,
+        help="which unchanged snapshots and reports the header names",
+    )
     args = parser.parse_args()
-    result = run_verification(args.candidate, args.output, args.workers)
+    context = None
+    if args.report_title or args.candidate_note or args.legacy_note or args.baseline_note:
+        defaults = ReportContext()
+        context = ReportContext(
+            title=args.report_title or defaults.title,
+            candidate_note=args.candidate_note or defaults.candidate_note,
+            legacy_note=args.legacy_note or defaults.legacy_note,
+            baseline_note=args.baseline_note or defaults.baseline_note,
+        )
+    result = run_verification(args.candidate, args.output, args.workers, context)
     print(json.dumps({key: value for key, value in result.items() if key != "results"}, ensure_ascii=False, indent=2))
     print(f"Review report: {args.output / 'review-report.md'}")
     return 0

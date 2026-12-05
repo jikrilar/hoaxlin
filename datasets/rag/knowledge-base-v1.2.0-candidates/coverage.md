@@ -56,6 +56,27 @@ batch ini, agar pemetaan topik tetap konsisten.
 - Klaim yang bergantung pada tuduhan pidana terhadap individu tertentu **tidak**
   diambil, sesuai aturan netralitas kategori Politik & Pemerintahan.
 
+## Hasil pemeriksaan otomatis (RC.3)
+
+Dijalankan `scripts/verify_rag_knowledge_base.py` pada berkas kandidat, output
+ke direktori baru (`review-report.md` di folder ini). Status laporan:
+**`AUTOMATED_CHECKS_ONLY`**.
+
+| Hasil | Jumlah |
+|---|---:|
+| `APPROVED_BY_AUTOMATED_CHECKS` | 24 |
+| `EXCLUDED_BY_AUTOMATED_CHECKS` | 6 |
+| `REVIEW_REQUIRED` | 1 |
+
+Seluruh 31 halaman sumber dapat diakses (`SOURCE_VERIFIED`), tanpa
+ketidaksesuaian domain/penerbit/judul. Dokumen `EXCLUDED` dan `REVIEW_REQUIRED`
+**tidak** masuk snapshot calon; alasan per dokumen ada di `review-report.md`.
+
+Catatan: gate otomatis bersifat konservatif pada cakupan istilah dan entitas.
+Tujuh dokumen yang tertahan/tertolak tetap disimpan di `candidates.jsonl`
+sebagai kandidat; perbaikan atau pengeluaran final menunggu peninjauan manusia
+(RC.4), bukan diputuskan otomatis di sini.
+
 ## Dokumen yang diragukan
 
 | ID | Alasan |
