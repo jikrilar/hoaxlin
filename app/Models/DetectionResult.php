@@ -20,6 +20,9 @@ class DetectionResult extends Model
         'label',
         'confidence_score',
         'model_version',
+        'category',
+        'category_score',
+        'category_version',
         'explanation',
         'raw_scores',
         'inference_ms',
@@ -36,6 +39,7 @@ class DetectionResult extends Model
     {
         return [
             'confidence_score' => 'decimal:4',
+            'category_score' => 'decimal:4',
             'raw_scores' => 'array',
             'classifier_cached' => 'boolean',
             'explanation_cached' => 'boolean',
@@ -58,6 +62,11 @@ class DetectionResult extends Model
     public function scopeWithLabel(Builder $query, string $label): void
     {
         $query->where('label', $label);
+    }
+
+    public function scopeInCategory(Builder $query, string $category): void
+    {
+        $query->where('category', $category);
     }
 
     public function scopeUsingModel(Builder $query, string $version): void

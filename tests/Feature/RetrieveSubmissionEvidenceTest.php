@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\CategoryClassifier;
 use App\Contracts\Classifier;
 use App\Contracts\EvidenceRetriever;
 use App\Contracts\Explainer;
+use App\DataObjects\CategoryResult;
 use App\DataObjects\Classification;
 use App\DataObjects\Explanation;
 use App\DataObjects\RetrievedEvidence;
@@ -21,6 +23,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Services\Extraction\TextExtractorResolver;
 use App\Services\Extraction\TextInputExtractor;
+use App\Services\Fakes\FakeCategoryClassifier;
 use App\Services\Fakes\FakeClassifier;
 use App\Services\Fakes\FakeEvidenceRetriever;
 use App\Services\Fakes\FakeExplainer;
@@ -38,12 +41,16 @@ class RetrieveSubmissionEvidenceTest extends TestCase
 
     private FakeEvidenceRetriever $retriever;
 
+    private FakeCategoryClassifier $categorizer;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->retriever = new FakeEvidenceRetriever;
+        $this->categorizer = new FakeCategoryClassifier(new CategoryResult('kesehatan', 0.87, 0.31, '1'));
         $this->app->instance(EvidenceRetriever::class, $this->retriever);
+        $this->app->instance(CategoryClassifier::class, $this->categorizer);
         $this->app->instance(Classifier::class, $this->classifier(DetectionLabel::Hoax, 0.93));
         $this->app->instance(Explainer::class, (new FakeExplainer)->willReturn(
             Explanation::ready('Penjelasan hasil pipeline.', 'openai-test'),
@@ -119,6 +126,135 @@ class RetrieveSubmissionEvidenceTest extends TestCase
             ->assertJsonPath('label', 'hoax')
             ->assertJsonPath('failure_reason', null)
             ->assertDontSee($secret, false);
+    }
+
+    public function test_category_is_stored_from_the_same_analysis_text_used_for_retrieval(): void
+    {
+        $this->retriever->willReturn([$this->evidence()]);
+        $submission = $this->submission();
+
+        ProcessSubmission::dispatchSync($submission);
+
+        $submission->refresh()->load('detectionResult');
+        $this->assertSame('completed', $submission->status);
+        $this->assertSame('kesehatan', $submission->detectionResult->category);
+        $this->assertSame('0.8700', (string) $submission->detectionResult->category_score);
+        $this->assertSame('1', $submission->detectionResult->category_version);
+        // The classifier sees exactly the retrieval query: trimmed analysis text, capped at 4000.
+        $this->assertSame($this->retriever->queries(), $this->categorizer->queries());
+        $this->assertSame(mb_substr(trim((string) $submission->analysis_text), 0, 4000), $this->categorizer->queries()[0]);
+    }
+
+    public function test_category_classifier_failure_keeps_the_pipeline_completed_and_records_a_degraded_event(): void
+    {
+        $secret = 'private-category-provider-detail';
+        $this->categorizer->willThrow(AiServiceException::transient('rag', $secret, 503));
+        $this->retriever->willReturn([$this->evidence()]);
+        $submission = $this->submission();
+
+        ProcessSubmission::dispatchSync($submission);
+
+        $submission->refresh()->load('detectionResult');
+        $this->assertSame('completed', $submission->status);
+        $this->assertSame('hoax', $submission->detectionResult->label);
+        $this->assertNull($submission->detectionResult->category);
+        $this->assertNull($submission->detectionResult->category_score);
+        $this->assertNull($submission->detectionResult->category_version);
+        $this->assertSame(1, $submission->evidenceReferences()->count(), 'retrieval still runs');
+        $this->assertSame(1, $this->retriever->timesCalled());
+
+        $categoryEvents = $submission->processingEvents()
+            ->where('stage', ProcessingStage::Retrieving->value)
+            ->where('outcome', EventOutcome::Degraded->value)
+            ->get();
+        $this->assertCount(1, $categoryEvents);
+        $this->assertSame('rag', $categoryEvents[0]->service);
+        $this->assertSame('DEPENDENCY_UNAVAILABLE', $categoryEvents[0]->error_code);
+        $this->assertStringNotContainsString($secret, json_encode($categoryEvents[0]->metadata, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_retrying_with_the_same_category_version_keeps_the_first_category(): void
+    {
+        Queue::fake();
+        $submission = $this->submission([
+            'status' => 'processing',
+            'processing_stage' => ProcessingStage::Classifying->value,
+            'extracted_text' => 'Teks yang telah berhasil diklasifikasikan untuk pencarian bukti.',
+        ]);
+        $submission->detectionResult()->create([
+            'label' => 'valid',
+            'confidence_score' => 0.91,
+            'model_version' => 'test-model',
+            'explanation_status' => 'pending',
+        ]);
+
+        $job = new RetrieveSubmissionEvidence($submission->id);
+        $handle = fn () => $job->handle(
+            $this->retriever,
+            app(EvidenceReferencePersister::class),
+            app(ProcessingEventRecorder::class),
+            app(SubmissionStateMachine::class),
+            app(PipelineFailureReporter::class),
+        );
+
+        $handle();
+        $this->assertSame('kesehatan', $submission->detectionResult->fresh()->category);
+
+        // A retry returns a different estimate for the same prototype version.
+        $this->categorizer->willReturn(new CategoryResult('bencana-cuaca', 0.55, 0.05, '1'));
+        $handle();
+
+        $result = $submission->detectionResult->fresh();
+        $this->assertSame('kesehatan', $result->category, 'a retry must not rewrite the stored category');
+        $this->assertSame('0.8700', (string) $result->category_score);
+        $this->assertSame(2, $this->categorizer->timesCalled());
+    }
+
+    public function test_a_new_category_version_replaces_a_stale_category(): void
+    {
+        Queue::fake();
+        $submission = $this->submission([
+            'status' => 'processing',
+            'processing_stage' => ProcessingStage::Classifying->value,
+            'extracted_text' => 'Teks yang telah berhasil diklasifikasikan untuk pencarian bukti.',
+        ]);
+        $submission->detectionResult()->create([
+            'label' => 'valid',
+            'confidence_score' => 0.91,
+            'model_version' => 'test-model',
+            'explanation_status' => 'pending',
+            'category' => 'kesehatan',
+            'category_score' => 0.4,
+            'category_version' => '0',
+        ]);
+
+        $this->categorizer->willReturn(new CategoryResult('ekonomi-keuangan', 0.8, 0.2, '1'));
+
+        (new RetrieveSubmissionEvidence($submission->id))->handle(
+            $this->retriever,
+            app(EvidenceReferencePersister::class),
+            app(ProcessingEventRecorder::class),
+            app(SubmissionStateMachine::class),
+            app(PipelineFailureReporter::class),
+        );
+
+        $result = $submission->detectionResult->fresh();
+        $this->assertSame('ekonomi-keuangan', $result->category);
+        $this->assertSame('0.8000', (string) $result->category_score);
+        $this->assertSame('1', $result->category_version);
+    }
+
+    public function test_abstained_results_are_also_categorized(): void
+    {
+        $this->app->instance(Classifier::class, $this->classifier(DetectionLabel::Meragukan, 0.61));
+        $submission = $this->submission();
+
+        ProcessSubmission::dispatchSync($submission);
+
+        $submission->refresh()->load('detectionResult');
+        $this->assertSame('meragukan', $submission->detectionResult->label);
+        $this->assertSame('kesehatan', $submission->detectionResult->category);
+        $this->assertSame(1, $this->categorizer->timesCalled());
     }
 
     public function test_retrying_retrieval_upserts_evidence_and_job_uses_retrieval_queue(): void

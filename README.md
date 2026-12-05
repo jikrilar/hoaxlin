@@ -30,6 +30,7 @@ Hoaxlin membantu pengguna membaca **prediksi model dan referensi terkait**, buka
 - Riwayat, ekspor CSV riwayat, dan feedback memerlukan akun **terverifikasi**. Hasil/PDF/media tetap memerlukan hak akses submission.
 - Panel admin Filament untuk akun, Data Kurasi, versi model IndoBERT (incremental fine-tuning, perbandingan metrik vs baseline, dan aktivasi *hot-swap*), monitoring, dan audit. Data Kurasi bukan corpus training otomatis: hanya baris terverifikasi berlabel `valid`/`hoax` yang dapat diekspor untuk pelatihan.
 - PDF hasil, statistik dengan konteks versi, CAPTCHA one-time, kuota, rate limiting, dan recovery submission.
+- Kategori berita **perkiraan otomatis** per hasil (bukan fakta dan bukan label model): agregat di `/statistik`, lencana di halaman hasil, detail dan filter di admin, serta command backfill untuk pemeriksaan lama.
 
 URL media harus menunjuk langsung ke file, bukan halaman YouTube/TikTok/Instagram/Facebook atau player HTML/JSON. Video unggahan mendukung MP4/MPEG/WEBM; direct media mendukung FLAC, MP3, MP4, MPEG/MPGA, M4A, OGG, WAV, WEBM dengan extension, MIME, dan signature yang sesuai. Batas default media transkripsi 24 MiB dan 300 detik; gambar memiliki kontrak tersendiri di `StoreSubmissionRequest`. Jangan menyamakan batas request web dengan batas teks inference BERT.
 
@@ -447,6 +448,16 @@ Baseline runtime: **KB v1.1.1, 61 dokumen**. Embedding CPU `paraphrase-multiling
 
 24 dokumen berasal dari snapshot v1.0.0 yang sebelumnya ditinjau; 37 tambahan lolos automated checks, **belum human approval independen**. Candidate v1.1.0 dan seluruh manifest/report historis dipertahankan. Evidence menyimpan sumber/judul/URL/tanggal/snippet/rank; `knowledge_base_version` record evidence saat ini dapat null, sehingga provenance runtime belum sepenuhnya dipersist per record.
 
+### Kategori berita (perkiraan otomatis)
+
+Setiap hasil analisis dapat membawa **kategori berita** perkiraan — pengelompokan topik kasar untuk statistik publik, bukan fakta dan bukan bagian dari prediksi model. Daftar kategorinya satu sumber di `config/news_categories.php` (slug, label, deskripsi, pemetaan topik KB, prototipe) dan diekspor ke `rag-service/app/category_prototypes.json` oleh `scripts/export_category_prototypes.py`; jalankan `--check` di CI atau sebelum commit bila daftar berubah.
+
+- **Klasifikasi**: `POST /categorize` pada layanan RAG memakai embedding yang sama dengan retrieval dan memilih kategori berskor kosinus tertinggi terhadap prototipe. Respons: `{category, score, margin, version}`. Bila skor atau margin di bawah ambang, kategorinya `lainnya`; berkas prototipe yang rusak hanya menonaktifkan endpoint ini (503) tanpa memengaruhi `/retrieve`.
+- **Penyimpanan**: `detection_results.category`, `category_score`, `category_version` (nullable, `category` berindeks). Kategori dihitung di tahap `retrieving` **sebelum** retrieval; kegagalannya non-fatal — hasil classifier tetap final dan event `degraded` tercatat tanpa teks.
+- **Ambang belum ditetapkan**: `min_score`/`margin` kategori masih nol dan pemilihannya menunggu evaluasi berlabel pemilik (E-4 pada `PLAN-revisi-client.md`). Karena itu kategori selalu berupa tebakan terbaik yang tersedia, belum tervalidasi.
+- **Backfill**: `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}` mengisi baris lama yang masih `category IS NULL` dan punya teks analisis; hanya angka yang dicetak (diproses/dilewati/gagal), tidak ada teks pengguna di output atau log, dan aman diulang. Jalankan `--dry-run` dulu setelah backup.
+- **Tampilan**: beranda dan `/statistik` menampilkan agregat per kategori dengan catatan "perkiraan otomatis"; halaman hasil menampilkan lencana kecil, detail Pemeriksaan admin menampilkan kategori/skor/versi, dan dashboard admin punya view Kategori. CSV riwayat tidak berubah.
+
 | Evaluasi historis | Cakupan | Batas interpretasi |
 | --- | --- | --- |
 | [R11 v1.0.0](reports/rag-retrieval-evaluation-v1.json) | 24 dokumen, 20 query owner-approved | Hanya mengukur snapshot tersebut |
@@ -512,6 +523,6 @@ PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-
 | Ditunda | Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan |
 | Tidak dalam roadmap aktif | Penimpaan artefak baseline IndoBERT `v1.0.0` atau kalibrasi ulang threshold/temperature tanpa persetujuan eksplisit |
 | Belum tuntas | Judgment representatif KB v1.1.1, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
-| Menunggu keputusan pemilik | Tanggal rilis baseline `v1.0.0` (E-1 pada [rencana revisi client](PLAN-revisi-client.md)); tanpa nilai itu UI menampilkan versi saja atau "Belum tersedia" |
+| Menunggu keputusan pemilik | Tanggal rilis baseline `v1.0.0` (E-1) dan ambang kategori + label set evaluasi (E-4) pada [rencana revisi client](PLAN-revisi-client.md); tanpa E-4 kategori tetap perkiraan tanpa ambang dan belum tervalidasi |
 
 Build/test sukses tidak membuktikan kualitas prediksi atau peningkatan akurasi. Laporan historis dipertahankan sebagai bukti dengan cakupan/waktu aslinya, bukan instruksi roadmap aktif. Lihat [PRD](PRD.md) untuk kontrak produk, [AGENTS.md](AGENTS.md) untuk aturan kontribusi agent, [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) untuk rencana revamp UI dan alur kurasi, dan [laporan cleanup](reports/repository-cleanup/c03.md) untuk batas verifikasi tahap sebelumnya. C-05 tidak dijalankan otomatis.

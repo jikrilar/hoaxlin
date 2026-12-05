@@ -67,3 +67,19 @@ Format entri:
   (RD.6). Belum ada keputusan pemilik; jangan menebak dengan menampilkan
   "tidak ditemukan" untuk kedua kasus.
 - **Status:** terbuka.
+
+## 2026-12-05 — RB.2e, evaluasi kategori dan ambang
+
+- **Masalah:** RB.2e mewajibkan `datasets/category-eval-v1/` (≥12 klaim per
+  kategori yang ditulis ulang dari publikasi cek-fakta/instansi publik) dengan
+  label kategori yang **disetujui pemilik** (Lampiran E-4), lalu pemilihan
+  `min_score_kategori`/`margin` dari hasil evaluasi. Tanpa persetujuan itu,
+  label mana pun akan menjadi tebakan agent dan ambangnya angka karangan —
+  keduanya dilarang plan dan `AGENTS.md`.
+- **Yang dibutuhkan:** keputusan pemilik E-4 atas daftar kategori (Lampiran A /
+  `config/news_categories.php`) dan persetujuan label set evaluasi kategori.
+  Setelah itu RB.2e dapat membuat set, menjalankan evaluator, dan mengusulkan
+  ambang; pemilik memilih nilai akhir.
+- **Status:** terbuka. RB.2 kode endpoint selesai dengan default tanpa ambang
+  (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
+  kategori selalu berupa estimasi terbaik yang tersedia.

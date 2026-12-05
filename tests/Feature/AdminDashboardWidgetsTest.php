@@ -85,7 +85,7 @@ class AdminDashboardWidgetsTest extends TestCase
         SubmissionProcessingEvent::create(['submission_id' => $submission->id, 'stage' => 'classifying', 'outcome' => 'failed']);
         $this->admin();
 
-        foreach (['trend', 'labels', 'inputs', 'failures', 'feedback'] as $mode) {
+        foreach (['trend', 'labels', 'categories', 'inputs', 'failures', 'feedback'] as $mode) {
             Livewire::test(DashboardCharts::class)->set('viewMode', $mode)
                 ->assertSet('viewMode', $mode)
                 ->assertSee('Lihat data tabel');
@@ -104,6 +104,7 @@ class AdminDashboardWidgetsTest extends TestCase
         $types = [
             'trend' => 'line',
             'labels' => 'doughnut',
+            'categories' => 'bar',
             'inputs' => 'bar',
             'failures' => 'bar',
             'feedback' => 'bar',

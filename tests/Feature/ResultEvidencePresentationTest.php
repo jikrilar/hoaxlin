@@ -184,6 +184,44 @@ class ResultEvidencePresentationTest extends TestCase
             ->assertSee('Belum tersedia');
     }
 
+    public function test_result_page_shows_an_automatic_category_badge_when_present(): void
+    {
+        [$user, $submission, $result] = $this->completedSubmission();
+        $result->forceFill(['category' => 'kesehatan', 'category_score' => 0.81, 'category_version' => '1'])->save();
+
+        $response = $this->actingAs($user)->get(route('hasil', $submission));
+
+        $response->assertOk()
+            ->assertSee('Kategori: Kesehatan')
+            ->assertSee('perkiraan otomatis');
+
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $dom = new \DOMDocument;
+            $dom->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        $badge = (new \DOMXPath($dom))->query('//*[@data-result-category]')->item(0);
+
+        $this->assertNotNull($badge, 'the category badge is marked for tests and styles');
+        $this->assertStringContainsString('Kesehatan', $badge->textContent);
+        $this->assertStringContainsString('perkiraan otomatis', $badge->textContent);
+        // The category is an estimate, never a second prediction label.
+        $this->assertStringNotContainsString('Prediksi model:', $badge->textContent);
+    }
+
+    public function test_result_page_hides_the_category_badge_when_it_is_unset(): void
+    {
+        [$user, $submission] = $this->completedSubmission();
+
+        $response = $this->actingAs($user)->get(route('hasil', $submission))->assertOk();
+
+        $this->assertStringNotContainsString('Kategori:', $response->getContent());
+        $this->assertStringNotContainsString('data-result-category', $response->getContent());
+    }
+
     public function test_untrusted_source_url_is_never_rendered_as_a_link(): void
     {
         [$user, $submission] = $this->completedSubmission();
