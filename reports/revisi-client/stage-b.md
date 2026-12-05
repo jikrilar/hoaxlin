@@ -1,7 +1,6 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1, RB.2 (kode endpoint), RB.3 selesai; RB.2e tertahan E-4.**
-RB.4–RB.8 belum dikerjakan.
+Status: **RB.1–RB.4 selesai; RB.2e tertahan E-4.** RB.5–RB.8 belum dikerjakan.
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -9,7 +8,8 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1186 tes, 8579 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1191 tes, 8606 assertion, 4 skip, 25 warning |
+| `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom `category*` hilang saat rollback, baris hasil tetap utuh |
 | `NewsCategoryTest` | **Lulus** — 8 tes, 429 assertion (2 tes skip tanpa corpus di image test) |
 | RAG `pytest tests` | **Lulus** — 56 tes (12 baru), 2 warning |
 | RAG `unittest discover -s tests/rag` | **Lulus** — 29 tes, 1 skip (tanpa `php` di image RAG) |
@@ -100,9 +100,36 @@ pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
   aktualnya — timeout + `AiServiceException` — agar kedua adapter konsisten.
   Menambahkan breaker hanya ke kategori akan menciptakan dua kebijakan berbeda.
 
+## RB.4 — penyimpanan dan pipeline
+
+- Migrasi `2026_12_05_000001_add_category_to_detection_results_table.php`:
+  `category` string(32) nullable **indexed**, `category_score` decimal(5,4)
+  nullable, `category_version` string(16) nullable. `down()` menghapus index lalu
+  kolom. Additive; data hasil lama tidak disentuh.
+- `DetectionResult`: ketiga kolom masuk `$fillable`, `category_score` di-cast
+  `decimal:4`, plus scope `inCategory()`.
+- `RetrieveSubmissionEvidence`: memanggil `CategoryClassifier` **sebelum**
+  retrieval, dengan query yang persis sama (`analysis_text` di-trim, dipotong
+  4000 karakter). Tidak ada `ProcessingStage` baru — semua event tetap di tahap
+  `retrieving`.
+- Kegagalan kategori non-fatal: `category` tetap null, retrieval dan explanation
+  tetap berjalan, dan event `degraded` dicatat dengan kode yang sudah ada
+  (`DEPENDENCY_UNAVAILABLE`/`PROVIDER_REQUEST_REJECTED`) serta
+  `category_stored: false` — tanpa teks, tanpa pesan provider.
+- Idempoten: bila `category` sudah terisi dan `category_version` sama, retry
+  tidak menulis ulang. Versi prototipe berbeda (mis. setelah daftar kategori
+  berubah) menggantikan nilai lama — perilaku yang diuji.
+- Hasil `meragukan` juga dikategorikan (kategori melekat pada teks, bukan label).
+- Parameter `CategoryClassifier` dibuat opsional pada `handle()` agar pemanggil
+  langsung di test lama tetap kompatibel; container tetap menyuntikkan adapter
+  terikat pada dispatch nyata.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.4 dapat mulai: kontrak adapter siap dipakai di `RetrieveSubmissionEvidence`,
-  dan kegagalan kategori memang dirancang non-fatal.
+- RB.5 (backfill) dapat mulai: kolom dan jalur penyimpanan sudah ada. Backfill
+  hanya menyentuh baris `category IS NULL` yang punya teks analisis, dan harus
+  melewati/melaporkan baris tanpa teks.
+- RB.2e tetap tertahan E-4; tanpa itu `category_version` akan selalu `"1"` dan
+  ambang service masih nol.
 - RB.2e menunggu E-4; tanpa itu laporan evaluasi tetap `DRAFT` dan ambang
   produksi tidak dipakai.

@@ -2,10 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Contracts\CategoryClassifier;
 use App\Contracts\EvidenceRetriever;
 use App\Enums\EventOutcome;
 use App\Enums\ProcessingStage;
 use App\Jobs\Concerns\UniqueSubmissionStage;
+use App\Models\DetectionResult;
 use App\Models\Submission;
 use App\Services\Pipeline\InputTrace;
 use App\Services\Pipeline\PipelineFailureReporter;
@@ -46,8 +48,13 @@ class RetrieveSubmissionEvidence implements ShouldBeUnique, ShouldQueue
         ProcessingEventRecorder $events,
         SubmissionStateMachine $state,
         PipelineFailureReporter $failures,
+        ?CategoryClassifier $categories = null,
     ): void {
-        Cache::lock("submission:{$this->submissionId}:retrieve", 45)->block(5, function () use ($retriever, $persister, $events, $state, $failures): void {
+        // Optional so direct call sites in tests keep working; the container
+        // resolves the bound adapter for real dispatches.
+        $categories ??= app(CategoryClassifier::class);
+
+        Cache::lock("submission:{$this->submissionId}:retrieve", 45)->block(5, function () use ($retriever, $persister, $events, $state, $failures, $categories): void {
             $submission = Submission::with('detectionResult')->findOrFail($this->submissionId);
 
             if ($submission->isTerminal() || $submission->detectionResult === null) {
@@ -70,6 +77,7 @@ class RetrieveSubmissionEvidence implements ShouldBeUnique, ShouldQueue
                     ),
                 ];
                 $state->markProcessing($submission, ProcessingStage::Retrieving, $attempt, ['input_trace' => $inputTrace]);
+                $this->categorize($submission, $categories, $query, $events, $failures, $attempt);
                 $evidence = $retriever->retrieve($query);
                 $persister->persist($submission, $evidence);
 
@@ -108,6 +116,84 @@ class RetrieveSubmissionEvidence implements ShouldBeUnique, ShouldQueue
 
             GenerateSubmissionExplanation::dispatch($submission->getKey())->onQueue('explanation');
         });
+    }
+
+    /**
+     * Store an automatic category estimate. This is non-fatal: any failure keeps
+     * `category` null, records a degraded event with an allowlisted code, and
+     * lets retrieval and explanation continue. A retry with the same prototype
+     * version keeps the stored category instead of rewriting it.
+     */
+    private function categorize(
+        Submission $submission,
+        CategoryClassifier $classifier,
+        string $query,
+        ProcessingEventRecorder $events,
+        PipelineFailureReporter $failures,
+        int $attempt,
+    ): void {
+        $result = $submission->detectionResult;
+
+        if ($result === null) {
+            return;
+        }
+
+        $started = hrtime(true);
+
+        try {
+            $category = $classifier->classify($query);
+
+            if ($category === null) {
+                return;
+            }
+
+            $this->storeCategory($result, $category->category, $category->score, $category->version);
+
+            $events->record(
+                $submission,
+                ProcessingStage::Retrieving,
+                EventOutcome::Succeeded,
+                'rag',
+                $attempt,
+                (int) ((hrtime(true) - $started) / 1_000_000),
+                metadata: ['category_stored' => true],
+            );
+        } catch (Throwable $exception) {
+            try {
+                $failure = $failures->report($submission, ProcessingStage::Retrieving, $exception, $attempt);
+                $events->record(
+                    $submission,
+                    ProcessingStage::Retrieving,
+                    EventOutcome::Degraded,
+                    $failure->service,
+                    $attempt,
+                    (int) ((hrtime(true) - $started) / 1_000_000),
+                    errorCode: $failure->errorCode,
+                    metadata: ['error_reference' => $failure->reference, 'category_stored' => false],
+                );
+            } catch (Throwable $auditException) {
+                Log::warning('Category classification failed and its processing event could not be recorded.', [
+                    'submission_id' => $submission->getKey(),
+                    'stage' => ProcessingStage::Retrieving->value,
+                    'exception_class' => $exception::class,
+                    'audit_exception_class' => $auditException::class,
+                ]);
+            }
+        }
+    }
+
+    private function storeCategory(DetectionResult $result, string $category, float $score, string $version): void
+    {
+        // Idempotent retry: the same prototype version already produced a value.
+        if (filled($result->category) && $result->category_version === $version) {
+            return;
+        }
+
+        $result->forceFill([
+            'category' => $category,
+            'category_score' => round($score, 4),
+            'category_version' => $version,
+        ])->save();
     }
 
     /**
