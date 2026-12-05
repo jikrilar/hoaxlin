@@ -190,8 +190,8 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 Branch: `feat/revisi-c-kb-v1-2-0`. Pekerjaan ini **bukan perubahan kode runtime**; hasilnya direktori data baru. Aturan sumber: **Lampiran B**. Jangan menyalin teks artikel; tulis **ringkasan sendiri**.
 
 ### RC.1 (S) Kerangka kerja kandidat
-- [ ] Buat `datasets/rag/knowledge-base-v1.2.0-candidates/` (bukan production): `candidates.jsonl` (skema dokumen KB + field kerja `review_status`, `collected_at`), `sources-review.md` (per domain: URL halaman kebijakan/robots, ada/tidaknya larangan crawl AI/penggunaan ulang, keputusan pakai/tidak). **Domain yang melarang → jangan dipakai** (preseden: ANTARA dikecualikan karena notice larangan AI, lihat `datasets/rag/evaluation-v1/relevance-review.md`).
-- [ ] Tentukan target per kategori (default: **≥ 25 dokumen per kategori utama**, total ≈ 300; angka kerja, bukan hasil evaluasi). Tulis target dan realisasi di `coverage.md`.
+- [x] Buat `datasets/rag/knowledge-base-v1.2.0-candidates/` (bukan production): `candidates.jsonl` (skema dokumen KB + field kerja `review_status`, `collected_at`), `sources-review.md` (per domain: URL halaman kebijakan/robots, ada/tidaknya larangan crawl AI/penggunaan ulang, keputusan pakai/tidak). **Domain yang melarang → jangan dipakai** (preseden: ANTARA dikecualikan karena notice larangan AI, lihat `datasets/rag/evaluation-v1/relevance-review.md`).
+- [x] Tentukan target per kategori (default: **≥ 25 dokumen per kategori utama**, total ≈ 300; angka kerja, bukan hasil evaluasi). Tulis target dan realisasi di `coverage.md`.
 - **Penerimaan:** kerangka ada; `sources-review.md` terisi untuk semua domain yang akan dipakai **sebelum** dokumen dari domain itu dikumpulkan.
 
 ### RC.2 (L) Pengumpulan kandidat (iteratif, satu commit per kategori)
@@ -203,12 +203,12 @@ Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumbe
 - **Penerimaan per kategori:** `python scripts/validate_rag_knowledge_base.py` (argumen ⚠ VERIFIKASI) lolos pada berkas kandidat; tidak ada `id`/URL duplikat; tidak ada dokumen dari domain yang ditolak di `sources-review.md`.
 
 ### RC.3 (M) Pemeriksaan otomatis
-- [ ] Jalankan `scripts/verify_rag_knowledge_base.py` pada kandidat (argumen `--candidate`, `--output`, `--workers`; **output ke direktori baru**, jangan menimpa `knowledge-base-v1.1.1`). Dokumen berstatus excluded/review-required **tidak** masuk snapshot.
-- [ ] Tambahan cek lokal (script baru atau pytest di `tests/rag/`): jumlah kata 60–120 (peringatan, bukan gagal), duplikat judul mirip, tanggal di masa depan, URL non-HTTPS, `topic` di luar daftar.
+- [x] Jalankan `scripts/verify_rag_knowledge_base.py` pada kandidat (argumen `--candidate`, `--output`, `--workers`; **output ke direktori baru**, jangan menimpa `knowledge-base-v1.1.1`). Dokumen berstatus excluded/review-required **tidak** masuk snapshot.
+- [x] Tambahan cek lokal (script baru atau pytest di `tests/rag/`): jumlah kata 60–120 (peringatan, bukan gagal), duplikat judul mirip, tanggal di masa depan, URL non-HTTPS, `topic` di luar daftar.
 - **Penerimaan:** `review-report.md` kandidat memakai status **`AUTOMATED_CHECKS_ONLY`** — **jangan** menulis "human review/owner approval" sebelum pemilik benar-benar menyetujui.
 
 ### RC.4 (M) Peninjauan manusia (gerbang pemilik)
-- [ ] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
+- [x] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
 - [ ] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Agent tidak mengisi persetujuan. Setelah pemilik mengembalikan hasil, perbaiki/keluarkan dokumen yang ditolak.
 - **Penerimaan:** persetujuan pemilik tercatat (nama berkas + tanggal) sebelum RC.5.
 
