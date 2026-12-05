@@ -158,9 +158,9 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - **Penerimaan:** `RagCategoryClassifierTest` (sukses, timeout, 503, respons tak valid). Tidak ada teks pengguna di log.
 
 ### RB.4 (M) Penyimpanan dan pipeline
-- [ ] Migrasi additive pada `detection_results`: `category` string(32) nullable **indexed**, `category_score` decimal(5,4) nullable, `category_version` string(16) nullable. Tambah ke `$fillable`.
-- [ ] Di `RetrieveSubmissionEvidence` (tahap "Mencari rujukan terkait"; **tanpa stage baru**): panggil classifier **sebelum** retrieval; simpan hasilnya. Kegagalan kategori **non-fatal**: `category = null`, pipeline lanjut, catat event kegagalan dengan kode yang sudah ada (tanpa teks). Idempoten saat retry (jangan menulis ulang bila sudah terisi dengan `category_version` sama).
-- [ ] Gunakan teks analisis yang sama dengan retrieval (`analysis_text`, dipotong 4000 karakter).
+- [x] Migrasi additive pada `detection_results`: `category` string(32) nullable **indexed**, `category_score` decimal(5,4) nullable, `category_version` string(16) nullable. Tambah ke `$fillable`.
+- [x] Di `RetrieveSubmissionEvidence` (tahap "Mencari rujukan terkait"; **tanpa stage baru**): panggil classifier **sebelum** retrieval; simpan hasilnya. Kegagalan kategori **non-fatal**: `category = null`, pipeline lanjut, catat event kegagalan dengan kode yang sudah ada (tanpa teks). Idempoten saat retry (jangan menulis ulang bila sudah terisi dengan `category_version` sama).
+- [x] Gunakan teks analisis yang sama dengan retrieval (`analysis_text`, dipotong 4000 karakter).
 - **Penerimaan:** `PipelineIntegrationTest`/`RetrieveSubmissionEvidenceTest` diperluas: sukses, classifier gagal (pipeline tetap selesai), retry idempoten, hasil `meragukan` juga dikategorikan.
 
 ### RB.5 (M) Backfill data lama
