@@ -154,7 +154,7 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - **Penerimaan:** endpoint lulus test; laporan evaluasi ada; ambang berasal dari data; port RAG tetap internal.
 
 ### RB.3 (M) Kontrak dan adapter Laravel
-- [ ] `app/Contracts/CategoryClassifier.php` (`classify(string $text): ?CategoryResult`) + `app/Services/Rag/RagCategoryClassifier.php` (HTTP ke `/categorize`, pola yang sama dengan `RagRetriever`: timeout, circuit breaker, `AiServiceException`) + `app/Services/Fakes/FakeCategoryClassifier.php` untuk test. Binding di service provider.
+- [x] `app/Contracts/CategoryClassifier.php` (`classify(string $text): ?CategoryResult`) + `app/Services/Rag/RagCategoryClassifier.php` (HTTP ke `/categorize`, pola yang sama dengan `RagRetriever`: timeout, circuit breaker, `AiServiceException`) + `app/Services/Fakes/FakeCategoryClassifier.php` untuk test. Binding di service provider.
 - **Penerimaan:** `RagCategoryClassifierTest` (sukses, timeout, 503, respons tak valid). Tidak ada teks pengguna di log.
 
 ### RB.4 (M) Penyimpanan dan pipeline
