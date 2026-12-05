@@ -268,6 +268,72 @@ function statisticsFixture() {
     return { root, canvas, panel, charts, Chart };
 }
 
+test('category chart renders stacked horizontal bars from the table data', async () => {
+    const charts = [];
+    const canvas = { isConnected: true, dataset: { statisticsTrend: JSON.stringify([{ label: 'Januari 2026', total: 3, hoax: 1, valid: 1 }]) } };
+    const panel = { hidden: true };
+    const categoriesCanvas = { isConnected: true, dataset: { statisticsCategories: JSON.stringify([
+        { label: 'Kesehatan', hoax: 2, valid: 1, meragukan: 1, total: 4 },
+        { label: 'Belum dikategorikan', hoax: 0, valid: 1, meragukan: 0, total: 1 },
+    ]) } };
+    const categoriesPanel = { hidden: true };
+    const root = {
+        querySelector: selector => selector === '[data-statistics-trend]' ? canvas
+            : selector === '[data-statistics-categories]' ? categoriesCanvas
+                : selector === '[data-statistics-categories-panel]' ? categoriesPanel : panel,
+        ownerDocument: { documentElement: {}, defaultView: { getComputedStyle: () => ({ getPropertyValue: () => 'fixture-token' }) } },
+    };
+    const Chart = class {
+        constructor(_canvas, config) { this.config = config; this.destroyed = 0; charts.push(this); }
+        destroy() { this.destroyed++; }
+    };
+
+    const dispose = createStatisticsModule(async () => ({ default: Chart }))(root);
+    await settle();
+
+    const categoryChart = charts.find(chart => chart.config.type === 'bar');
+    assert.ok(categoryChart, 'a bar chart is created for categories');
+    assert.equal(categoryChart.config.options.indexAxis, 'y');
+    assert.equal(categoryChart.config.options.scales.x.stacked, true);
+    assert.deepEqual(categoryChart.config.data.labels, ['Kesehatan', 'Belum dikategorikan']);
+    assert.deepEqual(categoryChart.config.data.datasets.map(series => series.data), [[2, 0], [1, 1], [1, 0]]);
+    assert.deepEqual(categoryChart.config.data.datasets.map(series => series.label), ['Hoaks', 'Valid', 'Belum terverifikasi']);
+    assert.equal(categoriesPanel.hidden, false);
+    // No colour literals: every series colour comes from a design token.
+    for (const series of categoryChart.config.data.datasets) {
+        assert.equal(series.backgroundColor, 'fixture-token');
+    }
+
+    dispose();
+    assert.equal(categoryChart.destroyed, 1);
+    assert.equal(categoriesPanel.hidden, true);
+});
+
+test('invalid category payload leaves the table as the only source', async () => {
+    const charts = [];
+    const canvas = { isConnected: true, dataset: { statisticsTrend: JSON.stringify([{ label: 'Januari 2026', total: 3, hoax: 1, valid: 1 }]) } };
+    const panel = { hidden: true };
+    const categoriesCanvas = { isConnected: true, dataset: { statisticsCategories: JSON.stringify([{ label: '', hoax: -1, valid: 0, meragukan: 0, total: 0 }]) } };
+    const categoriesPanel = { hidden: true };
+    const root = {
+        querySelector: selector => selector === '[data-statistics-trend]' ? canvas
+            : selector === '[data-statistics-categories]' ? categoriesCanvas
+                : selector === '[data-statistics-categories-panel]' ? categoriesPanel : panel,
+        ownerDocument: { documentElement: {}, defaultView: { getComputedStyle: () => ({ getPropertyValue: () => 'fixture-token' }) } },
+    };
+    const Chart = class {
+        constructor(_canvas, config) { this.config = config; charts.push(this); }
+        destroy() {}
+    };
+
+    const dispose = createStatisticsModule(async () => ({ default: Chart }))(root);
+    await settle();
+
+    assert.equal(charts.some(chart => chart.config.type === 'bar'), false);
+    assert.equal(categoriesPanel.hidden, true);
+    dispose();
+});
+
 test('chart instance is destroyed once on cleanup and can remount', async () => {
     const { root, panel, charts, Chart } = statisticsFixture();
     const mountStatistics = createStatisticsModule(async () => ({ default: Chart }));

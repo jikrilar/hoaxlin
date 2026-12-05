@@ -12,6 +12,10 @@
     .hl-statistics-table-scroll { overflow-x: auto; margin-block-start: var(--ds-space-4); border-radius: var(--ds-radius-sm); }
     .hl-statistics-table { inline-size: 100%; border-collapse: collapse; margin-block-start: var(--ds-space-4); text-align: start; }
     .hl-statistics-table--trend { min-inline-size: 36rem; margin-block-start: 0; }
+    /* Five numeric columns need a scroll region on narrow screens, like the trend table. */
+    .hl-statistics-table--category { min-inline-size: 32rem; margin-block-start: 0; }
+    /* Keep numeric headers on one line; the region scrolls instead of breaking words. */
+    .hl-statistics-table--category th:not([scope="row"]) { white-space: nowrap; }
     .hl-statistics-table caption { text-align: start; font-weight: var(--ds-font-weight-medium); padding-block-end: var(--ds-space-3); }
     .hl-statistics-table th, .hl-statistics-table td { padding: var(--ds-space-3); border-block-end: var(--ds-border-width) solid var(--ds-border-subtle); vertical-align: top; }
     .hl-statistics-table thead { background: var(--ds-bg-subtle); color: var(--ds-text-primary); }

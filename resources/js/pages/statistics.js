@@ -7,6 +7,8 @@ export function createStatisticsModule(loadChart = () => import('./statistics-ch
         const panel = root.querySelector('[data-statistics-chart-panel]');
         const labelsCanvas = root.querySelector('[data-statistics-labels]');
         const labelsPanel = root.querySelector('[data-statistics-labels-panel]');
+        const categoriesCanvas = root.querySelector('[data-statistics-categories]');
+        const categoriesPanel = root.querySelector('[data-statistics-categories-panel]');
         if (!canvas || !panel) return;
         let trend;
         try {
@@ -31,15 +33,31 @@ export function createStatisticsModule(loadChart = () => import('./statistics-ch
             } catch { labelData = null; }
         }
 
+        let categoryData = null;
+        if (categoriesCanvas && categoriesPanel) {
+            try {
+                const parsed = JSON.parse(categoriesCanvas.dataset.statisticsCategories);
+                if (Array.isArray(parsed) && parsed.length > 0 && parsed.length <= 30
+                    && parsed.every(item => typeof item.label === 'string' && item.label.length > 0 && item.label.length <= 120
+                        && ['hoax', 'valid', 'meragukan', 'total'].every(key => Number.isSafeInteger(item[key]) && item[key] >= 0)
+                        && item.hoax + item.valid + item.meragukan <= item.total)) {
+                    categoryData = parsed;
+                }
+            } catch { categoryData = null; }
+        }
+
         const view = root.ownerDocument.defaultView;
         const token = name => view.getComputedStyle(root.ownerDocument.documentElement).getPropertyValue(name).trim();
         const active = () => !scope.signal.aborted && canvas.isConnected;
         let chart;
         let labelsChart;
+        let categoriesChart;
         scope.own(() => {
             chart?.destroy(); chart = undefined; panel.hidden = true;
             labelsChart?.destroy(); labelsChart = undefined;
             if (labelsPanel) labelsPanel.hidden = true;
+            categoriesChart?.destroy(); categoriesChart = undefined;
+            if (categoriesPanel) categoriesPanel.hidden = true;
         });
 
         Promise.resolve().then(() => active() ? loadChart() : null).then(loaded => {
@@ -99,11 +117,45 @@ export function createStatisticsModule(loadChart = () => import('./statistics-ch
                     labelsChart = undefined;
                     labelsPanel.hidden = true;
                 }
+
+                if (categoryData && categoriesCanvas && categoriesPanel) try {
+                    // Horizontal stacked bars; the table above names every category, so
+                    // colour is never the only differentiator.
+                    categoriesPanel.hidden = false;
+                    categoriesChart = new Chart(categoriesCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: categoryData.map(item => item.label),
+                            datasets: [
+                                { label: 'Hoaks', data: categoryData.map(item => item.hoax), backgroundColor: token('--ds-danger-fg') },
+                                { label: 'Valid', data: categoryData.map(item => item.valid), backgroundColor: token('--ds-action-primary') },
+                                { label: 'Belum terverifikasi', data: categoryData.map(item => item.meragukan), backgroundColor: token('--ds-warning-fg') },
+                            ],
+                        },
+                        options: {
+                            indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+                            plugins: {
+                                legend: { position: 'bottom', onClick: () => {}, labels: { color: token('--ds-text-body'), boxWidth: 14, boxHeight: 14 } },
+                                tooltip: { callbacks: { label: item => `${item.dataset.label}: ${item.parsed.x}` } },
+                            },
+                            scales: {
+                                x: { stacked: true, beginAtZero: true, ticks: { color: token('--ds-text-muted'), precision: 0 }, grid: { color: token('--ds-border-subtle') } },
+                                y: { stacked: true, ticks: { color: token('--ds-text-body') }, grid: { display: false } },
+                            },
+                        },
+                    });
+                    if (!active()) { categoriesChart.destroy(); categoriesChart = undefined; categoriesPanel.hidden = true; }
+                } catch {
+                    Chart.getChart?.(categoriesCanvas)?.destroy();
+                    categoriesChart = undefined;
+                    categoriesPanel.hidden = true;
+                }
             } catch {
                 // Chart.js may register an instance before a constructor failure.
                 Chart.getChart?.(canvas)?.destroy();
                 panel.hidden = true;
                 if (labelsPanel) labelsPanel.hidden = true;
+                if (categoriesPanel) categoriesPanel.hidden = true;
             }
         }).catch(() => { if (active()) panel.hidden = true; });
     });

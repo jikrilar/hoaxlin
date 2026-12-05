@@ -1,6 +1,6 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1–RB.5 selesai; RB.2e tertahan E-4.** RB.6–RB.8 belum dikerjakan.
+Status: **RB.1–RB.6 selesai; RB.2e tertahan E-4.** RB.7–RB.8 belum dikerjakan.
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -8,7 +8,9 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1199 tes, 8652 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1202 tes, 8674 assertion, 4 skip, 25 warning |
+| `node --test tests/Frontend/*.test.mjs` | **Lulus** — 126 tes (2 baru untuk grafik kategori) |
+| `npm run build` (image `frontend-build`) | **Lulus** — 25 modul, 3,01 s |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom `category*` hilang saat rollback, baris hasil tetap utuh |
 | `NewsCategoryTest` | **Lulus** — 8 tes, 429 assertion (2 tes skip tanpa corpus di image test) |
 | RAG `pytest tests` | **Lulus** — 56 tes (12 baru), 2 warning |
@@ -150,11 +152,46 @@ pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
   hitungan `Dilewati` harus diperiksa pemilik saat menjalankan dry-run.
 - **Dijalankan pemilik** di produksi setelah backup (§RE.5), bukan oleh agent.
 
+## RB.6 — statistik publik per kategori
+
+- `StatistikController`: `$byTopic` diganti `$byLabel` (isi tetap distribusi label),
+  ditambah `$byCategory` dari **satu** query `GROUP BY category, label` pada
+  `detection_results` (kolom `category` sudah berindeks). Baris `NULL` menjadi
+  entri eksplisit "Belum dikategorikan"; slug yang tak lagi ada di config tetap
+  tampil dengan label "Lainnya" agar total tetap cocok. Urutan menurun menurut
+  total, tie-break label. `period.generated_at` tetap menjadi "Data dihitung pada".
+- `statistik.blade.php`: bagian baru "Berita menurut kategori" dengan grafik
+  batang horizontal bertumpuk (Hoaks/Valid/Belum terverifikasi) dan tabel
+  pendamping berisi angka yang sama; tabel berada di region scroll sendiri
+  dengan `aria-labelledby`/`aria-describedby`, dan canvas memakai
+  `role="img"` + caption. Catatan "Kategori ditentukan otomatis dan merupakan
+  perkiraan; pemeriksaan lama dikategorikan ulang secara bertahap" ditampilkan,
+  plus penjelasan baris "Belum dikategorikan". Empty state muncul saat total 0.
+  Perhitungan tren 12 bulan tidak berubah.
+- `resources/js/pages/statistics-chart.js`: mendaftarkan `BarController`/
+  `BarElement`; `resources/js/pages/statistics.js` menambah grafik `bar` dengan
+  `indexAxis: 'y'` dan skala bertumpuk, warna dari token desain
+  (`--ds-danger-fg`, `--ds-action-primary`, `--ds-warning-fg`), payload
+  divalidasi sebelum dirender, dan kegagalannya terisolasi dari grafik tren.
+  Tanpa JS, tabel tetap satu-satunya sumber dan sudah terbaca.
+- `resources/css/statistics.css`: tabel kategori mendapat `min-inline-size`
+  dan header angka `nowrap` agar tidak memecah kata di layar sempit.
+- Test: 3 tes PHP baru (`test_category_breakdown_...`,
+  `test_category_section_shows_an_empty_state_...`,
+  `test_category_totals_match_the_label_distribution`) + 2 tes frontend.
+  Kontrak `ModelStatisticsClaimsTest` "dua chart" diperbarui menjadi tiga,
+  karena kini ada grafik kategori ketiga yang juga didukung tabel.
+- Bukti visual 375/768/1280 di `reports/revisi-client/after/statistik-kategori*`:
+  `documentElement.scrollWidth - clientWidth = 0` pada ketiga lebar (diukur di
+  dalam iframe pada lebar viewport tersebut), tabel kategori menggulir di
+  dalam region-nya sendiri pada 375 px.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.6 dapat mulai: kolom kategori dan backfill sudah ada, sehingga statistik
-  agregat punya sumber data. Tetap catat bahwa angka kategori belum bermakna
-  sebagai klaim sampai E-4/RB.2e menetapkan ambang.
+- RB.7 dapat mulai: badge kategori di halaman hasil, filter kategori admin, dan
+  metrik dashboard mengikuti rentang 7/30/90 yang sudah ada.
+- Angka kategori publik **belum** bermakna sebagai klaim kualitas sampai
+  E-4/RB.2e menetapkan ambang; halaman sudah menyatakan ini sebagai perkiraan.
 - RB.2e tetap tertahan E-4; tanpa itu `category_version` akan selalu `"1"` dan
   ambang service masih nol.
 - RB.2e menunggu E-4; tanpa itu laporan evaluasi tetap `DRAFT` dan ambang
