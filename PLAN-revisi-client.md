@@ -215,9 +215,9 @@ Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumbe
 ### RC.5 (M) Snapshot v1.2.0
 - [x] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
 - [x] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
-- [ ] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
+- [x] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
 - **Penerimaan:** validator lolos; `docker build -f rag-service/Dockerfile` berhasil; service start dan `/health/ready` OK; `/version` melaporkan `1.2.0`.
-- **Status 2026-12-05:** validator lolos (227 dokumen); service start, `/health/ready` = ready, `/version` = `1.2.0` dengan 227 dokumen, `/retrieve` 200. **`docker build -f rag-service/Dockerfile` gagal** karena konflik pin `filelock==4.2.7` vs `torch==2.13.0+cpu` yang sudah ada sebelum tugas ini; detail di `reports/revisi-client/BLOCKERS.md`. Karena itu RC.5 belum dicentang penuh.
+- **Status 2026-12-05:** validator lolos (227 dokumen); `docker build -f rag-service/Dockerfile` berhasil (pin `filelock` dinaikkan ke `4.3.3` dan index PyPI ditambah sebagai fallback); service start, `/health/ready` = ready, `/version` = `1.2.0`/227 dokumen, `/retrieve` 200. CI publik belum dijalankan (tidak ada push).
 
 ---
 

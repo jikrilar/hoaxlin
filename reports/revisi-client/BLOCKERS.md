@@ -136,10 +136,11 @@ Format entri:
   Image `hoaxlin-rag-test:local` yang ada (dibuat 2026-11-26) hanya memuat
   dependensi test, bukan `torch`/`filelock`, sehingga tidak membuktikan langkah
   pip produksi pernah berhasil dengan pin saat ini.
-- **Yang dibutuhkan:** keputusan pemilik untuk menyesuaikan pin
-  `filelock`/index (atau membangun image dengan index PyPI untuk paket non-torch).
-  Ini perubahan dependency, di luar lingkup RC.5 menurut `AGENTS.md` §1.
-- **Status:** terbuka. Verifikasi RC.5 yang tetap bisa dijalankan: validator lulus
-  pada 227 dokumen, dan service berjalan dengan corpus v1.2.0 di image test
-  (`/version` melaporkan `1.2.0`, 227 dokumen, `/health/ready` = ready, `/retrieve`
-  200). Build image produksi belum terbukti.
+- **Yang dibutuhkan:** tidak lagi.
+- **Status:** tertutup (2026-12-05). Pemilik mengizinkan penyesuaian pin;
+  `filelock==4.2.7` dinaikkan ke `4.3.3` di `constraints-runtime.txt` dan
+  `requirements.txt`, dan `--extra-index-url https://pypi.org/simple` ditambahkan
+  pada langkah instalasi `torch` di `rag-service/Dockerfile` agar paket non-torch
+  dapat diambil dari PyPI. `docker build -f rag-service/Dockerfile` berhasil;
+  image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
+  dokumen, `/health/ready` = ready, `/retrieve` 200.
