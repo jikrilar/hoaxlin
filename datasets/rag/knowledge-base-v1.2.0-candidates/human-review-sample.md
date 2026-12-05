@@ -1,10 +1,11 @@
 # Sampel peninjauan manusia — kandidat KB v1.2.0
 
-Status: **MENUNGGU PENINJAUAN PEMILIK (gerbang E-3 / RC.4) untuk dokumen di luar sampel pertama.**
+Status: **DISETUJUI PEMILIK (gerbang E-3 / RC.4).**
 
-Catatan cakupan persetujuan: pada 2026-12-05 pemilik menyetujui sampel 6 dokumen
-kategori `politik-pemerintahan`. Sampel di bawah adalah kumpulan yang diperluas
-(seluruh kategori) dan **belum** ditinjau.
+Catatan cakupan: pada 2026-12-05 pemilik menyetujui sampel 6 dokumen kategori
+`politik-pemerintahan` dan kemudian menyetujui seluruh dokumen pada berkas
+sampel yang diperluas ini (seluruh kategori). Persetujuan itu dicatat di tabel
+keputusan di bawah dan menjadi dasar RC.5.
 
 Berkas ini disiapkan agent. Agent **tidak** mengisi persetujuan dan tidak
 menyatakan ada human review. Sampel dipilih acak dengan seed `20261205`
@@ -651,4 +652,4 @@ Jawaban yang diharapkan per dokumen: `SETUJU` atau `TOLAK` + alasan singkat.
 | Tanggal | Nama | Cakupan | Keputusan |
 |---|---|---|---|
 | 2026-12-05 | Abdan | Kategori `politik-pemerintahan` (sampel 6 dokumen) | Disetujui |
-| _(belum diisi)_ | | Kumpulan diperluas (semua kategori) | |
+| 2026-12-05 | Abdan | Kumpulan diperluas, 69 dokumen sampel (semua kategori) | Disetujui |
