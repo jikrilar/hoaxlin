@@ -196,10 +196,10 @@ Branch: `feat/revisi-c-kb-v1-2-0`. Pekerjaan ini **bukan perubahan kode runtime*
 
 ### RC.2 (L) Pengumpulan kandidat (iteratif, satu commit per kategori)
 Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumber Lampiran B:
-- [ ] `id` unik dan stabil (`<sumber>-<yyyymmdd>-<slug-singkat>`), `title` = judul asli publikasi, `source`, `source_url` = **URL publikasi asli** (bukan agregator/PDF kompilasi), `published_at` dari halaman (`null` bila tidak ada; jangan menebak), `topic` slug KB (Lampiran A).
-- [ ] `content` = **ringkasan sendiri 60–120 kata**: satu klaim yang beredar + klarifikasi/fakta menurut sumber. Tanpa opini, tanpa nama pribadi non-pejabat, tanpa nomor telepon/rekening, tanpa menyalin kalimat sumber lebih dari frasa pendek.
-- [ ] Variasikan bentuk klaim (modus penipuan, angka palsu, tautan palsu, kutipan palsu) agar pencarian mencakup banyak redaksi pengguna.
-- [ ] Kategori **Politik & Pemerintahan** dan **Agama & Sosial Budaya**: hanya klarifikasi **resmi** instansi atau cek-fakta berstandar IFCN; tanpa opini; netral; hindari klaim yang bergantung pada tuduhan terhadap individu.
+- [x] `id` unik dan stabil (`<sumber>-<yyyymmdd>-<slug-singkat>`), `title` = judul asli publikasi, `source`, `source_url` = **URL publikasi asli** (bukan agregator/PDF kompilasi), `published_at` dari halaman (`null` bila tidak ada; jangan menebak), `topic` slug KB (Lampiran A).
+- [x] `content` = **ringkasan sendiri 60–120 kata**: satu klaim yang beredar + klarifikasi/fakta menurut sumber. Tanpa opini, tanpa nama pribadi non-pejabat, tanpa nomor telepon/rekening, tanpa menyalin kalimat sumber lebih dari frasa pendek.
+- [x] Variasikan bentuk klaim (modus penipuan, angka palsu, tautan palsu, kutipan palsu) agar pencarian mencakup banyak redaksi pengguna.
+- [x] Kategori **Politik & Pemerintahan** dan **Agama & Sosial Budaya**: hanya klarifikasi **resmi** instansi atau cek-fakta berstandar IFCN; tanpa opini; netral; hindari klaim yang bergantung pada tuduhan terhadap individu.
 - **Penerimaan per kategori:** `python scripts/validate_rag_knowledge_base.py` (argumen ⚠ VERIFIKASI) lolos pada berkas kandidat; tidak ada `id`/URL duplikat; tidak ada dokumen dari domain yang ditolak di `sources-review.md`.
 
 ### RC.3 (M) Pemeriksaan otomatis
@@ -209,14 +209,15 @@ Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumbe
 
 ### RC.4 (M) Peninjauan manusia (gerbang pemilik)
 - [x] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
-- [ ] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Agent tidak mengisi persetujuan. Setelah pemilik mengembalikan hasil, perbaiki/keluarkan dokumen yang ditolak.
+- [x] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Persetujuan pemilik tercatat 2026-12-05 di `human-review-sample.md`; dokumen yang ditolak tidak ada.
 - **Penerimaan:** persetujuan pemilik tercatat (nama berkas + tanggal) sebelum RC.5.
 
 ### RC.5 (M) Snapshot v1.2.0
-- [ ] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
-- [ ] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
+- [x] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
+- [x] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
 - [ ] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
 - **Penerimaan:** validator lolos; `docker build -f rag-service/Dockerfile` berhasil; service start dan `/health/ready` OK; `/version` melaporkan `1.2.0`.
+- **Status 2026-12-05:** validator lolos (227 dokumen); service start, `/health/ready` = ready, `/version` = `1.2.0` dengan 227 dokumen, `/retrieve` 200. **`docker build -f rag-service/Dockerfile` gagal** karena konflik pin `filelock==4.2.7` vs `torch==2.13.0+cpu` yang sudah ada sebelum tugas ini; detail di `reports/revisi-client/BLOCKERS.md`. Karena itu RC.5 belum dicentang penuh.
 
 ---
 
