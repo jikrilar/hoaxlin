@@ -133,9 +133,9 @@ Format entri:
   Konflik ini **sudah ada sebelum tugas ini**: `constraints-runtime.txt` dan
   `Dockerfile` tidak diubah oleh RC.5, dan kegagalan yang sama tereproduksi dengan
   `python:3.12.12-slim-bookworm` polos memakai berkas constraint yang sama.
-  Image `hoaxlin-rag-test:local` yang ada dibuat 2026-11-26, sebelum kunci
-  `filelock` ditambahkan pada 2026-11-03? — tidak; kunci itu lebih tua, sehingga
-  image tersebut tampaknya dibangun tanpa langkah pip produksi.
+  Image `hoaxlin-rag-test:local` yang ada (dibuat 2026-11-26) hanya memuat
+  dependensi test, bukan `torch`/`filelock`, sehingga tidak membuktikan langkah
+  pip produksi pernah berhasil dengan pin saat ini.
 - **Yang dibutuhkan:** keputusan pemilik untuk menyesuaikan pin
   `filelock`/index (atau membangun image dengan index PyPI untuk paket non-torch).
   Ini perubahan dependency, di luar lingkup RC.5 menurut `AGENTS.md` §1.
