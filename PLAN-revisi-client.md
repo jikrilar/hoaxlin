@@ -164,8 +164,8 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - **Penerimaan:** `PipelineIntegrationTest`/`RetrieveSubmissionEvidenceTest` diperluas: sukses, classifier gagal (pipeline tetap selesai), retry idempoten, hasil `meragukan` juga dikategorikan.
 
 ### RB.5 (M) Backfill data lama
-- [ ] `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}`: hanya baris `category IS NULL` dan punya `analysis_text`; chunk by id; throttle; **tidak mencetak/men-log teks**; ringkasan jumlah (diproses/dilewati/gagal); aman diulang. ⚠ VERIFIKASI: teks analisis lama masih tersimpan; baris tanpa teks dilewati dan dilaporkan.
-- [ ] Test dengan `FakeCategoryClassifier`.
+- [x] `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}`: hanya baris `category IS NULL` dan punya `analysis_text`; chunk by id; throttle; **tidak mencetak/men-log teks**; ringkasan jumlah (diproses/dilewati/gagal); aman diulang. ⚠ VERIFIKASI: teks analisis lama masih tersimpan; baris tanpa teks dilewati dan dilaporkan.
+- [x] Test dengan `FakeCategoryClassifier`.
 - **Penerimaan:** dry-run tidak menulis; run kedua tidak mengubah apa pun. **Dijalankan pemilik** di produksi setelah backup (§RE.5), bukan oleh agent.
 
 ### RB.6 (L) Statistik publik per kategori
