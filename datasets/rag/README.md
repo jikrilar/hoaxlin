@@ -62,7 +62,11 @@ python -m unittest discover -s tests/rag -p 'test_*.py'
 ```
 
 The validator defaults to the v1.1.1 runtime snapshot and accepts explicit
-snapshot paths, including the retained v1.0.0 corpus. It checks UTF-8 JSONL,
+snapshot paths, including the retained v1.0.0 corpus. A candidate work file is
+validated with `--candidates <path>`: it applies the same document contract plus
+the two work fields `review_status` and `collected_at`, and rejects duplicate
+ids and duplicate normalized content. Candidate files are not snapshots and
+carry no manifest. It checks UTF-8 JSONL,
 the document contract, unique IDs, normalized exact duplicates (Unicode NFKC,
 whitespace collapse, casefold), manifest count and checksum, and the no-local-
 input boundary. It does not fetch URLs or certify claims. V1.0.0 contains 24

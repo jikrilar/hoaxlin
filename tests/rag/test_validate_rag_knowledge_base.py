@@ -15,6 +15,7 @@ from scripts.validate_rag_knowledge_base import (  # noqa: E402
     DEFAULT_DIRECTORY,
     LEGACY_DIRECTORY,
     ValidationError,
+    validate_candidate_file,
     validate_knowledge_base,
 )
 
@@ -237,6 +238,55 @@ class KnowledgeBaseValidatorTest(unittest.TestCase):
         manifest["provenance"]["source_type"] = "classifier_training_data"
         self.write_manifest(manifest)
         self.assert_invalid("source_type")
+
+
+class CandidateFileTest(unittest.TestCase):
+    """RC.1/RC.2 work files carry two extra work fields and no manifest."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.path = Path(temporary.name) / "candidates.jsonl"
+
+    def write_candidates(self, documents: list[dict]) -> None:
+        self.path.write_text(
+            "".join(json.dumps(doc, ensure_ascii=False) + "\n" for doc in documents),
+            encoding="utf-8",
+        )
+
+    def candidate(self, **changes: object) -> dict:
+        document = fixture_document()
+        document.update(
+            review_status="COLLECTED_PENDING_AUTOMATED_CHECKS",
+            collected_at="2026-12-05",
+        )
+        document.update(changes)
+        return document
+
+    def test_candidate_file_accepts_work_fields_and_returns_ids(self) -> None:
+        self.write_candidates([self.candidate(), self.candidate(id="test-2", source_url="https://example.test/article/2", content="Second distinct summary body.")])
+        self.assertEqual(validate_candidate_file(self.path), ["test-1", "test-2"])
+
+    def test_candidate_file_rejects_unknown_or_missing_fields(self) -> None:
+        document = self.candidate()
+        del document["collected_at"]
+        self.write_candidates([document])
+        with self.assertRaisesRegex(ValidationError, "fields mismatch"):
+            validate_candidate_file(self.path)
+
+        document = self.candidate(extra="nope")
+        self.write_candidates([document])
+        with self.assertRaisesRegex(ValidationError, "fields mismatch"):
+            validate_candidate_file(self.path)
+
+    def test_candidate_file_rejects_duplicate_ids_and_bad_urls(self) -> None:
+        self.write_candidates([self.candidate(), self.candidate(content="Other text.")])
+        with self.assertRaisesRegex(ValidationError, "duplicate id"):
+            validate_candidate_file(self.path)
+
+        self.write_candidates([self.candidate(source_url="http://user:pass@example.test/a")])
+        with self.assertRaisesRegex(ValidationError, "HTTP/HTTPS URL"):
+            validate_candidate_file(self.path)
 
 
 if __name__ == "__main__":
