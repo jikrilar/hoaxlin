@@ -1,6 +1,6 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1–RB.6 selesai; RB.2e tertahan E-4.** RB.7–RB.8 belum dikerjakan.
+Status: **RB.1–RB.7 selesai; RB.2e tertahan E-4.** RB.8 belum dikerjakan.
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -8,7 +8,7 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1202 tes, 8674 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1206 tes, 8708 assertion, 4 skip, 25 warning |
 | `node --test tests/Frontend/*.test.mjs` | **Lulus** — 126 tes (2 baru untuk grafik kategori) |
 | `npm run build` (image `frontend-build`) | **Lulus** — 25 modul, 3,01 s |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom `category*` hilang saat rollback, baris hasil tetap utuh |
@@ -186,10 +186,32 @@ pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
   dalam iframe pada lebar viewport tersebut), tabel kategori menggulir di
   dalam region-nya sendiri pada 375 px.
 
+## RB.7 — admin dan hasil
+
+- Dashboard admin: `DashboardMetrics::breakdown()` menambah `categories`
+  (`GROUP BY detection_results.category` dengan `whereBetween` pada
+  `submissions.created_at`, diurutkan menurun). `DashboardCharts` mendapat view
+  **Kategori** (bar) dengan tabel pendamping dan empty state sendiri; label baris
+  kosong "Belum dikategorikan", slug tak dikenal memakai `NewsCategory::label()`
+  (fallback "Lainnya"). Deskripsi menyatakan kategori adalah perkiraan otomatis.
+- Detail Pemeriksaan admin: entri **Kategori berita** (placeholder "Belum
+  dikategorikan", helper "Perkiraan otomatis, bukan fakta dan bukan label
+  model."), **Skor kategori** (persen, format Indonesia), dan **Versi daftar
+  kategori**. Tabel Pemeriksaan mendapat filter **Kategori berita** yang memakai
+  `whereHas('detectionResult')` sehingga tidak mengubah populasi lain.
+- Halaman hasil publik: lencana kecil `Kategori: {label} (perkiraan otomatis,
+  bukan bagian dari prediksi model)` dengan `data-result-category`, dirender
+  hanya bila `category` terisi. CSV riwayat **tidak** berubah (`CsvExportTest`
+  hijau tanpa modifikasi).
+- Test: 2 tes hasil, 1 tes breakdown, 1 tes filter+detail admin; kontrak
+  `AdminDashboardWidgetsTest` (daftar view dan tipe chart) diperbarui untuk view
+  kategori keenam.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.7 dapat mulai: badge kategori di halaman hasil, filter kategori admin, dan
-  metrik dashboard mengikuti rentang 7/30/90 yang sudah ada.
+- RB.8 dapat mulai: README/PRD menyebut endpoint `/categorize`, sifat
+  "perkiraan", command backfill, dan laporan `stage-b.md` diperbarui; jalankan
+  verifikasi §0.3 penuh sebagai penutup tahap.
 - Angka kategori publik **belum** bermakna sebagai klaim kualitas sampai
   E-4/RB.2e menetapkan ambang; halaman sudah menyatakan ini sebagai perkiraan.
 - RB.2e tetap tertahan E-4; tanpa itu `category_version` akan selalu `"1"` dan

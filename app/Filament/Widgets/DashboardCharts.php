@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Enums\ProcessingStage;
 use App\Filament\Widgets\Concerns\RequiresAdminPanel;
 use App\Services\Admin\DashboardMetrics;
+use App\Support\NewsCategory;
 use App\View\Presenters\DetectionPresentation;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
@@ -38,6 +39,7 @@ class DashboardCharts extends ChartWidget
     public const VIEWS = [
         'trend' => 'Tren',
         'labels' => 'Label',
+        'categories' => 'Kategori',
         'inputs' => 'Jenis input',
         'failures' => 'Kegagalan',
         'feedback' => 'Umpan balik',
@@ -69,6 +71,7 @@ class DashboardCharts extends ChartWidget
 
         return match ($this->mode()) {
             'labels' => 'Distribusi label · '.$window,
+            'categories' => 'Kategori berita · '.$window,
             'inputs' => 'Jenis input · '.$window,
             'failures' => 'Kegagalan per tahap · '.$window,
             'feedback' => 'Umpan balik pengguna · '.$window,
@@ -80,6 +83,7 @@ class DashboardCharts extends ChartWidget
     {
         return match ($this->mode()) {
             'labels' => 'Label hasil tersimpan pada pemeriksaan di jendela ini. Bukan prevalensi hoaks, bukan akurasi model.',
+            'categories' => 'Kategori berita adalah perkiraan otomatis, bukan fakta dan bukan label model. Pemeriksaan lama dikategorikan bertahap.',
             'inputs' => 'Jumlah pemeriksaan menurut jenis input. Bukan ukuran kualitas analisis.',
             'failures' => 'Event tahap yang berakhir gagal. Satu pemeriksaan dapat menyumbang lebih dari satu kegagalan.',
             'feedback' => 'Penilaian pengguna terhadap prediksi, bukan akurasi model.',
@@ -117,6 +121,7 @@ class DashboardCharts extends ChartWidget
     {
         return match ($this->mode()) {
             'labels' => 'Belum ada hasil berlabel dalam jendela ini',
+            'categories' => 'Belum ada hasil berkategori dalam jendela ini',
             'inputs' => 'Belum ada pemeriksaan dalam jendela ini',
             'failures' => 'Tidak ada event gagal dalam jendela ini',
             'feedback' => 'Belum ada umpan balik dalam jendela ini',
@@ -133,7 +138,7 @@ class DashboardCharts extends ChartWidget
     {
         return match ($this->mode()) {
             'labels' => 'doughnut',
-            'inputs', 'failures', 'feedback' => 'bar',
+            'categories', 'inputs', 'failures', 'feedback' => 'bar',
             default => 'line',
         };
     }
@@ -177,6 +182,7 @@ class DashboardCharts extends ChartWidget
             'labels' => $this->mapped($breakdown['labels'], fn (string $key): string => DetectionPresentation::label($key)['text'], [
                 'valid' => 'muted', 'hoax' => 'danger', 'meragukan' => 'warning',
             ]),
+            'categories' => $this->mapped($breakdown['categories'], fn (string $key): string => $key === '' ? 'Belum dikategorikan' : NewsCategory::label($key)),
             'inputs' => $this->mapped($breakdown['inputs'], fn (string $key): string => DetectionPresentation::inputType($key)),
             // Failures are an operational warning, so they never borrow the neutral series.
             default => $this->mapped($breakdown['failures'], fn (string $key): string => ProcessingStage::tryFrom($key)?->label() ?? 'Tahap tidak dikenali', [], 'danger'),

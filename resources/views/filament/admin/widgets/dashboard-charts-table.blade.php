@@ -32,6 +32,18 @@
             @endforelse
         </tbody>
     </table>
+@elseif($mode === 'categories')
+    <table class="hl-admin-data-table" data-admin-breakdown="categories">
+        <caption>Kategori berita perkiraan otomatis dalam jendela</caption>
+        <thead><tr><th scope="col">Kategori</th><th scope="col">Jumlah</th></tr></thead>
+        <tbody>
+            @forelse($breakdown['categories'] as $key => $count)
+                <tr><th scope="row">{{ $key === '' ? 'Belum dikategorikan' : \App\Support\NewsCategory::label($key) }}</th><td>{{ $count }}</td></tr>
+            @empty
+                <tr><td colspan="2">Belum ada hasil berkategori dalam jendela ini.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
 @elseif($mode === 'inputs')
     <table class="hl-admin-data-table" data-admin-breakdown="inputs">
         <caption>Pemeriksaan menurut jenis input</caption>
