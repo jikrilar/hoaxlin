@@ -176,9 +176,9 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - **Penerimaan:** `MonthlyStatisticsBoundaryTest` dan `ModelStatisticsClaimsTest` tetap hijau; test baru untuk agregasi (termasuk `NULL`, kategori tak dikenal); tampilan 375/768/1280 (chart tidak memicu scroll horizontal halaman).
 
 ### RB.7 (S) Admin dan hasil
-- [ ] Dashboard admin: tambahkan "Kategori" ke `DashboardMetrics::breakdown()`/`DashboardCharts` mengikuti rentang 7/30/90 yang ada. **Gunakan `whereBetween` pada `created_at` (bukan `whereDate`)** agar indeks terpakai di MySQL.
-- [ ] Detail Pemeriksaan (admin): tampilkan kategori + skor + `category_version`; filter kategori pada tabel Pemeriksaan.
-- [ ] Halaman hasil publik: lencana kecil "Kategori: {label} (perkiraan otomatis)"; sembunyikan bila null. **Jangan** menambah kolom pada CSV riwayat yang ada (menjaga `CsvExportTest`); bila diminta nanti, tambahkan di akhir kolom.
+- [x] Dashboard admin: tambahkan "Kategori" ke `DashboardMetrics::breakdown()`/`DashboardCharts` mengikuti rentang 7/30/90 yang ada. **Gunakan `whereBetween` pada `created_at` (bukan `whereDate`)** agar indeks terpakai di MySQL.
+- [x] Detail Pemeriksaan (admin): tampilkan kategori + skor + `category_version`; filter kategori pada tabel Pemeriksaan.
+- [x] Halaman hasil publik: lencana kecil "Kategori: {label} (perkiraan otomatis)"; sembunyikan bila null. **Jangan** menambah kolom pada CSV riwayat yang ada (menjaga `CsvExportTest`); bila diminta nanti, tambahkan di akhir kolom.
 - **Penerimaan:** `AdminDashboardTest`, `AdminReadOnlyResourcesTest`, `ResultEvidencePresentationTest` disesuaikan dan hijau.
 
 ### RB.8 (S) Dokumen dan penutup tahap
