@@ -1,6 +1,6 @@
 # Tahap B — Kategori berita dan statistik
 
-Status: **RB.1–RB.4 selesai; RB.2e tertahan E-4.** RB.5–RB.8 belum dikerjakan.
+Status: **RB.1–RB.5 selesai; RB.2e tertahan E-4.** RB.6–RB.8 belum dikerjakan.
 Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 `9720eaa` (PR #61 Tahap A sudah di-merge).
 
@@ -8,7 +8,7 @@ Tanggal: 2026-12-05. Branch: `feat/revisi-b-news-category` dari `main`
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| PHPUnit penuh (target Docker `test`) | **Lulus** — 1191 tes, 8606 assertion, 4 skip, 25 warning |
+| PHPUnit penuh (target Docker `test`) | **Lulus** — 1199 tes, 8652 assertion, 4 skip, 25 warning |
 | `migrate` → `migrate:rollback --step=1` → `migrate` (SQLite sementara) | Lulus; kolom `category*` hilang saat rollback, baris hasil tetap utuh |
 | `NewsCategoryTest` | **Lulus** — 8 tes, 429 assertion (2 tes skip tanpa corpus di image test) |
 | RAG `pytest tests` | **Lulus** — 56 tes (12 baru), 2 warning |
@@ -124,11 +124,37 @@ pemilik (E-4)**. Tidak dibuat, dan tidak ada ambang yang dikarang. Dicatat di
   langsung di test lama tetap kompatibel; container tetap menyuntikkan adapter
   terikat pada dispatch nyata.
 
+## RB.5 — backfill data lama
+
+- `app/Console/Commands/BackfillCategories.php` (`categories:backfill
+  {--dry-run} {--limit=} {--chunk=100}`): memilih `detection_results` dengan
+  `category IS NULL`, `chunkById` urut id, dan memakai `analysis_text`
+  (translation-first, fallback extraction) di-trim serta dipotong 4000 karakter —
+  sama dengan pipeline.
+- Baris tanpa teks dilewati dan dihitung (`Dilewati`); kegagalan provider
+  dihitung (`Gagal`) tanpa menghentikan run dan tanpa menulis apa pun ke baris.
+  Ringkasan hanya angka (`Diproses`/`Dilewati`/`Gagal`); tidak ada teks analisis
+  atau pesan provider yang dicetak atau di-log.
+- Aman diulang: baris yang sudah berkategori tidak pernah terpilih lagi.
+  `--dry-run` melaporkan jumlah tanpa memanggil classifier dan tanpa menulis.
+  `--limit` membatasi jumlah baris yang diperiksa; `--chunk` mengatur ukuran
+  batch. Throttle 50 ms setiap 50 baris yang diproses.
+- Test: `tests/Feature/CategoryBackfillCommandTest.php` (8 tes) memakai
+  `FakeCategoryClassifier`: hanya baris kosong yang diisi, dry-run nol tulis,
+  run kedua nol perubahan, kegagalan dihitung, `--limit`/`--chunk` dibatasi,
+  query dipotong 4000, tidak ada teks di output/log, dan submission tanpa hasil
+  klasifikasi dilewati.
+- ⚠ VERIFIKASI (RB.5): dikonfirmasi bahwa teks analisis lama masih tersimpan
+  (tidak ada kode yang mengosongkan `extracted_text`/`translated_text`); jumlah
+  baris berisi teks tidak dapat dipastikan tanpa membuka database produksi, jadi
+  hitungan `Dilewati` harus diperiksa pemilik saat menjalankan dry-run.
+- **Dijalankan pemilik** di produksi setelah backup (§RE.5), bukan oleh agent.
+
 ## Catatan untuk tugas berikutnya
 
-- RB.5 (backfill) dapat mulai: kolom dan jalur penyimpanan sudah ada. Backfill
-  hanya menyentuh baris `category IS NULL` yang punya teks analisis, dan harus
-  melewati/melaporkan baris tanpa teks.
+- RB.6 dapat mulai: kolom kategori dan backfill sudah ada, sehingga statistik
+  agregat punya sumber data. Tetap catat bahwa angka kategori belum bermakna
+  sebagai klaim sampai E-4/RB.2e menetapkan ambang.
 - RB.2e tetap tertahan E-4; tanpa itu `category_version` akan selalu `"1"` dan
   ambang service masih nol.
 - RB.2e menunggu E-4; tanpa itu laporan evaluasi tetap `DRAFT` dan ambang
