@@ -1,0 +1,4233 @@
+{
+  "corpus": {
+    "document_count": 227,
+    "documents_sha256": "dc35f9ab853ef361122ec05659674e7dfed0f2758c713b78a6f2370dfbb10d1f",
+    "reference": "../knowledge-base-v1.2.0",
+    "version": "1.2.0"
+  },
+  "embedding": {
+    "dimension": 384,
+    "model_id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+  },
+  "evaluation_dataset": {
+    "name": "hoaxlin-rag-retrieval-evaluation",
+    "queries_sha256": "08228fc6ac8b7c2490aa755a1555616afb3fee23ffa24b48dda4097701f5136b",
+    "query_count": 121,
+    "schema_version": "2.0.0",
+    "script_version": "2.0.0",
+    "version": "2.0.0"
+  },
+  "graded_evaluation": {
+    "answerable_count": 77,
+    "metrics": {
+      "answerable_empty_rate@3": 0.0,
+      "answerable_empty_rate@5": 0.0,
+      "answerable_hit@3": 0.974026,
+      "answerable_hit@5": 0.974026,
+      "answerable_recall@3": 0.859307,
+      "answerable_recall@5": 0.859307,
+      "direct_evidence_precision@3": 0.206612,
+      "direct_evidence_precision@5": 0.206612,
+      "fixed_precision@3": 0.242424,
+      "fixed_precision@5": 0.145455,
+      "mrr": 0.961039,
+      "ndcg@3": 0.907902,
+      "ndcg@5": 0.907902,
+      "no_answer_false_reference_rate@3": 1.0,
+      "no_answer_false_reference_rate@5": 1.0,
+      "returned_precision@3": 0.242424,
+      "returned_precision@5": 0.242424,
+      "unjudged_rate@3": 0.0,
+      "unjudged_rate@5": 0.0
+    },
+    "no_answer_count": 44,
+    "per_query": {
+      "ev2-001": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-30195",
+            "tb-32624",
+            "mafindo-20260820-hpv-impoten"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-30195",
+            "tb-32624",
+            "mafindo-20260820-hpv-impoten"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-002": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260820-hpv-impoten",
+            "tb-32624",
+            "tb-30195"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260820-hpv-impoten",
+            "tb-32624",
+            "tb-30195"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-003": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-30130",
+            "mafindo-20260618-virus-hanta",
+            "mafindo-20260907-vaksin-cacar-air-shingles"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-30130",
+            "mafindo-20260618-virus-hanta",
+            "mafindo-20260907-vaksin-cacar-air-shingles"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-004": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260331-bcg-dpt-campak",
+            "mafindo-20260720-vaksin-radang-otak",
+            "tb-36520"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260331-bcg-dpt-campak",
+            "mafindo-20260720-vaksin-radang-otak",
+            "tb-36520"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-005": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261005-gmo-genetik",
+            "mafindo-20261002-maltodekstrin",
+            "kb-mafindo-019"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261005-gmo-genetik",
+            "mafindo-20261002-maltodekstrin",
+            "kb-mafindo-019"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-006": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261002-maltodekstrin",
+            "mafindo-20260612-diabetes-sembuh",
+            "mafindo-20260929-undur-undur-diabetes"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261002-maltodekstrin",
+            "mafindo-20260612-diabetes-sembuh",
+            "mafindo-20260929-undur-undur-diabetes"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-007": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260518-jahe-kunyit-paru",
+            "mafindo-20261006-daun-kelor-paru",
+            "mafindo-20261109-abu-daun-mint"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            2,
+            3,
+            0
+          ],
+          "ndcg": 0.8339912323981488,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260518-jahe-kunyit-paru",
+            "mafindo-20261006-daun-kelor-paru",
+            "mafindo-20261109-abu-daun-mint"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            2,
+            3,
+            0
+          ],
+          "ndcg": 0.8339912323981488,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-008": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260618-virus-hanta",
+            "mafindo-20260907-vaksin-cacar-air-shingles",
+            "mafindo-20260331-mencium-kucing"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260618-virus-hanta",
+            "mafindo-20260907-vaksin-cacar-air-shingles",
+            "mafindo-20260331-mencium-kucing"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-009": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "kb-kemkes-016",
+            "mafindo-20260223-kopi-saset",
+            "mafindo-20260612-diabetes-sembuh"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "kb-kemkes-016",
+            "mafindo-20260223-kopi-saset",
+            "mafindo-20260612-diabetes-sembuh"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-010": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260730-pijat-jari-darah",
+            "kb-bmkg-002",
+            "mafindo-20261123-kolesterol-duduk"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260730-pijat-jari-darah",
+            "kb-bmkg-002",
+            "mafindo-20261123-kolesterol-duduk"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-011": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260720-vaksin-radang-otak",
+            "mafindo-20260827-dukcapil-nama",
+            "mafindo-20260519-vaksin-campak-autisme"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260720-vaksin-radang-otak",
+            "mafindo-20260827-dukcapil-nama",
+            "mafindo-20260519-vaksin-campak-autisme"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-012": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260306-megathrust",
+            "bmkg-20251212-bakung",
+            "tb-30467"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.6735439182299785,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260306-megathrust",
+            "bmkg-20251212-bakung",
+            "tb-30467"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.6735439182299785,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-013": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-bmkg-003",
+            "kb-komdigi-006",
+            "tb-30467"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-bmkg-003",
+            "kb-komdigi-006",
+            "tb-30467"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-014": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-bmkg-001",
+            "kb-mafindo-022",
+            "tb-36282"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-bmkg-001",
+            "kb-mafindo-022",
+            "tb-36282"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-015": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260421-kemarau-terparah",
+            "kb-komdigi-008",
+            "bmkg-20250708-kemarau"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260421-kemarau-terparah",
+            "kb-komdigi-008",
+            "bmkg-20250708-kemarau"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-016": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260714-tsunami-gunungkidul",
+            "mafindo-20260827-gedung-ambruk-flores",
+            "mafindo-20260427-tsunami-jepang"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260714-tsunami-gunungkidul",
+            "mafindo-20260827-gedung-ambruk-flores",
+            "mafindo-20260427-tsunami-jepang"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-017": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261103-asap-sydney",
+            "mafindo-20260831-karhutla-ikn",
+            "mafindo-20260914-malaysia-pesawat"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261103-asap-sydney",
+            "mafindo-20260831-karhutla-ikn",
+            "mafindo-20260914-malaysia-pesawat"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-018": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260827-gedung-ambruk-flores",
+            "mafindo-20260912-gempa-flores",
+            "mafindo-20260205-gempa-mexico"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260827-gedung-ambruk-flores",
+            "mafindo-20260912-gempa-flores",
+            "mafindo-20260205-gempa-mexico"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-019": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260205-gempa-mexico",
+            "mafindo-20260211-tsunami-kuta",
+            "mafindo-20260714-tsunami-gunungkidul"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260205-gempa-mexico",
+            "mafindo-20260211-tsunami-kuta",
+            "mafindo-20260714-tsunami-gunungkidul"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-020": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260714-tsunami-gunungkidul",
+            "mafindo-20260724-krakatau-banten",
+            "mafindo-20260306-megathrust"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260714-tsunami-gunungkidul",
+            "mafindo-20260724-krakatau-banten",
+            "mafindo-20260306-megathrust"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-021": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261028-bmkg-50-derajat",
+            "mafindo-20261021-bmkg-tanpa-hujan",
+            "bmkg-20250205-siklon"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261028-bmkg-50-derajat",
+            "mafindo-20261021-bmkg-tanpa-hujan",
+            "bmkg-20250205-siklon"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-022": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260714-tsunami-gunungkidul",
+            "mafindo-20260427-tsunami-jepang",
+            "mafindo-20260306-megathrust"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260714-tsunami-gunungkidul",
+            "mafindo-20260427-tsunami-jepang",
+            "mafindo-20260306-megathrust"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-023": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260929-bekukan-dpr",
+            "mafindo-20261121-demo-tni-polri",
+            "tb-30877"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260929-bekukan-dpr",
+            "mafindo-20261121-demo-tni-polri",
+            "tb-30877"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-024": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260929-pn-surakarta-ijazah",
+            "mafindo-20261015-mk-diskualifikasi",
+            "mafindo-20261012-mk-ijazah-sah"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260929-pn-surakarta-ijazah",
+            "mafindo-20261015-mk-diskualifikasi",
+            "mafindo-20261012-mk-ijazah-sah"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-025": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260807-bsps",
+            "mafindo-20261015-mk-diskualifikasi",
+            "mafindo-20260906-dana-presiden"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            0,
+            3,
+            0
+          ],
+          "ndcg": 0.4966392596877323,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260807-bsps",
+            "mafindo-20261015-mk-diskualifikasi",
+            "mafindo-20260906-dana-presiden"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            0,
+            3,
+            0
+          ],
+          "ndcg": 0.4966392596877323,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-026": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261012-mahfud-jaksa-agung",
+            "mafindo-20261016-ombudsman",
+            "mafindo-20260427-megawati-sampah"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261012-mahfud-jaksa-agung",
+            "mafindo-20261016-ombudsman",
+            "mafindo-20260427-megawati-sampah"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-027": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261123-mantan-kapolri",
+            "mafindo-20261121-demo-tni-polri",
+            "mafindo-20260814-bpom-polio"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261123-mantan-kapolri",
+            "mafindo-20261121-demo-tni-polri",
+            "mafindo-20260814-bpom-polio"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-028": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261028-truk-tol",
+            "mafindo-20260917-ojol-pertalite",
+            "mafindo-20260721-bbm-4-hari"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261028-truk-tol",
+            "mafindo-20260917-ojol-pertalite",
+            "mafindo-20260721-bbm-4-hari"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-029": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20261118-putus-diplomatik",
+            "mafindo-20260625-listrik-singapura"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20261118-putus-diplomatik",
+            "mafindo-20260625-listrik-singapura"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-030": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261006-purbaya-bank-dunia",
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20261016-ombudsman"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261006-purbaya-bank-dunia",
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20261016-ombudsman"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-031": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260421-kemarau-terparah",
+            "kb-komdigi-008",
+            "mafindo-20261030-gaji-guru"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260421-kemarau-terparah",
+            "kb-komdigi-008",
+            "mafindo-20261030-gaji-guru"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-032": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261006-purbaya-bank-dunia",
+            "mafindo-20261118-putus-diplomatik",
+            "mafindo-20261205-prabowo-mbg"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261006-purbaya-bank-dunia",
+            "mafindo-20261118-putus-diplomatik",
+            "mafindo-20261205-prabowo-mbg"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-033": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20260625-listrik-singapura",
+            "mafindo-20260914-malaysia-pesawat"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20260625-listrik-singapura",
+            "mafindo-20260914-malaysia-pesawat"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-034": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260703-fatwa-pajak",
+            "mafindo-20260731-razia-pajak-tol",
+            "mafindo-20260725-luhut-pajak"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260703-fatwa-pajak",
+            "mafindo-20260731-razia-pajak-tol",
+            "mafindo-20260725-luhut-pajak"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-035": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261110-pajak-transaksi-digital",
+            "mafindo-20260804-pajak-ac-kulkas",
+            "kb-bi-013"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261110-pajak-transaksi-digital",
+            "mafindo-20260804-pajak-ac-kulkas",
+            "kb-bi-013"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-036": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "tb-31649",
+            "mafindo-20260618-pertalite-50rb"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "tb-31649",
+            "mafindo-20260618-pertalite-50rb"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-037": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260618-pertalite-50rb",
+            "tb-30261",
+            "mafindo-20261016-bpjs-1juta"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260618-pertalite-50rb",
+            "tb-30261",
+            "mafindo-20261016-bpjs-1juta"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-038": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261008-bebas-pajak",
+            "mafindo-20260804-pajak-ac-kulkas",
+            "mafindo-20261110-pajak-transaksi-digital"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261008-bebas-pajak",
+            "mafindo-20260804-pajak-ac-kulkas",
+            "mafindo-20261110-pajak-transaksi-digital"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-039": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-010",
+            "mafindo-20261006-purbaya-bank-dunia"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-010",
+            "mafindo-20261006-purbaya-bank-dunia"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-040": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-mafindo-024",
+            "kb-bi-012",
+            "mafindo-20260728-uang-rp5-juta"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-mafindo-024",
+            "kb-bi-012",
+            "mafindo-20260728-uang-rp5-juta"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-041": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260413-turun-pertalite",
+            "mafindo-20260618-pertalite-50rb",
+            "mafindo-20260713-pertamax-turun"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260413-turun-pertalite",
+            "mafindo-20260618-pertalite-50rb",
+            "mafindo-20260713-pertamax-turun"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-042": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-011",
+            "mafindo-20260713-pertamax-turun"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-011",
+            "mafindo-20260713-pertamax-turun"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-043": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-010",
+            "mafindo-20261110-pajak-transaksi-digital"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-010",
+            "mafindo-20261110-pajak-transaksi-digital"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-044": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20260623-pemadaman-jawa-bali"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "mafindo-20261109-kedubes-singapura",
+            "mafindo-20260623-pemadaman-jawa-bali"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-045": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261203-undian-seabank",
+            "mafindo-20261202-timah-singapura",
+            "mafindo-20260728-uang-rp5-juta"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261203-undian-seabank",
+            "mafindo-20261202-timah-singapura",
+            "mafindo-20260728-uang-rp5-juta"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-046": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261017-lowongan-kpc",
+            "mafindo-20260723-bbm-langka-sopir",
+            "mafindo-20260828-purna-bakti"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261017-lowongan-kpc",
+            "mafindo-20260723-bbm-langka-sopir",
+            "mafindo-20260828-purna-bakti"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-047": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261021-bantuan-hp-rekening",
+            "kb-mafindo-022",
+            "tb-30261"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261021-bantuan-hp-rekening",
+            "kb-mafindo-022",
+            "tb-30261"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-048": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261024-bantuan-perabotan",
+            "mafindo-20260807-bsps",
+            "mafindo-20260807-bantuan-pangan"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261024-bantuan-perabotan",
+            "mafindo-20260807-bsps",
+            "mafindo-20260807-bantuan-pangan"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-049": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261029-lowongan-otsuka",
+            "mafindo-20260312-thr-keagamaan",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261029-lowongan-otsuka",
+            "mafindo-20260312-thr-keagamaan",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-050": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-36282",
+            "kb-bmkg-001",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-36282",
+            "kb-bmkg-001",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-051": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-31204",
+            "dikdasmen-20250929-spmb",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            0,
+            2
+          ],
+          "ndcg": 0.95583058934618,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-31204",
+            "dikdasmen-20250929-spmb",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            0,
+            2
+          ],
+          "ndcg": 0.95583058934618,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-052": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "kb-mafindo-020",
+            "tb-36282",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "kb-mafindo-020",
+            "tb-36282",
+            "kb-mafindo-022"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-053": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260312-thr-keagamaan",
+            "kb-mafindo-022",
+            "mafindo-20261118-putus-diplomatik"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260312-thr-keagamaan",
+            "kb-mafindo-022",
+            "mafindo-20261118-putus-diplomatik"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-054": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260331-bcg-dpt-campak",
+            "tb-30877",
+            "kb-komdigi-009"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260331-bcg-dpt-campak",
+            "tb-30877",
+            "kb-komdigi-009"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-055": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260429-token-listrik",
+            "tb-36282",
+            "mafindo-20261021-bantuan-hp-rekening"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260429-token-listrik",
+            "tb-36282",
+            "mafindo-20261021-bantuan-hp-rekening"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-056": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-komdigi-010",
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-011"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-komdigi-010",
+            "mafindo-20260728-uang-rp5-juta",
+            "kb-komdigi-011"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-057": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-komdigi-011",
+            "mafindo-20261130-mbg-25000",
+            "mafindo-20260731-spp-jabar"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-komdigi-011",
+            "mafindo-20261130-mbg-25000",
+            "mafindo-20260731-spp-jabar"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-058": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-mafindo-022",
+            "mafindo-20260220-pbi-dicabut",
+            "tb-36545"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "kb-mafindo-022",
+            "mafindo-20260220-pbi-dicabut",
+            "tb-36545"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-059": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261016-bpjs-1juta",
+            "mafindo-20260220-pbi-dicabut",
+            "mafindo-20260219-mensos-mampu"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261016-bpjs-1juta",
+            "mafindo-20260220-pbi-dicabut",
+            "mafindo-20260219-mensos-mampu"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-060": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260226-bpjs-guru",
+            "kb-komdigi-011",
+            "mafindo-20260220-pbi-dicabut"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260226-bpjs-guru",
+            "kb-komdigi-011",
+            "mafindo-20260220-pbi-dicabut"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-061": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260828-purna-bakti",
+            "mafindo-20260918-bantuan-lansia",
+            "mafindo-20260219-mensos-mampu"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            2,
+            3,
+            0
+          ],
+          "ndcg": 0.8339912323981488,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260828-purna-bakti",
+            "mafindo-20260918-bantuan-lansia",
+            "mafindo-20260219-mensos-mampu"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            2,
+            3,
+            0
+          ],
+          "ndcg": 0.8339912323981488,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-062": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261008-bebas-pajak",
+            "tb-29688",
+            "mafindo-20260731-razia-pajak-tol"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            0,
+            3,
+            0
+          ],
+          "ndcg": 0.6309297535714575,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261008-bebas-pajak",
+            "tb-29688",
+            "mafindo-20260731-razia-pajak-tol"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            0,
+            3,
+            0
+          ],
+          "ndcg": 0.6309297535714575,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-063": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "mafindo-20260618-pertalite-50rb",
+            "mafindo-20260420-bantuan-hindu"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "mafindo-20260618-pertalite-50rb",
+            "mafindo-20260420-bantuan-hindu"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-064": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-500-juta-anak",
+            "mafindo-20260415-gaji-guru-5juta",
+            "esdm-2025-capaian"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-500-juta-anak",
+            "mafindo-20260415-gaji-guru-5juta",
+            "esdm-2025-capaian"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-065": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "kb-bi-014",
+            "kb-komdigi-010",
+            "mafindo-20261029-lowongan-otsuka"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "kb-bi-014",
+            "kb-komdigi-010",
+            "mafindo-20261029-lowongan-otsuka"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-066": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260430-ikan-lele-ginjal",
+            "mafindo-20260807-bantuan-pangan",
+            "mafindo-20260906-dana-presiden"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260430-ikan-lele-ginjal",
+            "mafindo-20260807-bantuan-pangan",
+            "mafindo-20260906-dana-presiden"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-067": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260203-libur-ramadhan",
+            "mafindo-20260910-libur-g30s",
+            "mafindo-20260226-sembako-pertamina"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260203-libur-ramadhan",
+            "mafindo-20260910-libur-g30s",
+            "mafindo-20260226-sembako-pertamina"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-068": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260415-gaji-guru-5juta",
+            "mafindo-20261030-gaji-guru",
+            "mafindo-20260226-bpjs-guru"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260415-gaji-guru-5juta",
+            "mafindo-20261030-gaji-guru",
+            "mafindo-20260226-bpjs-guru"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-069": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260604-guru-honorer",
+            "mafindo-20260925-guru-barang-mewah",
+            "mafindo-20261025-guru-non-asn"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260604-guru-honorer",
+            "mafindo-20260925-guru-barang-mewah",
+            "mafindo-20261025-guru-non-asn"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-070": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261025-guru-non-asn",
+            "mafindo-20260604-guru-honorer",
+            "mafindo-20260925-guru-barang-mewah"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261025-guru-non-asn",
+            "mafindo-20260604-guru-honorer",
+            "mafindo-20260925-guru-barang-mewah"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-071": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260912-beasiswa-unggulan",
+            "dikdasmen-20250929-spmb",
+            "mafindo-20261030-gaji-guru"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.6735439182299785,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260912-beasiswa-unggulan",
+            "dikdasmen-20250929-spmb",
+            "mafindo-20261030-gaji-guru"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.6735439182299785,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-072": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261011-spp-sekolah",
+            "mafindo-20260731-spp-jabar",
+            "mafindo-20261022-mbg-karhutla"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261011-spp-sekolah",
+            "mafindo-20260731-spp-jabar",
+            "mafindo-20261022-mbg-karhutla"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-073": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-36545",
+            "mafindo-20260828-dosen-guru-pamong",
+            "mafindo-20260604-guru-honorer"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-36545",
+            "mafindo-20260828-dosen-guru-pamong",
+            "mafindo-20260604-guru-honorer"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-074": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260731-spp-jabar",
+            "mafindo-20260220-pbi-dicabut",
+            "mafindo-20261022-mbg-karhutla"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260731-spp-jabar",
+            "mafindo-20260220-pbi-dicabut",
+            "mafindo-20261022-mbg-karhutla"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-075": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "dikdasmen-20250929-spmb",
+            "mafindo-20260820-nhs-premier-league",
+            "kb-komdigi-008"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "dikdasmen-20250929-spmb",
+            "mafindo-20260820-nhs-premier-league",
+            "kb-komdigi-008"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-076": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261022-mbg-karhutla",
+            "mafindo-20261202-sea-games",
+            "mafindo-20260713-mk-dana-mbg"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261022-mbg-karhutla",
+            "mafindo-20261202-sea-games",
+            "mafindo-20260713-mk-dana-mbg"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-077": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260226-bpjs-guru",
+            "mafindo-20260415-gaji-guru-5juta",
+            "mafindo-20261030-gaji-guru"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260226-bpjs-guru",
+            "mafindo-20260415-gaji-guru-5juta",
+            "mafindo-20261030-gaji-guru"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-078": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260605-tarif-listrik",
+            "mafindo-20260804-pajak-ac-kulkas",
+            "esdm-2025-capaian"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            0,
+            2
+          ],
+          "ndcg": 0.95583058934618,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260605-tarif-listrik",
+            "mafindo-20260804-pajak-ac-kulkas",
+            "esdm-2025-capaian"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            0,
+            2
+          ],
+          "ndcg": 0.95583058934618,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-079": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260429-token-listrik",
+            "mafindo-20260618-pertalite-50rb",
+            "mafindo-20260623-pemadaman-jawa-bali"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260429-token-listrik",
+            "mafindo-20260618-pertalite-50rb",
+            "mafindo-20260623-pemadaman-jawa-bali"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-080": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260413-pln-merugi",
+            "mafindo-20260917-ojol-pertalite",
+            "mafindo-20260311-bbm-aceh"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260413-pln-merugi",
+            "mafindo-20260917-ojol-pertalite",
+            "mafindo-20260311-bbm-aceh"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-081": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260311-bbm-aceh",
+            "mafindo-20261024-pertalite-bubuk",
+            "mafindo-20260721-bbm-4-hari"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260311-bbm-aceh",
+            "mafindo-20261024-pertalite-bubuk",
+            "mafindo-20260721-bbm-4-hari"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-082": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261028-orangutan-punah",
+            "mafindo-20260220-pbi-dicabut",
+            "mafindo-20260228-blt-desa"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261028-orangutan-punah",
+            "mafindo-20260220-pbi-dicabut",
+            "mafindo-20260228-blt-desa"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-083": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261202-timah-singapura",
+            "mafindo-20260625-listrik-singapura",
+            "mafindo-20261118-putus-diplomatik"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261202-timah-singapura",
+            "mafindo-20260625-listrik-singapura",
+            "mafindo-20261118-putus-diplomatik"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-084": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-36521",
+            "mafindo-20260629-hapus-pertalite",
+            "mafindo-20261011-spp-sekolah"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-36521",
+            "mafindo-20260629-hapus-pertalite",
+            "mafindo-20261011-spp-sekolah"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-085": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "bmkg-20250205-siklon",
+            "mafindo-20260202-transjakarta-banjir",
+            "mafindo-20261111-banjir-padang"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "bmkg-20250205-siklon",
+            "mafindo-20260202-transjakarta-banjir",
+            "mafindo-20261111-banjir-padang"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-086": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260831-karhutla-ikn",
+            "mafindo-20261103-asap-sydney",
+            "mafindo-20260914-malaysia-pesawat"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260831-karhutla-ikn",
+            "mafindo-20261103-asap-sydney",
+            "mafindo-20260914-malaysia-pesawat"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-087": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261021-bmkg-tanpa-hujan",
+            "mafindo-20260914-malaysia-pesawat",
+            "mafindo-20261028-bmkg-50-derajat"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261021-bmkg-tanpa-hujan",
+            "mafindo-20260914-malaysia-pesawat",
+            "mafindo-20261028-bmkg-50-derajat"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-088": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "mafindo-20260607-mobil-1400cc",
+            "mafindo-20261024-pertalite-bubuk"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "mafindo-20260607-mobil-1400cc",
+            "mafindo-20261024-pertalite-bubuk"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-089": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261202-piala-asia",
+            "tb-32807",
+            "mafindo-20260707-piala-dunia-2030"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261202-piala-asia",
+            "tb-32807",
+            "mafindo-20260707-piala-dunia-2030"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-090": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-091": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            2,
+            3,
+            0
+          ],
+          "ndcg": 0.8339912323981488,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            2,
+            3,
+            0
+          ],
+          "ndcg": 0.8339912323981488,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-092": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260209-futsal-souto",
+            "mafindo-20261202-piala-asia",
+            "mafindo-20261202-sea-games"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260209-futsal-souto",
+            "mafindo-20261202-piala-asia",
+            "mafindo-20261202-sea-games"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-093": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260625-bendera-iran",
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260625-bendera-iran",
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-094": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.6666666666666666,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.4,
+          "grades": [
+            3,
+            2,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.6666666666666666
+        }
+      },
+      "ev2-095": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261123-kolesterol-duduk",
+            "mafindo-20260730-pijat-jari-darah",
+            "mafindo-20260929-undur-undur-diabetes"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261123-kolesterol-duduk",
+            "mafindo-20260730-pijat-jari-darah",
+            "mafindo-20260929-undur-undur-diabetes"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-096": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "tb-32807",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-097": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260209-futsal-souto",
+            "mafindo-20261202-piala-asia",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260209-futsal-souto",
+            "mafindo-20261202-piala-asia",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-098": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "tb-32807",
+            "mafindo-20261021-bmkg-tanpa-hujan",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "tb-32807",
+            "mafindo-20261021-bmkg-tanpa-hujan",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-099": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260420-bantuan-hindu",
+            "mafindo-20261118-putus-diplomatik",
+            "mafindo-20260211-tsunami-kuta"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260420-bantuan-hindu",
+            "mafindo-20261118-putus-diplomatik",
+            "mafindo-20260211-tsunami-kuta"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-100": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260224-hibah-ramadan",
+            "mafindo-20260226-sembako-pertamina",
+            "mafindo-20260203-libur-ramadhan"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260224-hibah-ramadan",
+            "mafindo-20260226-sembako-pertamina",
+            "mafindo-20260203-libur-ramadhan"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-101": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260226-sembako-pertamina",
+            "mafindo-20260203-libur-ramadhan",
+            "mafindo-20260224-hibah-ramadan"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260226-sembako-pertamina",
+            "mafindo-20260203-libur-ramadhan",
+            "mafindo-20260224-hibah-ramadan"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 0.7871546029909718,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-102": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260929-pn-surakarta-ijazah",
+            "mafindo-20261027-salib-makam",
+            "mafindo-20261015-mk-diskualifikasi"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260929-pn-surakarta-ijazah",
+            "mafindo-20261027-salib-makam",
+            "mafindo-20261015-mk-diskualifikasi"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-103": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261027-salib-makam",
+            "mafindo-20260925-guru-barang-mewah",
+            "mafindo-20260703-fatwa-pajak"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261027-salib-makam",
+            "mafindo-20260925-guru-barang-mewah",
+            "mafindo-20260703-fatwa-pajak"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-104": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260420-bantuan-hindu",
+            "mafindo-20260312-thr-keagamaan",
+            "mafindo-20260228-blt-desa"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260420-bantuan-hindu",
+            "mafindo-20260312-thr-keagamaan",
+            "mafindo-20260228-blt-desa"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-105": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260128-halal-as",
+            "mafindo-20261202-sea-games",
+            "mafindo-20260925-guru-barang-mewah"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260128-halal-as",
+            "mafindo-20261202-sea-games",
+            "mafindo-20260925-guru-barang-mewah"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-106": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260827-dukcapil-nama",
+            "mafindo-20260925-guru-barang-mewah",
+            "mafindo-20260604-guru-honorer"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260827-dukcapil-nama",
+            "mafindo-20260925-guru-barang-mewah",
+            "mafindo-20260604-guru-honorer"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-107": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "tb-36282",
+            "kb-bi-012",
+            "kb-bi-014"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "tb-36282",
+            "kb-bi-012",
+            "kb-bi-014"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-108": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260203-libur-ramadhan",
+            "mafindo-20260910-libur-g30s",
+            "kb-komdigi-008"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260203-libur-ramadhan",
+            "mafindo-20260910-libur-g30s",
+            "kb-komdigi-008"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-109": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "mafindo-20260713-500-juta-anak",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "mafindo-20260713-500-juta-anak",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-110": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "mafindo-20260707-piala-dunia-2030",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-sea-games",
+            "mafindo-20260707-piala-dunia-2030",
+            "mafindo-20261202-piala-asia"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-111": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260212-telur-sintetis",
+            "mafindo-20260223-kopi-saset",
+            "mafindo-20261024-pertalite-bubuk"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260212-telur-sintetis",
+            "mafindo-20260223-kopi-saset",
+            "mafindo-20261024-pertalite-bubuk"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-112": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260223-kopi-saset",
+            "kb-kemkes-016",
+            "mafindo-20261002-maltodekstrin"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260223-kopi-saset",
+            "kb-kemkes-016",
+            "mafindo-20261002-maltodekstrin"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-113": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261002-maltodekstrin",
+            "mafindo-20260212-telur-sintetis",
+            "mafindo-20261203-undian-seabank"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261002-maltodekstrin",
+            "mafindo-20260212-telur-sintetis",
+            "mafindo-20261203-undian-seabank"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-114": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-30452",
+            "bmkg-20251212-bakung",
+            "bmkg-20250205-siklon"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-30452",
+            "bmkg-20251212-bakung",
+            "bmkg-20250205-siklon"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-115": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261105-wisma-mpr",
+            "mafindo-20260831-karhutla-ikn",
+            "mafindo-20260908-karhutla-brunei"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20261105-wisma-mpr",
+            "mafindo-20260831-karhutla-ikn",
+            "mafindo-20260908-karhutla-brunei"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-116": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-31700",
+            "mafindo-20260228-blt-desa",
+            "tb-30261"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "tb-31700",
+            "mafindo-20260228-blt-desa",
+            "tb-30261"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-117": {
+        "@3": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260922-wef-vaksin-air",
+            "mafindo-20260907-vaksin-cacar-air-shingles",
+            "mafindo-20260618-virus-hanta"
+          ],
+          "fixed_precision": 0.3333333333333333,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        },
+        "@5": {
+          "direct_evidence_precision": 0.3333333333333333,
+          "document_ids": [
+            "mafindo-20260922-wef-vaksin-air",
+            "mafindo-20260907-vaksin-cacar-air-shingles",
+            "mafindo-20260618-virus-hanta"
+          ],
+          "fixed_precision": 0.2,
+          "grades": [
+            3,
+            0,
+            0
+          ],
+          "ndcg": 1.0,
+          "returned_precision": 0.3333333333333333
+        }
+      },
+      "ev2-118": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "kb-komdigi-010",
+            "mafindo-20261130-mbg-25000"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260713-pertamax-turun",
+            "kb-komdigi-010",
+            "mafindo-20261130-mbg-25000"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-119": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261105-boikot-medsos",
+            "mafindo-20261202-sea-games",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261105-boikot-medsos",
+            "mafindo-20261202-sea-games",
+            "tb-32807"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-120": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-timah-singapura",
+            "mafindo-20260211-tsunami-kuta",
+            "mafindo-20260430-ikan-lele-ginjal"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20261202-timah-singapura",
+            "mafindo-20260211-tsunami-kuta",
+            "mafindo-20260430-ikan-lele-ginjal"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      },
+      "ev2-121": {
+        "@3": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807",
+            "mafindo-20261021-bmkg-tanpa-hujan"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        },
+        "@5": {
+          "direct_evidence_precision": 0.0,
+          "document_ids": [
+            "mafindo-20260707-piala-dunia-2030",
+            "tb-32807",
+            "mafindo-20261021-bmkg-tanpa-hujan"
+          ],
+          "fixed_precision": 0.0,
+          "grades": [
+            0,
+            0,
+            0
+          ],
+          "ndcg": 0.0,
+          "returned_precision": 0.0
+        }
+      }
+    },
+    "query_count": 121,
+    "schema_version": "2.0.0",
+    "status": "complete"
+  },
+  "metrics": {
+    "answerable_empty_rate@3": 0.0,
+    "answerable_empty_rate@5": 0.0,
+    "answerable_hit@3": 0.974026,
+    "answerable_hit@5": 0.974026,
+    "answerable_recall@3": 0.859307,
+    "answerable_recall@5": 0.859307,
+    "direct_evidence_precision@3": 0.206612,
+    "direct_evidence_precision@5": 0.206612,
+    "fixed_precision@3": 0.242424,
+    "fixed_precision@5": 0.145455,
+    "mrr": 0.961039,
+    "ndcg@3": 0.907902,
+    "ndcg@5": 0.907902,
+    "no_answer_false_reference_rate@3": 1.0,
+    "no_answer_false_reference_rate@5": 1.0,
+    "returned_precision@3": 0.242424,
+    "returned_precision@5": 0.242424,
+    "unjudged_rate@3": 0.0,
+    "unjudged_rate@5": 0.0
+  },
+  "query_summary": {
+    "query_count": 121,
+    "query_hits": null,
+    "valid_query_count": 121
+  },
+  "retrieval": {
+    "algorithm": "cosine_similarity",
+    "document_unit": "document_id",
+    "min_score": null,
+    "top_k": 3
+  },
+  "schema_version": "2.0.0",
+  "status": "complete",
+  "threshold_evaluation": {
+    "candidate_results": [
+      {
+        "coverage": 1.0,
+        "coverage_count": 121,
+        "judgment_status": "complete",
+        "metrics": {
+          "answerable_empty_rate@3": 0.0,
+          "answerable_empty_rate@5": 0.0,
+          "answerable_hit@3": 0.974026,
+          "answerable_hit@5": 0.974026,
+          "answerable_recall@3": 0.859307,
+          "answerable_recall@5": 0.859307,
+          "direct_evidence_precision@3": 0.206612,
+          "direct_evidence_precision@5": 0.206612,
+          "fixed_precision@3": 0.242424,
+          "fixed_precision@5": 0.145455,
+          "mrr": 0.961039,
+          "ndcg@3": 0.907902,
+          "ndcg@5": 0.907902,
+          "no_answer_false_reference_rate@3": 1.0,
+          "no_answer_false_reference_rate@5": 1.0,
+          "returned_precision@3": 0.242424,
+          "returned_precision@5": 0.242424,
+          "unjudged_rate@3": 0.0,
+          "unjudged_rate@5": 0.0
+        },
+        "min_score": 0.0
+      }
+    ],
+    "production_min_score": null,
+    "reason": "threshold production belum ditetapkan karena evaluation corpus belum cukup representatif.",
+    "status": "exploratory_candidates_not_selected"
+  }
+}

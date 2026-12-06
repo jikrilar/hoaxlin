@@ -162,6 +162,17 @@ Format entri:
   image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
   dokumen, `/health/ready` = ready, `/retrieve` 200.
 
+## 2026-12-06 — RD.3, pemilihan ambang menunggu E-6
+
+- **Masalah:** sweep 21 kandidat (0,200–0,700) sudah dijalankan. Dua nilai
+  memenuhi kriteria RD.3: `min_score=0,600` (recall −10,3%, query negatif bersih
+  93,2%) dan `0,625` (recall −14,1%, bersih 97,7%). Plan mewajibkan **pemilik**
+  memilih; agent hanya mengusulkan 0,600.
+- **Yang dibutuhkan:** keputusan E-6: terima 0,600, terima 0,625, atau tolak
+  keduanya. Persetujuan judgment (E-5) harus mendahului keputusan ini.
+- **Status:** terbuka. `RAG_MIN_SCORE` tetap kosong; tidak ada ambang diterapkan
+  ke runtime.
+
 ## 2026-12-06 — RD.1, judgment evaluation-v2 menunggu E-5
 
 - **Masalah:** `datasets/rag/evaluation-v2/` sudah berisi 121 query (77
