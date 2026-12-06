@@ -61,6 +61,7 @@ class RiwayatController extends Controller
         $submission = Submission::with([
             'detectionResult',
             'feedbacks',
+            'processingEvents',
             'evidenceReferences' => fn ($query) => $query
                 ->orderBy('rank')
                 ->orderBy('document_id'),

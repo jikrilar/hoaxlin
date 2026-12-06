@@ -2,6 +2,8 @@
 
 namespace App\View\Presenters;
 
+use App\Enums\EventOutcome;
+use App\Enums\ProcessingStage;
 use App\Models\DetectionResult;
 use App\Models\Submission;
 use Illuminate\Support\Collection;
@@ -104,5 +106,26 @@ final class DetectionPresentation
     {
         return $references->sort(fn ($a, $b) => ($a->rank <=> $b->rank)
             ?: strcmp((string) $a->document_id, (string) $b->document_id))->values();
+    }
+
+    /**
+     * Distinguish "the knowledge base had nothing relevant" from "the retrieval
+     * service was unavailable". Only a degraded/failed `retrieving` event means
+     * the service could not answer; an empty list with no such event means the
+     * knowledge base genuinely had no matching document.
+     */
+    public static function evidenceUnavailable(Submission $submission): bool
+    {
+        // Controllers eager-load this relation. When it is not loaded (for
+        // example a bare unit test rendering the partial), treat the state as
+        // unknown rather than issuing a query or claiming the service failed.
+        if (! $submission->relationLoaded('processingEvents')) {
+            return false;
+        }
+
+        return $submission->processingEvents->contains(
+            fn ($event): bool => $event->stage === ProcessingStage::Retrieving
+                && in_array($event->outcome, [EventOutcome::Degraded, EventOutcome::Failed], true),
+        );
     }
 }

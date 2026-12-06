@@ -25,7 +25,7 @@ class DeteksiController extends Controller
     // ── Show Results Page ─────────────────────────────────────────────────────
     public function hasil(Request $request, string $id): View
     {
-        $submission = Submission::with(['detectionResult', 'feedbacks'])->findOrFail($id);
+        $submission = Submission::with(['detectionResult', 'feedbacks', 'processingEvents'])->findOrFail($id);
         $this->access->authorize($request, $submission);
 
         $result = $submission->isCompleted() ? $submission->detectionResult : null;

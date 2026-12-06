@@ -162,6 +162,17 @@ Format entri:
   image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
   dokumen, `/health/ready` = ready, `/retrieve` 200.
 
+## 2026-12-06 — RD.6, tampilan "tidak ditemukan" (tertutup)
+
+- **Masalah:** halaman hasil menampilkan pesan "tidak ditemukan referensi" yang
+  sama ketika knowledge base kosong hasilnya maupun ketika layanan RAG gagal.
+  Kondisi kedua menyiratkan "tidak ada bukti" padahal pencarian tidak selesai.
+- **Perbaikan:** `DetectionPresentation::evidenceUnavailable()` membaca event
+  `retrieving` berstatus `degraded`/`failed`; kedua controller eager-load
+  `processingEvents`; view menampilkan dua pesan berbeda. Bukti visual 375/768/
+  1280 px di `reports/revisi-client/after/rd6/`.
+- **Status:** tertutup (2026-12-06).
+
 ## 2026-12-06 — RD.4, filter kategori tidak diaktifkan (hasil negatif)
 
 - **Masalah:** filter topik (`hard`/`soft`) sudah diimplementasikan dan dievaluasi,
