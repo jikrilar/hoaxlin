@@ -1,5 +1,5 @@
 import { defineModule } from '../core/scope.js';
-import { mountMediaInputs } from './submission-media.js';
+import { isDisabled, mountMediaInputs } from './submission-media.js';
 
 export const countText = value => Array.from(value.trim()).length;
 export function textError(value, minimum, maximum) {
@@ -38,7 +38,7 @@ export const mount = defineModule((root, scope) => {
         input.setAttribute('aria-invalid', result || serverInvalid === 'true' ? 'true' : 'false');
     });
     scope.listen(form, 'submit', event => {
-        if (event.defaultPrevented || input.disabled) return;
+        if (event.defaultPrevented || isDisabled(input)) return;
         if (validate()) {
             event.preventDefault();
             input.reportValidity();

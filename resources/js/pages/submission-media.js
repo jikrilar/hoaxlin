@@ -1,3 +1,14 @@
+import { defineModule } from '../core/scope.js';
+
+/**
+ * Whether a control is barred from constraint validation.
+ *
+ * A control inside a disabled <fieldset> keeps `disabled === false` (that
+ * property reflects only the control's own attribute), yet it is still
+ * disabled for submission and validation. `:disabled` is the spec answer, so
+ * hidden panels never hold the single submission form hostage.
+ */
+export const isDisabled = control => control.matches?.(':disabled') ?? Boolean(control.disabled);
 export function urlError(value, options) {
     let url;
     try { url = new URL(value); } catch { return 'Masukkan URL lengkap dengan HTTP atau HTTPS.'; }
@@ -87,7 +98,7 @@ function mountUrlForms(root, scope) {
         // Only the enabled panel may block submission; a hidden panel must never
         // hold the form hostage with its own (inactive) value.
         scope.listen(form, 'submit', event => {
-            if (input.disabled) return;
+            if (isDisabled(input)) return;
             if (validate()) { event.preventDefault(); input.reportValidity(); }
         });
         scope.listen(form, 'reset', event => scope.timeout(() => {
@@ -163,7 +174,7 @@ function mountUploads(root, scope) {
             status.textContent += ' — Pratinjau tidak tersedia; server tetap memvalidasi file.';
         });
         scope.listen(input.form, 'submit', event => {
-            if (input.disabled) return;
+            if (isDisabled(input)) return;
             const file = input.files[0];
             if (file) {
                 const message = fileError(file, kind, options);

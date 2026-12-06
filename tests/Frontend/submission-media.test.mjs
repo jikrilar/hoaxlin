@@ -72,3 +72,42 @@ test('single-form tab sync keeps exactly one panel enabled', async () => {
     assert.deepEqual(panels.map(p => p.fields.disabled), [true, true, false]);
     assert.deepEqual(panels.map(p => p.panel.hidden), [true, true, false]);
 });
+
+test('a disabled fieldset never lets an inactive panel block submission', async () => {
+    const { mountMediaInputs, isDisabled } = await import('../../resources/js/pages/submission-media.js');
+
+    // A fieldset-disabled control keeps `disabled === false` but matches `:disabled`.
+    const inactiveUrl = Object.assign(new EventTarget(), {
+        disabled: false, value: '', maxLength: 2048, custom: '',
+        dataset: { direct: 'false' },
+        matches: selector => selector === ':disabled',
+        closest: () => form,
+        getAttribute: () => 'false',
+        setAttribute() {},
+        setCustomValidity(message) { this.custom = message; },
+        reportValidity() { return !this.custom; },
+        parentElement: { querySelector: () => ({ hidden: true, textContent: '' }) },
+    });
+    const form = Object.assign(new EventTarget(), {
+        querySelectorAll: () => [],
+        querySelector: () => ({ textContent: '' }),
+    });
+    const root = {
+        querySelector: selector => selector === '[data-submission-form]' ? form : null,
+        querySelectorAll: selector => selector === '[data-source-url]' ? [inactiveUrl] : [],
+    };
+    const scope = {
+        listen: (target, type, handler) => target.addEventListener(type, handler),
+        own: () => {},
+        timeout: fn => setTimeout(fn, 0),
+    };
+
+    assert.equal(isDisabled(inactiveUrl), true, ':disabled matches a fieldset-disabled control');
+
+    mountMediaInputs(root, scope);
+    const event = new Event('submit', { cancelable: true, bubbles: true });
+    form.dispatchEvent(event);
+
+    assert.equal(event.defaultPrevented, false, 'the inactive URL panel must not cancel submit');
+    assert.equal(inactiveUrl.custom, '', 'no custom validity is written to a barred control');
+});
