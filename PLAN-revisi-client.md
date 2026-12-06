@@ -246,9 +246,9 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 - **Penerimaan:** laporan perbandingan baseline vs filter keras vs penguatan lunak + failure analysis (contoh query gagal, tanpa teks pengguna).
 
 ### RD.5 (M) Terapkan keputusan di aplikasi
-- [ ] Setel default ambang sesuai keputusan RD.3: `config/services.php` (`min_score`), `docker-compose.yml` (default `RAG_MIN_SCORE`), `.env.docker.example`, `.env.example`. Pastikan Laravel meneruskan `min_score` (kode `RagRetriever` sudah mendukung).
+- [x] Setel default ambang sesuai keputusan RD.3: `config/services.php` (`min_score`), `docker-compose.yml` (default `RAG_MIN_SCORE`), `.env.docker.example`, `.env.example`. Pastikan Laravel meneruskan `min_score` (kode `RagRetriever` sudah mendukung).
 - [ ] Bila RD.4 menyetujui kategori: kirim `topics` dari `detection_results.category` pada `RetrieveSubmissionEvidence`; kategori `lainnya`/null → tanpa filter.
-- [ ] README/`rag-service/README.md`/PRD: ganti pernyataan "RAG_MIN_SCORE kosong/belum ada threshold" menjadi keputusan baru beserta dasar evaluasinya; sesuaikan `DocumentationWorkflowContractTest` agar cocok dengan **konfigurasi** (bukan sebaliknya).
+- [x] README/`rag-service/README.md`/PRD: ganti pernyataan "RAG_MIN_SCORE kosong/belum ada threshold" menjadi keputusan baru beserta dasar evaluasinya; sesuaikan `DocumentationWorkflowContractTest` agar cocok dengan **konfigurasi** (bukan sebaliknya).
 - **Penerimaan:** test `RagRetrieverTest`, `RetrieveSubmissionEvidenceTest`, `ResultEvidencePresentationTest` hijau; query negatif di test menghasilkan evidence kosong.
 
 ### RD.6 (M) Perilaku tampilan "tidak ditemukan"
@@ -363,8 +363,8 @@ Field wajib: `id, title, content, source, source_url, published_at (YYYY-MM-DD|n
 | E-2 | Persetujuan daftar kategori (Lampiran A) | Pakai Lampiran A |
 | E-3 | Persetujuan peninjauan sampel KB v1.2.0 (RC.4) | **Berhenti**; snapshot tidak dibuat sebelum ada persetujuan |
 | E-4 | Persetujuan label set evaluasi kategori (RB.2e) — **disetujui 2026-12-06**; ambang `margin=0.02` dipakai | Status `DRAFT`; ambang kategori tidak dipakai produksi |
-| E-5 | Persetujuan judgment `evaluation-v2` (RD.1) | Status `DRAFT`; hasil tidak dijadikan dasar keputusan |
-| E-6 | Pemilihan ambang `min_score` (RD.3) | Ambang tidak diterapkan; `RAG_MIN_SCORE` tetap kosong |
+| E-5 | Persetujuan judgment `evaluation-v2` (RD.1) — **disetujui 2026-12-06** | Status `DRAFT`; hasil tidak dijadikan dasar keputusan |
+| E-6 | Pemilihan ambang `min_score` (RD.3) — **dipilih `0.60` 2026-12-06** | Ambang tidak diterapkan; `RAG_MIN_SCORE` tetap kosong |
 | E-7 | Syarat penggunaan ulang konten TurnBackHoax/situs berita | Pakai hanya ringkasan + atribusi; hentikan bila ada larangan |
 | E-8 | Apakah kategori ikut tampil di halaman hasil publik (RB.7) | Ya, sebagai "perkiraan otomatis" |
 
