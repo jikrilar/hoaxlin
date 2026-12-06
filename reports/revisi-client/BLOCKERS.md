@@ -54,7 +54,8 @@ Format entri:
 - **Yang dibutuhkan:** penambahan `1.2.0` ke `SUPPORTED_VERSIONS` sebagai bagian
   RC.5 (bukan menebak atau memaksa validasi lolos). Belum ada keputusan pemilik
   yang menghalangi; ini pekerjaan implementasi yang harus dijadwalkan.
-- **Status:** terbuka (dijadwalkan RC.5).
+- **Status:** tertutup (2026-12-05, RC.5 menambahkan `1.2.0` ke
+  `SUPPORTED_VERSIONS`; validator melaporkan `227 documents`).
 
 ## 2026-11-28 — Tahap B, RD.6 tidak punya sumber data degradasi
 
@@ -100,6 +101,10 @@ Format entri:
   apakah gate otomatis yang konservatif boleh dilonggarkan (mis. mengizinkan
   sinonim/entitas yang disebut tanpa nama lengkap) atau dokumen yang tertahan
   cukup dikeluarkan.
+- **Status:** tertutup (2026-12-05). Pemilik menyetujui 69 dokumen sampel;
+  snapshot v1.2.0 dibuat dengan 227 dokumen (137 lolos gate + 29 dari sampel).
+  Shortfall 255-vs-275 dan gate yang menahan 107 dokumen tetap dicatat sebagai
+  keterbatasan, bukan blocker.
 
 ## 2026-12-05 — RC.2/RC.4, cakupan kandidat KB v1.2.0 dan gerbang peninjauan
 
@@ -121,8 +126,8 @@ Format entri:
   `cekfakta.com`, Liputan6/Tempo Cek Fakta) dan domain instansi yang saat ini
   memblokir akses otomatis boleh dipakai lewat penelusuran manual; (c) arahan
   apakah target 275 dokumen dipertahankan atau diturunkan.
-- **Status:** terbuka. Tidak ada snapshot v1.2.0, tidak ada perubahan versi
-  runtime, dan tidak ada training yang dijalankan.
+- **Status:** tertutup (2026-12-05, disusul persetujuan E-3 dan RC.5). Tidak ada
+  training yang dijalankan; model aktif tidak berubah.
 
 ## 2026-12-05 — RC.5, build image `rag-service` gagal karena konflik dependency lama
 
