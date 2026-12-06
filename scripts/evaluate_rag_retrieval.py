@@ -39,6 +39,8 @@ DEFAULT_EVALUATION_DIRECTORY = REPOSITORY_ROOT / "datasets/rag/evaluation-v1"
 DEFAULT_CORPUS_DIRECTORY = REPOSITORY_ROOT / "datasets/rag/knowledge-base-v1"
 DEFAULT_OUTPUT_PATH = REPOSITORY_ROOT / "reports/rag-retrieval-evaluation-v1.json"
 DEFAULT_THRESHOLD_CANDIDATES = tuple(round(step / 10, 1) for step in range(10))
+DEFAULT_TOP_K = 5
+MAX_TOP_K = 10
 SHA256_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 MANIFEST_FIELDS = frozenset(
     {
@@ -312,7 +314,7 @@ def _base_result(
         "retrieval": {
             "algorithm": "cosine_similarity",
             "document_unit": "document_id",
-            "top_k": [3, 5],
+            "top_k": [3, 5],  # metric cut-offs; the retrieval depth is set below
             "min_score": None,
         },
         "query_summary": {
@@ -347,6 +349,7 @@ def run_evaluation(
     *,
     embedding_factory: Callable[[], EmbeddingBackend] = SentenceTransformerEmbedding,
     threshold_candidates: tuple[float, ...] = DEFAULT_THRESHOLD_CANDIDATES,
+    top_k: int = DEFAULT_TOP_K,
 ) -> dict[str, object]:
     """Run local retrieval and metrics; empty corpus is explicitly blocked."""
     try:
@@ -354,10 +357,14 @@ def run_evaluation(
     except KnowledgeBaseError as exc:
         raise EvaluationError("knowledge_base_invalid") from exc
 
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= MAX_TOP_K:
+        raise EvaluationError("invalid_top_k")
+    _validate_threshold_candidates(threshold_candidates)
     dataset = load_evaluation_dataset(
         Path(evaluation_directory), Path(corpus_directory), knowledge_base
     )
     result = _base_result(dataset, knowledge_base, _embedding_metadata(None))
+    result["retrieval"]["top_k"] = top_k
 
     if not knowledge_base.documents:
         result.update(
@@ -388,7 +395,7 @@ def run_evaluation(
     for case in dataset.queries:
         try:
             baseline_rankings[case.id] = [
-                match.document.id for match in index.search(case.query, top_k=5)
+                match.document.id for match in index.search(case.query, top_k=top_k)
             ]
         except Exception as exc:
             raise EvaluationError("retrieval_query_failed") from exc
@@ -416,7 +423,7 @@ def run_evaluation(
             try:
                 candidate_rankings[case.id] = [
                     match.document.id
-                    for match in index.search(case.query, top_k=5, min_score=threshold)
+                    for match in index.search(case.query, top_k=top_k, min_score=threshold)
                 ]
             except Exception as exc:
                 raise EvaluationError("threshold_retrieval_query_failed") from exc
@@ -458,10 +465,40 @@ def main() -> int:
     parser.add_argument("--evaluation-directory", type=Path, default=DEFAULT_EVALUATION_DIRECTORY)
     parser.add_argument("--corpus-directory", type=Path, default=DEFAULT_CORPUS_DIRECTORY)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH)
+    parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
+    parser.add_argument(
+        "--threshold-min", type=float, default=None,
+        help="First min_score candidate (inclusive).",
+    )
+    parser.add_argument(
+        "--threshold-max", type=float, default=None,
+        help="Last min_score candidate (inclusive).",
+    )
+    parser.add_argument(
+        "--threshold-step", type=float, default=None,
+        help="Spacing between min_score candidates.",
+    )
     args = parser.parse_args()
 
+    if any(v is not None for v in (args.threshold_min, args.threshold_max, args.threshold_step)):
+        if any(v is None for v in (args.threshold_min, args.threshold_max, args.threshold_step)):
+            parser.error("--threshold-min, --threshold-max and --threshold-step must be given together")
+        if args.threshold_step <= 0:
+            parser.error("--threshold-step must be positive")
+        steps = round((args.threshold_max - args.threshold_min) / args.threshold_step) + 1
+        candidates = tuple(
+            round(args.threshold_min + i * args.threshold_step, 6) for i in range(max(steps, 0))
+        )
+    else:
+        candidates = DEFAULT_THRESHOLD_CANDIDATES
+
     try:
-        result = run_evaluation(args.evaluation_directory, args.corpus_directory)
+        result = run_evaluation(
+            args.evaluation_directory,
+            args.corpus_directory,
+            threshold_candidates=candidates,
+            top_k=args.top_k,
+        )
         write_artifact(args.output, result)
     except (EvaluationError, OSError) as exc:
         parser.exit(1, f"RAG retrieval evaluation failed: {exc}\n")
