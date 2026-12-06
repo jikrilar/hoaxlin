@@ -83,3 +83,16 @@ Format entri:
 - **Status:** terbuka. RB.2 kode endpoint selesai dengan default tanpa ambang
   (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
   kategori selalu berupa estimasi terbaik yang tersedia.
+
+## 2026-12-06 — RB.2e, set evaluasi kategori DRAFT menunggu E-4
+
+- **Masalah:** `datasets/category-eval-v1/` sudah ada (132 klaim, 12 per
+  kategori), tetapi label kategori diberikan oleh agent dan **belum ditinjau
+  pemilik**. Akurasi baseline 0,447 dan hasil terbaik sweep 0,470; tidak ada
+  kombinasi ambang yang cukup kuat untuk dijadikan keputusan produksi.
+- **Yang dibutuhkan:** pemilik meninjau 132 label di
+  `datasets/category-eval-v1/review.md` dan memutuskan apakah (a) label disetujui
+  sehingga ambang boleh dipilih, (b) set diperbesar dulu, atau (c) fitur kategori
+  tidak dipertahankan sebagai perkiraan publik.
+- **Status:** terbuka. `min_score_kategori` dan `margin` tetap `0`; RB.2e belum
+  dicentang.

@@ -1,0 +1,1202 @@
+{
+  "query_count": 132,
+  "correct": 59,
+  "accuracy": 0.44697,
+  "fallback_rate": 0.0,
+  "per_category": {
+    "agama-sosial-budaya": {
+      "support": 12,
+      "correct": 8,
+      "accuracy": 0.666667
+    },
+    "bantuan-layanan-publik": {
+      "support": 12,
+      "correct": 1,
+      "accuracy": 0.083333
+    },
+    "bencana-cuaca": {
+      "support": 12,
+      "correct": 11,
+      "accuracy": 0.916667
+    },
+    "ekonomi-keuangan": {
+      "support": 12,
+      "correct": 3,
+      "accuracy": 0.25
+    },
+    "hiburan-olahraga-gaya-hidup": {
+      "support": 12,
+      "correct": 8,
+      "accuracy": 0.666667
+    },
+    "kesehatan": {
+      "support": 12,
+      "correct": 9,
+      "accuracy": 0.75
+    },
+    "lainnya": {
+      "support": 12,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "lingkungan-energi": {
+      "support": 12,
+      "correct": 3,
+      "accuracy": 0.25
+    },
+    "pendidikan": {
+      "support": 12,
+      "correct": 9,
+      "accuracy": 0.75
+    },
+    "penipuan-keamanan-digital": {
+      "support": 12,
+      "correct": 4,
+      "accuracy": 0.333333
+    },
+    "politik-pemerintahan": {
+      "support": 12,
+      "correct": 3,
+      "accuracy": 0.25
+    }
+  },
+  "confusion": {
+    "agama-sosial-budaya": {
+      "agama-sosial-budaya": 8,
+      "bencana-cuaca": 1,
+      "hiburan-olahraga-gaya-hidup": 1,
+      "penipuan-keamanan-digital": 2
+    },
+    "bantuan-layanan-publik": {
+      "agama-sosial-budaya": 1,
+      "bantuan-layanan-publik": 1,
+      "ekonomi-keuangan": 1,
+      "kesehatan": 3,
+      "pendidikan": 1,
+      "penipuan-keamanan-digital": 2,
+      "politik-pemerintahan": 3
+    },
+    "bencana-cuaca": {
+      "bencana-cuaca": 11,
+      "kesehatan": 1
+    },
+    "ekonomi-keuangan": {
+      "bantuan-layanan-publik": 3,
+      "ekonomi-keuangan": 3,
+      "lingkungan-energi": 2,
+      "pendidikan": 1,
+      "penipuan-keamanan-digital": 1,
+      "politik-pemerintahan": 2
+    },
+    "hiburan-olahraga-gaya-hidup": {
+      "ekonomi-keuangan": 1,
+      "hiburan-olahraga-gaya-hidup": 8,
+      "politik-pemerintahan": 3
+    },
+    "kesehatan": {
+      "bencana-cuaca": 1,
+      "hiburan-olahraga-gaya-hidup": 2,
+      "kesehatan": 9
+    },
+    "lainnya": {
+      "agama-sosial-budaya": 1,
+      "bencana-cuaca": 1,
+      "ekonomi-keuangan": 3,
+      "hiburan-olahraga-gaya-hidup": 2,
+      "kesehatan": 1,
+      "lingkungan-energi": 1,
+      "penipuan-keamanan-digital": 2,
+      "politik-pemerintahan": 1
+    },
+    "lingkungan-energi": {
+      "agama-sosial-budaya": 5,
+      "bencana-cuaca": 1,
+      "ekonomi-keuangan": 1,
+      "kesehatan": 1,
+      "lingkungan-energi": 3,
+      "penipuan-keamanan-digital": 1
+    },
+    "pendidikan": {
+      "hiburan-olahraga-gaya-hidup": 1,
+      "lingkungan-energi": 1,
+      "pendidikan": 9,
+      "politik-pemerintahan": 1
+    },
+    "penipuan-keamanan-digital": {
+      "bantuan-layanan-publik": 3,
+      "ekonomi-keuangan": 1,
+      "pendidikan": 4,
+      "penipuan-keamanan-digital": 4
+    },
+    "politik-pemerintahan": {
+      "agama-sosial-budaya": 3,
+      "pendidikan": 2,
+      "penipuan-keamanan-digital": 4,
+      "politik-pemerintahan": 3
+    }
+  },
+  "predictions": [
+    {
+      "id": "cateval-001",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.667551,
+      "margin": 0.396929,
+      "correct": true
+    },
+    {
+      "id": "cateval-002",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.586955,
+      "margin": 0.232327,
+      "correct": true
+    },
+    {
+      "id": "cateval-003",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.581572,
+      "margin": 0.151426,
+      "correct": true
+    },
+    {
+      "id": "cateval-004",
+      "expected": "kesehatan",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.539303,
+      "margin": 0.173499,
+      "correct": false
+    },
+    {
+      "id": "cateval-005",
+      "expected": "kesehatan",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.382774,
+      "margin": 0.06742,
+      "correct": false
+    },
+    {
+      "id": "cateval-006",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.54706,
+      "margin": 0.127648,
+      "correct": true
+    },
+    {
+      "id": "cateval-007",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.563505,
+      "margin": 0.231164,
+      "correct": true
+    },
+    {
+      "id": "cateval-008",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.426432,
+      "margin": 0.097062,
+      "correct": true
+    },
+    {
+      "id": "cateval-009",
+      "expected": "kesehatan",
+      "predicted": "bencana-cuaca",
+      "score": 0.309898,
+      "margin": 0.044212,
+      "correct": false
+    },
+    {
+      "id": "cateval-010",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.488057,
+      "margin": 0.279853,
+      "correct": true
+    },
+    {
+      "id": "cateval-011",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.303172,
+      "margin": 0.043339,
+      "correct": true
+    },
+    {
+      "id": "cateval-012",
+      "expected": "kesehatan",
+      "predicted": "kesehatan",
+      "score": 0.511583,
+      "margin": 0.183451,
+      "correct": true
+    },
+    {
+      "id": "cateval-013",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.382721,
+      "margin": 0.113148,
+      "correct": true
+    },
+    {
+      "id": "cateval-014",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.415136,
+      "margin": 0.126205,
+      "correct": true
+    },
+    {
+      "id": "cateval-015",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.483661,
+      "margin": 0.25385,
+      "correct": true
+    },
+    {
+      "id": "cateval-016",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.433128,
+      "margin": 0.234281,
+      "correct": true
+    },
+    {
+      "id": "cateval-017",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.361483,
+      "margin": 0.057456,
+      "correct": true
+    },
+    {
+      "id": "cateval-018",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.383871,
+      "margin": 0.023237,
+      "correct": true
+    },
+    {
+      "id": "cateval-019",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.417401,
+      "margin": 0.197097,
+      "correct": true
+    },
+    {
+      "id": "cateval-020",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.396598,
+      "margin": 0.123366,
+      "correct": true
+    },
+    {
+      "id": "cateval-021",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.47057,
+      "margin": 0.093622,
+      "correct": true
+    },
+    {
+      "id": "cateval-022",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.468921,
+      "margin": 0.094434,
+      "correct": true
+    },
+    {
+      "id": "cateval-023",
+      "expected": "bencana-cuaca",
+      "predicted": "kesehatan",
+      "score": 0.324135,
+      "margin": 0.046997,
+      "correct": false
+    },
+    {
+      "id": "cateval-024",
+      "expected": "bencana-cuaca",
+      "predicted": "bencana-cuaca",
+      "score": 0.415097,
+      "margin": 0.111981,
+      "correct": true
+    },
+    {
+      "id": "cateval-025",
+      "expected": "politik-pemerintahan",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.315518,
+      "margin": 0.021106,
+      "correct": false
+    },
+    {
+      "id": "cateval-026",
+      "expected": "politik-pemerintahan",
+      "predicted": "politik-pemerintahan",
+      "score": 0.326325,
+      "margin": 0.088321,
+      "correct": true
+    },
+    {
+      "id": "cateval-027",
+      "expected": "politik-pemerintahan",
+      "predicted": "politik-pemerintahan",
+      "score": 0.404495,
+      "margin": 0.157341,
+      "correct": true
+    },
+    {
+      "id": "cateval-028",
+      "expected": "politik-pemerintahan",
+      "predicted": "pendidikan",
+      "score": 0.280228,
+      "margin": 0.010874,
+      "correct": false
+    },
+    {
+      "id": "cateval-029",
+      "expected": "politik-pemerintahan",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.231408,
+      "margin": 0.056023,
+      "correct": false
+    },
+    {
+      "id": "cateval-030",
+      "expected": "politik-pemerintahan",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.307342,
+      "margin": 0.056956,
+      "correct": false
+    },
+    {
+      "id": "cateval-031",
+      "expected": "politik-pemerintahan",
+      "predicted": "pendidikan",
+      "score": 0.259509,
+      "margin": 0.02689,
+      "correct": false
+    },
+    {
+      "id": "cateval-032",
+      "expected": "politik-pemerintahan",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.223847,
+      "margin": 0.04467,
+      "correct": false
+    },
+    {
+      "id": "cateval-033",
+      "expected": "politik-pemerintahan",
+      "predicted": "politik-pemerintahan",
+      "score": 0.336221,
+      "margin": 0.041758,
+      "correct": true
+    },
+    {
+      "id": "cateval-034",
+      "expected": "politik-pemerintahan",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.308979,
+      "margin": 0.01582,
+      "correct": false
+    },
+    {
+      "id": "cateval-035",
+      "expected": "politik-pemerintahan",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.412483,
+      "margin": 0.010769,
+      "correct": false
+    },
+    {
+      "id": "cateval-036",
+      "expected": "politik-pemerintahan",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.239919,
+      "margin": 0.009038,
+      "correct": false
+    },
+    {
+      "id": "cateval-037",
+      "expected": "ekonomi-keuangan",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.518446,
+      "margin": 0.125728,
+      "correct": false
+    },
+    {
+      "id": "cateval-038",
+      "expected": "ekonomi-keuangan",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.436717,
+      "margin": 0.133975,
+      "correct": false
+    },
+    {
+      "id": "cateval-039",
+      "expected": "ekonomi-keuangan",
+      "predicted": "lingkungan-energi",
+      "score": 0.298073,
+      "margin": 0.017598,
+      "correct": false
+    },
+    {
+      "id": "cateval-040",
+      "expected": "ekonomi-keuangan",
+      "predicted": "politik-pemerintahan",
+      "score": 0.288672,
+      "margin": 0.029067,
+      "correct": false
+    },
+    {
+      "id": "cateval-041",
+      "expected": "ekonomi-keuangan",
+      "predicted": "lingkungan-energi",
+      "score": 0.858948,
+      "margin": 0.166129,
+      "correct": false
+    },
+    {
+      "id": "cateval-042",
+      "expected": "ekonomi-keuangan",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.335228,
+      "margin": 0.010958,
+      "correct": true
+    },
+    {
+      "id": "cateval-043",
+      "expected": "ekonomi-keuangan",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.283953,
+      "margin": 0.009304,
+      "correct": false
+    },
+    {
+      "id": "cateval-044",
+      "expected": "ekonomi-keuangan",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.325019,
+      "margin": 0.022326,
+      "correct": true
+    },
+    {
+      "id": "cateval-045",
+      "expected": "ekonomi-keuangan",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.519007,
+      "margin": 0.218697,
+      "correct": false
+    },
+    {
+      "id": "cateval-046",
+      "expected": "ekonomi-keuangan",
+      "predicted": "pendidikan",
+      "score": 0.310479,
+      "margin": 0.019411,
+      "correct": false
+    },
+    {
+      "id": "cateval-047",
+      "expected": "ekonomi-keuangan",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.450996,
+      "margin": 0.055535,
+      "correct": true
+    },
+    {
+      "id": "cateval-048",
+      "expected": "ekonomi-keuangan",
+      "predicted": "politik-pemerintahan",
+      "score": 0.403319,
+      "margin": 0.038365,
+      "correct": false
+    },
+    {
+      "id": "cateval-049",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.257552,
+      "margin": 0.028498,
+      "correct": false
+    },
+    {
+      "id": "cateval-050",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "pendidikan",
+      "score": 0.406516,
+      "margin": 0.127565,
+      "correct": false
+    },
+    {
+      "id": "cateval-051",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.555232,
+      "margin": 0.183945,
+      "correct": true
+    },
+    {
+      "id": "cateval-052",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "pendidikan",
+      "score": 0.419106,
+      "margin": 0.003486,
+      "correct": false
+    },
+    {
+      "id": "cateval-053",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.515222,
+      "margin": 0.120345,
+      "correct": false
+    },
+    {
+      "id": "cateval-054",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "pendidikan",
+      "score": 0.322014,
+      "margin": 0.10452,
+      "correct": false
+    },
+    {
+      "id": "cateval-055",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.502217,
+      "margin": 0.007609,
+      "correct": false
+    },
+    {
+      "id": "cateval-056",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.430383,
+      "margin": 0.020499,
+      "correct": false
+    },
+    {
+      "id": "cateval-057",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.507003,
+      "margin": 0.157956,
+      "correct": true
+    },
+    {
+      "id": "cateval-058",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.402084,
+      "margin": 0.076436,
+      "correct": true
+    },
+    {
+      "id": "cateval-059",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "pendidikan",
+      "score": 0.422231,
+      "margin": 0.00293,
+      "correct": false
+    },
+    {
+      "id": "cateval-060",
+      "expected": "penipuan-keamanan-digital",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.417567,
+      "margin": 0.183892,
+      "correct": true
+    },
+    {
+      "id": "cateval-061",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "politik-pemerintahan",
+      "score": 0.396572,
+      "margin": 0.112488,
+      "correct": false
+    },
+    {
+      "id": "cateval-062",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "kesehatan",
+      "score": 0.465049,
+      "margin": 0.059822,
+      "correct": false
+    },
+    {
+      "id": "cateval-063",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "kesehatan",
+      "score": 0.266574,
+      "margin": 0.016524,
+      "correct": false
+    },
+    {
+      "id": "cateval-064",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "kesehatan",
+      "score": 0.262597,
+      "margin": 0.051811,
+      "correct": false
+    },
+    {
+      "id": "cateval-065",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.298472,
+      "margin": 0.020859,
+      "correct": false
+    },
+    {
+      "id": "cateval-066",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.287183,
+      "margin": 0.042026,
+      "correct": false
+    },
+    {
+      "id": "cateval-067",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "bantuan-layanan-publik",
+      "score": 0.327815,
+      "margin": 0.148437,
+      "correct": true
+    },
+    {
+      "id": "cateval-068",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "politik-pemerintahan",
+      "score": 0.293269,
+      "margin": 0.060648,
+      "correct": false
+    },
+    {
+      "id": "cateval-069",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.364141,
+      "margin": 0.061592,
+      "correct": false
+    },
+    {
+      "id": "cateval-070",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "politik-pemerintahan",
+      "score": 0.403955,
+      "margin": 0.062142,
+      "correct": false
+    },
+    {
+      "id": "cateval-071",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "pendidikan",
+      "score": 0.301391,
+      "margin": 0.094341,
+      "correct": false
+    },
+    {
+      "id": "cateval-072",
+      "expected": "bantuan-layanan-publik",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.199554,
+      "margin": 0.00607,
+      "correct": false
+    },
+    {
+      "id": "cateval-073",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.367327,
+      "margin": 0.161097,
+      "correct": true
+    },
+    {
+      "id": "cateval-074",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.472207,
+      "margin": 0.229963,
+      "correct": true
+    },
+    {
+      "id": "cateval-075",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.648314,
+      "margin": 0.121676,
+      "correct": true
+    },
+    {
+      "id": "cateval-076",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.567419,
+      "margin": 0.082442,
+      "correct": true
+    },
+    {
+      "id": "cateval-077",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.533819,
+      "margin": 0.054167,
+      "correct": true
+    },
+    {
+      "id": "cateval-078",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.564873,
+      "margin": 0.037424,
+      "correct": true
+    },
+    {
+      "id": "cateval-079",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.547995,
+      "margin": 0.092926,
+      "correct": true
+    },
+    {
+      "id": "cateval-080",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.282598,
+      "margin": 0.079465,
+      "correct": true
+    },
+    {
+      "id": "cateval-081",
+      "expected": "pendidikan",
+      "predicted": "lingkungan-energi",
+      "score": 0.292114,
+      "margin": 0.036471,
+      "correct": false
+    },
+    {
+      "id": "cateval-082",
+      "expected": "pendidikan",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.349948,
+      "margin": 0.084325,
+      "correct": false
+    },
+    {
+      "id": "cateval-083",
+      "expected": "pendidikan",
+      "predicted": "pendidikan",
+      "score": 0.333503,
+      "margin": 0.100679,
+      "correct": true
+    },
+    {
+      "id": "cateval-084",
+      "expected": "pendidikan",
+      "predicted": "politik-pemerintahan",
+      "score": 0.510967,
+      "margin": 0.073419,
+      "correct": false
+    },
+    {
+      "id": "cateval-085",
+      "expected": "lingkungan-energi",
+      "predicted": "kesehatan",
+      "score": 0.25585,
+      "margin": 0.06151,
+      "correct": false
+    },
+    {
+      "id": "cateval-086",
+      "expected": "lingkungan-energi",
+      "predicted": "lingkungan-energi",
+      "score": 0.413199,
+      "margin": 0.03183,
+      "correct": true
+    },
+    {
+      "id": "cateval-087",
+      "expected": "lingkungan-energi",
+      "predicted": "bencana-cuaca",
+      "score": 0.400639,
+      "margin": 0.247049,
+      "correct": false
+    },
+    {
+      "id": "cateval-088",
+      "expected": "lingkungan-energi",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.144254,
+      "margin": 0.020512,
+      "correct": false
+    },
+    {
+      "id": "cateval-089",
+      "expected": "lingkungan-energi",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.376528,
+      "margin": 0.108609,
+      "correct": false
+    },
+    {
+      "id": "cateval-090",
+      "expected": "lingkungan-energi",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.403021,
+      "margin": 0.047631,
+      "correct": false
+    },
+    {
+      "id": "cateval-091",
+      "expected": "lingkungan-energi",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.233092,
+      "margin": 0.024949,
+      "correct": false
+    },
+    {
+      "id": "cateval-092",
+      "expected": "lingkungan-energi",
+      "predicted": "lingkungan-energi",
+      "score": 0.253453,
+      "margin": 0.057675,
+      "correct": true
+    },
+    {
+      "id": "cateval-093",
+      "expected": "lingkungan-energi",
+      "predicted": "lingkungan-energi",
+      "score": 0.364862,
+      "margin": 0.105739,
+      "correct": true
+    },
+    {
+      "id": "cateval-094",
+      "expected": "lingkungan-energi",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.466986,
+      "margin": 0.083136,
+      "correct": false
+    },
+    {
+      "id": "cateval-095",
+      "expected": "lingkungan-energi",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.308883,
+      "margin": 0.009813,
+      "correct": false
+    },
+    {
+      "id": "cateval-096",
+      "expected": "lingkungan-energi",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.32697,
+      "margin": 0.068887,
+      "correct": false
+    },
+    {
+      "id": "cateval-097",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.268967,
+      "margin": 0.048708,
+      "correct": true
+    },
+    {
+      "id": "cateval-098",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.520055,
+      "margin": 0.101324,
+      "correct": true
+    },
+    {
+      "id": "cateval-099",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "politik-pemerintahan",
+      "score": 0.247121,
+      "margin": 0.128637,
+      "correct": false
+    },
+    {
+      "id": "cateval-100",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.210265,
+      "margin": 0.020415,
+      "correct": false
+    },
+    {
+      "id": "cateval-101",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "politik-pemerintahan",
+      "score": 0.468167,
+      "margin": 0.093627,
+      "correct": false
+    },
+    {
+      "id": "cateval-102",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.434664,
+      "margin": 0.232517,
+      "correct": true
+    },
+    {
+      "id": "cateval-103",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "politik-pemerintahan",
+      "score": 0.381981,
+      "margin": 0.005018,
+      "correct": false
+    },
+    {
+      "id": "cateval-104",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.183336,
+      "margin": 0.097718,
+      "correct": true
+    },
+    {
+      "id": "cateval-105",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.408698,
+      "margin": 0.053941,
+      "correct": true
+    },
+    {
+      "id": "cateval-106",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.503483,
+      "margin": 0.254821,
+      "correct": true
+    },
+    {
+      "id": "cateval-107",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.41627,
+      "margin": 0.098042,
+      "correct": true
+    },
+    {
+      "id": "cateval-108",
+      "expected": "hiburan-olahraga-gaya-hidup",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.487591,
+      "margin": 0.157082,
+      "correct": true
+    },
+    {
+      "id": "cateval-109",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.473393,
+      "margin": 0.034446,
+      "correct": true
+    },
+    {
+      "id": "cateval-110",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.670179,
+      "margin": 0.231752,
+      "correct": true
+    },
+    {
+      "id": "cateval-111",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.262786,
+      "margin": 0.00089,
+      "correct": true
+    },
+    {
+      "id": "cateval-112",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.2953,
+      "margin": 0.09011,
+      "correct": true
+    },
+    {
+      "id": "cateval-113",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.353082,
+      "margin": 0.104297,
+      "correct": true
+    },
+    {
+      "id": "cateval-114",
+      "expected": "agama-sosial-budaya",
+      "predicted": "bencana-cuaca",
+      "score": 0.169518,
+      "margin": 0.037894,
+      "correct": false
+    },
+    {
+      "id": "cateval-115",
+      "expected": "agama-sosial-budaya",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.301741,
+      "margin": 0.009361,
+      "correct": false
+    },
+    {
+      "id": "cateval-116",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.262844,
+      "margin": 0.023869,
+      "correct": true
+    },
+    {
+      "id": "cateval-117",
+      "expected": "agama-sosial-budaya",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.243293,
+      "margin": 0.02462,
+      "correct": false
+    },
+    {
+      "id": "cateval-118",
+      "expected": "agama-sosial-budaya",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.207335,
+      "margin": 0.048199,
+      "correct": false
+    },
+    {
+      "id": "cateval-119",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.325065,
+      "margin": 0.051012,
+      "correct": true
+    },
+    {
+      "id": "cateval-120",
+      "expected": "agama-sosial-budaya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.328203,
+      "margin": 0.070156,
+      "correct": true
+    },
+    {
+      "id": "cateval-121",
+      "expected": "lainnya",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.2977,
+      "margin": 0.1092,
+      "correct": false
+    },
+    {
+      "id": "cateval-122",
+      "expected": "lainnya",
+      "predicted": "hiburan-olahraga-gaya-hidup",
+      "score": 0.327907,
+      "margin": 0.09142,
+      "correct": false
+    },
+    {
+      "id": "cateval-123",
+      "expected": "lainnya",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.204816,
+      "margin": 0.010022,
+      "correct": false
+    },
+    {
+      "id": "cateval-124",
+      "expected": "lainnya",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.2925,
+      "margin": 0.145948,
+      "correct": false
+    },
+    {
+      "id": "cateval-125",
+      "expected": "lainnya",
+      "predicted": "kesehatan",
+      "score": 0.397077,
+      "margin": 0.04752,
+      "correct": false
+    },
+    {
+      "id": "cateval-126",
+      "expected": "lainnya",
+      "predicted": "politik-pemerintahan",
+      "score": 0.603917,
+      "margin": 0.223448,
+      "correct": false
+    },
+    {
+      "id": "cateval-127",
+      "expected": "lainnya",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.436609,
+      "margin": 0.112272,
+      "correct": false
+    },
+    {
+      "id": "cateval-128",
+      "expected": "lainnya",
+      "predicted": "penipuan-keamanan-digital",
+      "score": 0.326486,
+      "margin": 0.01419,
+      "correct": false
+    },
+    {
+      "id": "cateval-129",
+      "expected": "lainnya",
+      "predicted": "agama-sosial-budaya",
+      "score": 0.44471,
+      "margin": 0.092415,
+      "correct": false
+    },
+    {
+      "id": "cateval-130",
+      "expected": "lainnya",
+      "predicted": "ekonomi-keuangan",
+      "score": 0.532562,
+      "margin": 0.017021,
+      "correct": false
+    },
+    {
+      "id": "cateval-131",
+      "expected": "lainnya",
+      "predicted": "bencana-cuaca",
+      "score": 0.185657,
+      "margin": 0.001732,
+      "correct": false
+    },
+    {
+      "id": "cateval-132",
+      "expected": "lainnya",
+      "predicted": "lingkungan-energi",
+      "score": 0.231184,
+      "margin": 0.010401,
+      "correct": false
+    }
+  ],
+  "prototypes": {
+    "version": "1",
+    "aggregate": "max",
+    "min_score": 0.0,
+    "min_margin": 0.0
+  }
+}
