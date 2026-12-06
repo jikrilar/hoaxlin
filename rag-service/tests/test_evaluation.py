@@ -336,3 +336,40 @@ def test_empty_knowledge_base_fixture_is_blocked_without_metric_or_model_load(
     assert result["threshold_evaluation"]["production_min_score"] is None
     assert result["threshold_evaluation"]["candidate_results"] == []
     assert serialized == result
+
+
+def test_top_k_controls_retrieval_depth_and_is_reported(tmp_path):
+    corpus = tmp_path / 'corpus'; evaluation = tmp_path / 'eval'
+    write_corpus(corpus, [document('a', 'alpha'), document('b', 'beta'), document('c', 'gamma')])
+    write_evaluation(evaluation, corpus, [
+        {'id': 'q', 'query': 'alpha', 'relevant_document_ids': ['a'], 'topic': 'x'},
+    ])
+    result = run_evaluation(
+        evaluation, corpus, embedding_factory=FixtureEmbedding, threshold_candidates=(), top_k=1
+    )
+    assert result['retrieval']['top_k'] == 1
+    assert result['metrics']['hit_rate@3'] == 1.0
+
+
+def test_top_k_rejects_out_of_range_values(tmp_path):
+    corpus = tmp_path / 'corpus'; evaluation = tmp_path / 'eval'
+    write_corpus(corpus, [document('a', 'alpha')])
+    write_evaluation(evaluation, corpus, [
+        {'id': 'q', 'query': 'alpha', 'relevant_document_ids': ['a'], 'topic': 'x'},
+    ])
+    for bad in (0, -1, 11):
+        with pytest.raises(EvaluationError):
+            run_evaluation(
+                evaluation, corpus, embedding_factory=FixtureEmbedding,
+                threshold_candidates=(), top_k=bad,
+            )
+
+
+def test_mrr_ranks_the_first_relevant_document(tmp_path):
+    corpus = tmp_path / 'corpus'; evaluation = tmp_path / 'eval'
+    write_corpus(corpus, [document('a', 'alpha'), document('b', 'beta')])
+    write_evaluation(evaluation, corpus, [
+        {'id': 'q', 'query': 'alpha', 'relevant_document_ids': ['a'], 'topic': 'x'},
+    ])
+    result = run_evaluation(evaluation, corpus, embedding_factory=FixtureEmbedding, threshold_candidates=())
+    assert result['metrics']['mrr'] == 1.0

@@ -83,7 +83,10 @@ return [
         'connect_timeout' => (int) env('RAG_SERVICE_CONNECT_TIMEOUT', 3),
         'timeout' => (int) env('RAG_SERVICE_TIMEOUT', 15),
         'top_k' => (int) env('RAG_TOP_K', 3),
-        'min_score' => env('RAG_MIN_SCORE'),
+        // Owner-approved threshold (E-6, 2026-12-06): min_score 0.60 chosen from the
+        // evaluation-v2 sweep. Keeps 93.2% of out-of-KB queries empty at the cost
+        // of ~10% positive recall. env() override is kept for experiments only.
+        'min_score' => env('RAG_MIN_SCORE', 0.60),
     ],
 
     /*

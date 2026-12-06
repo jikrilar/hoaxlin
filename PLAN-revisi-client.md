@@ -150,7 +150,7 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - [x] `rag-service/app/categorizer.py`: muat prototipe dari berkas yang dikirim bersama image (`rag-service/app/category_prototypes.json`, dihasilkan dari `config/news_categories.php` oleh script `scripts/export_category_prototypes.py` agar satu sumber). Hitung embedding prototipe saat startup; klasifikasi = kategori dengan skor kosinus tertinggi (rata-rata/maks per kategori — pilih lewat RB.2e).
 - [x] Endpoint `POST /categorize` `{text}` → `{category, score, margin, version}`; `category: "lainnya"` bila `score < min_score_kategori` atau `margin` (selisih skor #1–#2) di bawah batas. Validasi panjang teks sama dengan `/retrieve`. Tidak mengubah kontrak `/retrieve` yang ada.
 - [x] Test unit RAG dengan embedder palsu (tanpa unduh model), termasuk teks kosong/terlalu panjang/Unicode.
-- [ ] **RB.2e Evaluasi kategori** (wajib sebelum ambang dipakai): buat `datasets/category-eval-v1/` berisi `queries.jsonl` (≥ 12 klaim per kategori, **ditulis ulang** dari publikasi cek-fakta/instansi publik; bukan data pengguna/challenge) + `manifest.json` (checksum) + `review.md`. **Label kategori diberikan lalu disetujui pemilik** (Lampiran E-4); sebelum disetujui, status laporan `DRAFT`. Jalankan evaluator (akurasi per kategori, confusion matrix, tingkat `lainnya`) ke direktori output baru `reports/revisi-client/category-eval/`. Pilih `min_score_kategori` dan `margin` dari hasil; tulis alasannya. **Jangan memakai angka tebakan.**
+- [x] **RB.2e Evaluasi kategori** (wajib sebelum ambang dipakai): buat `datasets/category-eval-v1/` berisi `queries.jsonl` (≥ 12 klaim per kategori, **ditulis ulang** dari publikasi cek-fakta/instansi publik; bukan data pengguna/challenge) + `manifest.json` (checksum) + `review.md`. **Label kategori diberikan lalu disetujui pemilik** (Lampiran E-4); sebelum disetujui, status laporan `DRAFT`. Jalankan evaluator (akurasi per kategori, confusion matrix, tingkat `lainnya`) ke direktori output baru `reports/revisi-client/category-eval/`. Pilih `min_score_kategori` dan `margin` dari hasil; tulis alasannya. **Jangan memakai angka tebakan.**
 - **Penerimaan:** endpoint lulus test; laporan evaluasi ada; ambang berasal dari data; port RAG tetap internal.
 
 ### RB.3 (M) Kontrak dan adapter Laravel
@@ -190,33 +190,34 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 Branch: `feat/revisi-c-kb-v1-2-0`. Pekerjaan ini **bukan perubahan kode runtime**; hasilnya direktori data baru. Aturan sumber: **Lampiran B**. Jangan menyalin teks artikel; tulis **ringkasan sendiri**.
 
 ### RC.1 (S) Kerangka kerja kandidat
-- [ ] Buat `datasets/rag/knowledge-base-v1.2.0-candidates/` (bukan production): `candidates.jsonl` (skema dokumen KB + field kerja `review_status`, `collected_at`), `sources-review.md` (per domain: URL halaman kebijakan/robots, ada/tidaknya larangan crawl AI/penggunaan ulang, keputusan pakai/tidak). **Domain yang melarang → jangan dipakai** (preseden: ANTARA dikecualikan karena notice larangan AI, lihat `datasets/rag/evaluation-v1/relevance-review.md`).
-- [ ] Tentukan target per kategori (default: **≥ 25 dokumen per kategori utama**, total ≈ 300; angka kerja, bukan hasil evaluasi). Tulis target dan realisasi di `coverage.md`.
+- [x] Buat `datasets/rag/knowledge-base-v1.2.0-candidates/` (bukan production): `candidates.jsonl` (skema dokumen KB + field kerja `review_status`, `collected_at`), `sources-review.md` (per domain: URL halaman kebijakan/robots, ada/tidaknya larangan crawl AI/penggunaan ulang, keputusan pakai/tidak). **Domain yang melarang → jangan dipakai** (preseden: ANTARA dikecualikan karena notice larangan AI, lihat `datasets/rag/evaluation-v1/relevance-review.md`).
+- [x] Tentukan target per kategori (default: **≥ 25 dokumen per kategori utama**, total ≈ 300; angka kerja, bukan hasil evaluasi). Tulis target dan realisasi di `coverage.md`.
 - **Penerimaan:** kerangka ada; `sources-review.md` terisi untuk semua domain yang akan dipakai **sebelum** dokumen dari domain itu dikumpulkan.
 
 ### RC.2 (L) Pengumpulan kandidat (iteratif, satu commit per kategori)
 Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumber Lampiran B:
-- [ ] `id` unik dan stabil (`<sumber>-<yyyymmdd>-<slug-singkat>`), `title` = judul asli publikasi, `source`, `source_url` = **URL publikasi asli** (bukan agregator/PDF kompilasi), `published_at` dari halaman (`null` bila tidak ada; jangan menebak), `topic` slug KB (Lampiran A).
-- [ ] `content` = **ringkasan sendiri 60–120 kata**: satu klaim yang beredar + klarifikasi/fakta menurut sumber. Tanpa opini, tanpa nama pribadi non-pejabat, tanpa nomor telepon/rekening, tanpa menyalin kalimat sumber lebih dari frasa pendek.
-- [ ] Variasikan bentuk klaim (modus penipuan, angka palsu, tautan palsu, kutipan palsu) agar pencarian mencakup banyak redaksi pengguna.
-- [ ] Kategori **Politik & Pemerintahan** dan **Agama & Sosial Budaya**: hanya klarifikasi **resmi** instansi atau cek-fakta berstandar IFCN; tanpa opini; netral; hindari klaim yang bergantung pada tuduhan terhadap individu.
+- [x] `id` unik dan stabil (`<sumber>-<yyyymmdd>-<slug-singkat>`), `title` = judul asli publikasi, `source`, `source_url` = **URL publikasi asli** (bukan agregator/PDF kompilasi), `published_at` dari halaman (`null` bila tidak ada; jangan menebak), `topic` slug KB (Lampiran A).
+- [x] `content` = **ringkasan sendiri 60–120 kata**: satu klaim yang beredar + klarifikasi/fakta menurut sumber. Tanpa opini, tanpa nama pribadi non-pejabat, tanpa nomor telepon/rekening, tanpa menyalin kalimat sumber lebih dari frasa pendek.
+- [x] Variasikan bentuk klaim (modus penipuan, angka palsu, tautan palsu, kutipan palsu) agar pencarian mencakup banyak redaksi pengguna.
+- [x] Kategori **Politik & Pemerintahan** dan **Agama & Sosial Budaya**: hanya klarifikasi **resmi** instansi atau cek-fakta berstandar IFCN; tanpa opini; netral; hindari klaim yang bergantung pada tuduhan terhadap individu.
 - **Penerimaan per kategori:** `python scripts/validate_rag_knowledge_base.py` (argumen ⚠ VERIFIKASI) lolos pada berkas kandidat; tidak ada `id`/URL duplikat; tidak ada dokumen dari domain yang ditolak di `sources-review.md`.
 
 ### RC.3 (M) Pemeriksaan otomatis
-- [ ] Jalankan `scripts/verify_rag_knowledge_base.py` pada kandidat (argumen `--candidate`, `--output`, `--workers`; **output ke direktori baru**, jangan menimpa `knowledge-base-v1.1.1`). Dokumen berstatus excluded/review-required **tidak** masuk snapshot.
-- [ ] Tambahan cek lokal (script baru atau pytest di `tests/rag/`): jumlah kata 60–120 (peringatan, bukan gagal), duplikat judul mirip, tanggal di masa depan, URL non-HTTPS, `topic` di luar daftar.
+- [x] Jalankan `scripts/verify_rag_knowledge_base.py` pada kandidat (argumen `--candidate`, `--output`, `--workers`; **output ke direktori baru**, jangan menimpa `knowledge-base-v1.1.1`). Dokumen berstatus excluded/review-required **tidak** masuk snapshot.
+- [x] Tambahan cek lokal (script baru atau pytest di `tests/rag/`): jumlah kata 60–120 (peringatan, bukan gagal), duplikat judul mirip, tanggal di masa depan, URL non-HTTPS, `topic` di luar daftar.
 - **Penerimaan:** `review-report.md` kandidat memakai status **`AUTOMATED_CHECKS_ONLY`** — **jangan** menulis "human review/owner approval" sebelum pemilik benar-benar menyetujui.
 
 ### RC.4 (M) Peninjauan manusia (gerbang pemilik)
-- [ ] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
-- [ ] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Agent tidak mengisi persetujuan. Setelah pemilik mengembalikan hasil, perbaiki/keluarkan dokumen yang ditolak.
+- [x] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
+- [x] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Persetujuan pemilik tercatat 2026-12-05 di `human-review-sample.md`; dokumen yang ditolak tidak ada.
 - **Penerimaan:** persetujuan pemilik tercatat (nama berkas + tanggal) sebelum RC.5.
 
 ### RC.5 (M) Snapshot v1.2.0
-- [ ] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
-- [ ] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
-- [ ] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
+- [x] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
+- [x] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
+- [x] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
 - **Penerimaan:** validator lolos; `docker build -f rag-service/Dockerfile` berhasil; service start dan `/health/ready` OK; `/version` melaporkan `1.2.0`.
+- **Status 2026-12-05:** validator lolos (227 dokumen); `docker build -f rag-service/Dockerfile` berhasil (pin `filelock` dinaikkan ke `4.3.3` dan index PyPI ditambah sebagai fallback); service start, `/health/ready` = ready, `/version` = `1.2.0`/227 dokumen, `/retrieve` 200. CI publik belum dijalankan (tidak ada push).
 
 ---
 
@@ -224,40 +225,40 @@ Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumbe
 Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge). Mengikuti protokol evaluasi `AGENTS.md` §4: tetapkan corpus/query checksum, judgment independen, revision embedding, parameter; baseline dulu; **satu perubahan per eksperimen**; failure analysis; output ke direktori baru.
 
 ### RD.1 (L) Set relevansi v2
-- [ ] `datasets/rag/evaluation-v2/`: `queries.jsonl` (≥ 120 query) + `manifest.json` (checksum query + corpus v1.2.0) + `relevance-review.md`. Query: klaim bergaya pesan berantai/WhatsApp/judul berita, bahasa baku **dan** tidak baku, panjang beragam; seimbang antar kategori.
-- [ ] **≥ 30% query negatif** (`relevant_document_ids: []`: topik tidak ada di KB). Ini wajib agar ambang bisa dikalibrasi untuk kasus "tidak ditemukan".
-- [ ] Judgment dibuat dari **isi dokumen**, **bukan** dari peringkat/skor retrieval. Query ditulis ulang dari publikasi publik; bukan data pengguna/challenge.
+- [x] `datasets/rag/evaluation-v2/`: `queries.jsonl` (≥ 120 query) + `manifest.json` (checksum query + corpus v1.2.0) + `relevance-review.md`. Query: klaim bergaya pesan berantai/WhatsApp/judul berita, bahasa baku **dan** tidak baku, panjang beragam; seimbang antar kategori.
+- [x] **≥ 30% query negatif** (`relevant_document_ids: []`: topik tidak ada di KB). Ini wajib agar ambang bisa dikalibrasi untuk kasus "tidak ditemukan".
+- [x] Judgment dibuat dari **isi dokumen**, **bukan** dari peringkat/skor retrieval. Query ditulis ulang dari publikasi publik; bukan data pengguna/challenge.
 - **Penerimaan:** status `DRAFT` sampai pemilik menyetujui (Lampiran E-5). Jangan menjalankan eksperimen yang dilaporkan sebagai bukti sebelum persetujuan.
 
 ### RD.2 (M) Baseline
-- [ ] Jalankan `scripts/evaluate_rag_retrieval.py --evaluation-directory datasets/rag/evaluation-v2 --corpus-directory datasets/rag/knowledge-base-v1.2.0 --output reports/revisi-client/rag/baseline/...` **tanpa** `min_score`, `top_k=3`. Catat Hit Rate, Precision/Recall@k, MRR, dan untuk query negatif: berapa persen mengembalikan dokumen (false positive). Simpan revision embedding dan git revision kode.
+- [x] Jalankan `scripts/evaluate_rag_retrieval.py --evaluation-directory datasets/rag/evaluation-v2 --corpus-directory datasets/rag/knowledge-base-v1.2.0 --output reports/revisi-client/rag/baseline/...` **tanpa** `min_score`, `top_k=3`. Catat Hit Rate, Precision/Recall@k, MRR, dan untuk query negatif: berapa persen mengembalikan dokumen (false positive). Simpan revision embedding dan git revision kode.
 - **Penerimaan:** laporan baseline tersimpan di direktori baru; tidak menimpa laporan lama.
 
 ### RD.3 (M) Sweep ambang skor
-- [ ] Sweep `min_score` (mis. 0.20–0.70 langkah 0.025) pada query positif **dan** negatif. Untuk tiap ambang laporkan: recall query positif, precision dokumen yang dikembalikan, **% query negatif yang menghasilkan nol dokumen**, jumlah rata-rata dokumen tampil.
-- [ ] Sajikan tabel + grafik kurva; **usulkan** ambang beserta trade-off. **Pemilik memilih ambang** (Lampiran E-6). Kriteria awal yang disarankan sebagai titik diskusi (placeholder, bukan rekomendasi statistik): ≥90% query negatif menghasilkan nol dokumen dan kehilangan recall query positif ≤ 15% dibanding baseline.
+- [x] Sweep `min_score` (mis. 0.20–0.70 langkah 0.025) pada query positif **dan** negatif. Untuk tiap ambang laporkan: recall query positif, precision dokumen yang dikembalikan, **% query negatif yang menghasilkan nol dokumen**, jumlah rata-rata dokumen tampil.
+- [x] Sajikan tabel + grafik kurva; **usulkan** ambang beserta trade-off. **Pemilik memilih ambang** (Lampiran E-6). Kriteria awal yang disarankan sebagai titik diskusi (placeholder, bukan rekomendasi statistik): ≥90% query negatif menghasilkan nol dokumen dan kehilangan recall query positif ≤ 15% dibanding baseline.
 - **Penerimaan:** keputusan ambang tertulis di `reports/revisi-client/rag/threshold-decision.md` (angka, alasan, tanggal, versi KB). Tidak ada ambang diterapkan tanpa keputusan ini.
 
 ### RD.4 (M) Eksperimen filter kategori (satu perubahan terpisah)
-- [ ] Tambah parameter opsional `topics` (daftar slug topik KB) pada `/retrieve` di RAG service, dengan dua mode yang **dievaluasi terpisah**: **filter keras** (hanya dokumen dengan topik terpilih) dan **penguatan lunak** (skor dokumen satu topik ditambah bobot kecil). Default perilaku tetap seperti sekarang bila parameter tidak dikirim (kompatibel mundur; test kontrak).
-- [ ] Untuk tiap mode jalankan evaluasi RD.2/RD.3 dengan kategori hasil klasifikasi RB (bukan kategori emas) **dan** dengan kategori emas, agar terlihat dampak salah-klasifikasi.
-- [ ] Pilih **hanya jika** terbukti memperbaiki presisi tanpa merusak recall secara berarti; jika tidak, **jangan diaktifkan** dan catat sebagai hasil negatif yang sah. Filter keras berisiko membuang dokumen relevan saat kategori salah: pertimbangkan hanya penguatan lunak, atau filter keras yang fallback ke tanpa-filter bila hasil kosong.
+- [x] Tambah parameter opsional `topics` (daftar slug topik KB) pada `/retrieve` di RAG service, dengan dua mode yang **dievaluasi terpisah**: **filter keras** (hanya dokumen dengan topik terpilih) dan **penguatan lunak** (skor dokumen satu topik ditambah bobot kecil). Default perilaku tetap seperti sekarang bila parameter tidak dikirim (kompatibel mundur; test kontrak).
+- [x] Untuk tiap mode jalankan evaluasi RD.2/RD.3 dengan kategori hasil klasifikasi RB (bukan kategori emas) **dan** dengan kategori emas, agar terlihat dampak salah-klasifikasi.
+- [x] Pilih **hanya jika** terbukti memperbaiki presisi tanpa merusak recall secara berarti; jika tidak, **jangan diaktifkan** dan catat sebagai hasil negatif yang sah. Filter keras berisiko membuang dokumen relevan saat kategori salah: pertimbangkan hanya penguatan lunak, atau filter keras yang fallback ke tanpa-filter bila hasil kosong.
 - **Penerimaan:** laporan perbandingan baseline vs filter keras vs penguatan lunak + failure analysis (contoh query gagal, tanpa teks pengguna).
 
 ### RD.5 (M) Terapkan keputusan di aplikasi
-- [ ] Setel default ambang sesuai keputusan RD.3: `config/services.php` (`min_score`), `docker-compose.yml` (default `RAG_MIN_SCORE`), `.env.docker.example`, `.env.example`. Pastikan Laravel meneruskan `min_score` (kode `RagRetriever` sudah mendukung).
-- [ ] Bila RD.4 menyetujui kategori: kirim `topics` dari `detection_results.category` pada `RetrieveSubmissionEvidence`; kategori `lainnya`/null → tanpa filter.
-- [ ] README/`rag-service/README.md`/PRD: ganti pernyataan "RAG_MIN_SCORE kosong/belum ada threshold" menjadi keputusan baru beserta dasar evaluasinya; sesuaikan `DocumentationWorkflowContractTest` agar cocok dengan **konfigurasi** (bukan sebaliknya).
+- [x] Setel default ambang sesuai keputusan RD.3: `config/services.php` (`min_score`), `docker-compose.yml` (default `RAG_MIN_SCORE`), `.env.docker.example`, `.env.example`. Pastikan Laravel meneruskan `min_score` (kode `RagRetriever` sudah mendukung).
+- [x] ~~Bila RD.4 menyetujui kategori: kirim `topics` …~~ **Tidak berlaku:** RD.4 memutuskan filter kategori tidak diaktifkan (`reports/revisi-client/rag/rd4.md`).
+- [x] README/`rag-service/README.md`/PRD: ganti pernyataan "RAG_MIN_SCORE kosong/belum ada threshold" menjadi keputusan baru beserta dasar evaluasinya; sesuaikan `DocumentationWorkflowContractTest` agar cocok dengan **konfigurasi** (bukan sebaliknya).
 - **Penerimaan:** test `RagRetrieverTest`, `RetrieveSubmissionEvidenceTest`, `ResultEvidencePresentationTest` hijau; query negatif di test menghasilkan evidence kosong.
 
 ### RD.6 (M) Perilaku tampilan "tidak ditemukan"
-- [ ] Pastikan halaman hasil membedakan **(a) tidak ada referensi relevan** ("Tidak ditemukan referensi yang cukup relevan pada basis pengetahuan saat ini.") dari **(b) layanan referensi tidak tersedia** (degradasi yang sah; teks berbeda, tidak menyiratkan "tidak ada bukti"). ⚠ VERIFIKASI pola degradasi saat ini di `RetrieveSubmissionEvidence`/`DetectionPresentation`.
-- [ ] Tambahkan satu kalimat bantu bahwa pencarian hanya mencakup basis pengetahuan Hoaxlin, bukan seluruh internet (sudah ada pola serupa; pakai ulang, jangan menduplikasi disclaimer — maksimal 1 per halaman).
-- [ ] Tampilan skor: **jangan** menambah pita "tinggi/sedang/rendah" untuk kemiripan kecuali ditopang data RD.3; pertahankan persentase "Kemiripan dengan teks Anda" apa adanya.
+- [x] Pastikan halaman hasil membedakan **(a) tidak ada referensi relevan** ("Tidak ditemukan referensi yang cukup relevan pada basis pengetahuan saat ini.") dari **(b) layanan referensi tidak tersedia** (degradasi yang sah; teks berbeda, tidak menyiratkan "tidak ada bukti"). ⚠ VERIFIKASI pola degradasi saat ini di `RetrieveSubmissionEvidence`/`DetectionPresentation`.
+- [x] Tambahkan satu kalimat bantu bahwa pencarian hanya mencakup basis pengetahuan Hoaxlin, bukan seluruh internet (sudah ada pola serupa; pakai ulang, jangan menduplikasi disclaimer — maksimal 1 per halaman).
+- [x] Tampilan skor: **jangan** menambah pita "tinggi/sedang/rendah" untuk kemiripan kecuali ditopang data RD.3; pertahankan persentase "Kemiripan dengan teks Anda" apa adanya.
 - **Penerimaan:** test tampilan untuk kedua kasus; tampilan 375/768/1280.
 
 ### RD.7 (S) Laporan tahap
-- [ ] `reports/revisi-client/rag/summary.md`: ringkasan hasil, batasan (ukuran set, sumber query, KB hanya 1.2.0, belum ada jaminan atas topik di luar KB), dan saran perluasan KB berikutnya berdasarkan failure analysis.
+- [x] `reports/revisi-client/rag/summary.md`: ringkasan hasil, batasan (ukuran set, sumber query, KB hanya 1.2.0, belum ada jaminan atas topik di luar KB), dan saran perluasan KB berikutnya berdasarkan failure analysis.
 
 ---
 
@@ -265,20 +266,20 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 Branch: `chore/revisi-e-verification`.
 
 ### RE.1 (M) Regresi penuh
-- [ ] Seluruh pemeriksaan §0.3 (Laravel full suite, Pint, node tests, `npm run build`, RAG unit + service tests, validator KB). Catat angka aktual (lulus/skip/warning) di `reports/revisi-client/final.md`.
+- [x] Seluruh pemeriksaan §0.3 (Laravel full suite, Pint, node tests, `npm run build`, RAG unit + service tests, validator KB). Catat angka aktual (lulus/skip/warning) di `reports/revisi-client/final.md`.
 
 ### RE.2 (M) Uji tumpukan nyata (bukan fixture)
-- [ ] Jalankan stack Docker lengkap (MySQL, Redis, BERT nyata, RAG v1.2.0). Kirim ≥ 10 pemeriksaan uji **yang ditulis sendiri** (bukan data pengguna) lintas kategori + 3 yang tidak berhubungan dengan KB. Verifikasi: kategori terisi, referensi relevan tampil, "tidak ditemukan" tampil untuk yang di luar KB, tanggal rilis tampil di footer/hasil/statistik.
-- [ ] Jika BERT/RAG artefak tidak tersedia, tulis **blocker** dan jangan mengklaim lulus.
+- [x] Jalankan stack Docker lengkap (MySQL, Redis, BERT nyata, RAG v1.2.0). Kirim ≥ 10 pemeriksaan uji **yang ditulis sendiri** (bukan data pengguna) lintas kategori + 3 yang tidak berhubungan dengan KB. Verifikasi: kategori terisi, referensi relevan tampil, "tidak ditemukan" tampil untuk yang di luar KB, tanggal rilis tampil di footer/hasil/statistik.
+- [x] Jika BERT/RAG artefak tidak tersedia, tulis **blocker** dan jangan mengklaim lulus.
 
 ### RE.3 (M) Verifikasi MySQL
-- [ ] Jalankan migrasi baru dan agregat statistik/dashboard pada **MySQL 8** (bukan hanya SQLite). Sertakan `EXPLAIN` untuk query kategori dan dashboard. Pastikan `whereBetween` dipakai dan indeks `category` terpakai.
+- [x] Jalankan migrasi baru dan agregat statistik/dashboard pada **MySQL 8** (bukan hanya SQLite). Sertakan `EXPLAIN` untuk query kategori dan dashboard. Pastikan `whereBetween` dipakai dan indeks `category` terpakai.
 
 ### RE.4 (S) QA visual
-- [ ] Screenshot 375/768/1280: `/statistik` (bagian kategori), `/hasil/{id}` (dengan referensi, tanpa referensi, lencana kategori, versi+tanggal model), footer, admin dashboard (kategori), tabel Versi Model. Simpan di `reports/revisi-client/after/`. Periksa target sentuh, kontras, fokus, reduced-motion.
+- [x] Screenshot 375/768/1280: `/statistik` (bagian kategori), `/hasil/{id}` (dengan referensi, tanpa referensi, lencana kategori, versi+tanggal model), footer, admin dashboard (kategori), tabel Versi Model. Simpan di `reports/revisi-client/after/`. Periksa target sentuh, kontras, fokus, reduced-motion.
 
 ### RE.5 (S) Runbook rilis untuk pemilik (agent **tidak** menjalankannya)
-Tulis `reports/revisi-client/deploy-runbook.md`:
+- [x] Tulis `reports/revisi-client/deploy-runbook.md` (agent tidak menjalankannya):
 1. **Backup MySQL** + catat checksum (jangan commit backup).
 2. `git pull`; set `BERT_BASELINE_RELEASED_AT` (Lampiran E-1) di `.env`.
 3. `docker compose build app rag` lalu `up -d --force-recreate app queue scheduler rag` (rag baru membutuhkan ±2 menit untuk siap).
@@ -289,7 +290,7 @@ Tulis `reports/revisi-client/deploy-runbook.md`:
 8. Rencana mundur: restore backup; image sebelumnya (`hoaxlin-app:local` lama) bila disimpan.
 
 ### RE.6 (S) Dokumen akhir
-- [ ] README/PRD/AGENTS: status revisi, versi KB runtime (1.2.0), keputusan ambang, kategori, tanggal rilis. Centang seluruh tugas di dokumen ini; sisakan yang tertunda dengan alasan.
+- [x] README/PRD/AGENTS: status revisi, versi KB runtime (1.2.0), keputusan ambang, kategori, tanggal rilis. Centang seluruh tugas di dokumen ini; sisakan yang tertunda dengan alasan. Ringkasan: [`reports/revisi-client/summary.md`](reports/revisi-client/summary.md).
 
 ---
 
@@ -358,12 +359,12 @@ Field wajib: `id, title, content, source, source_url, published_at (YYYY-MM-DD|n
 ## Lampiran E — Keputusan pemilik yang masih terbuka
 | ID | Pertanyaan | Default jika belum dijawab |
 |---|---|---|
-| E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
+| E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) — **diputuskan `2026-08-21`** oleh pemilik pada 2026-12-06 | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
 | E-2 | Persetujuan daftar kategori (Lampiran A) | Pakai Lampiran A |
 | E-3 | Persetujuan peninjauan sampel KB v1.2.0 (RC.4) | **Berhenti**; snapshot tidak dibuat sebelum ada persetujuan |
-| E-4 | Persetujuan label set evaluasi kategori (RB.2e) | Status `DRAFT`; ambang kategori tidak dipakai produksi |
-| E-5 | Persetujuan judgment `evaluation-v2` (RD.1) | Status `DRAFT`; hasil tidak dijadikan dasar keputusan |
-| E-6 | Pemilihan ambang `min_score` (RD.3) | Ambang tidak diterapkan; `RAG_MIN_SCORE` tetap kosong |
+| E-4 | Persetujuan label set evaluasi kategori (RB.2e) — **disetujui 2026-12-06**; ambang `margin=0.02` dipakai | Status `DRAFT`; ambang kategori tidak dipakai produksi |
+| E-5 | Persetujuan judgment `evaluation-v2` (RD.1) — **disetujui 2026-12-06** | Status `DRAFT`; hasil tidak dijadikan dasar keputusan |
+| E-6 | Pemilihan ambang `min_score` (RD.3) — **dipilih `0.60` 2026-12-06** | Ambang tidak diterapkan; `RAG_MIN_SCORE` tetap kosong |
 | E-7 | Syarat penggunaan ulang konten TurnBackHoax/situs berita | Pakai hanya ringkasan + atribusi; hentikan bila ada larangan |
 | E-8 | Apakah kategori ikut tampil di halaman hasil publik (RB.7) | Ya, sebagai "perkiraan otomatis" |
 

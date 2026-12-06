@@ -1,0 +1,16 @@
+{
+  "dataset_name": "hoaxlin-rag-retrieval-evaluation",
+  "version": "2.0.0",
+  "schema_version": "2.0.0",
+  "query_count": 121,
+  "queries": {
+    "path": "queries.jsonl",
+    "sha256": "08228fc6ac8b7c2490aa755a1555616afb3fee23ffa24b48dda4097701f5136b"
+  },
+  "corpus": {
+    "path": "../knowledge-base-v1.2.0",
+    "version": "1.2.0",
+    "documents_sha256": "dc35f9ab853ef361122ec05659674e7dfed0f2758c713b78a6f2370dfbb10d1f"
+  },
+  "evaluation_script_version": "2.0.0"
+}

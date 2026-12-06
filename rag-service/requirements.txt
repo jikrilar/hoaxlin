@@ -6,6 +6,6 @@ sentence-transformers==5.7.0
 # C-06 security pins, including owner-approved and Docker-tested major upgrades.
 certifi==2026.10.23
 opentelemetry-api==1.45.2
-filelock==4.2.7
+filelock==4.3.3
 pip==26.3
 setuptools==84.2.1

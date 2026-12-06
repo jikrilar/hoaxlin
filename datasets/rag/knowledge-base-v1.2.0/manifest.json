@@ -1,0 +1,14 @@
+{
+  "dataset_name": "hoaxlin-rag-knowledge-base",
+  "version": "1.2.0",
+  "schema_version": "1.0.0",
+  "document_count": 227,
+  "documents": {
+    "path": "documents.jsonl",
+    "sha256": "dc35f9ab853ef361122ec05659674e7dfed0f2758c713b78a6f2370dfbb10d1f"
+  },
+  "provenance": {
+    "source_type": "original_publication_url",
+    "local_input_files": []
+  }
+}

@@ -1,23 +1,29 @@
 # Hoaxlin RAG knowledge base
 
-`knowledge-base-v1.1.1/documents.jsonl` is the current runtime corpus selected
-by `rag-service/app/config.py`. It contains 61 documents: 24 records preserved
-from the previously reviewed v1.0.0 snapshot and 37 of the 74 new v1.1.0
-candidates that passed deterministic automated source/content checks. This is
-**not human review or owner approval**. The [v1.1.1 review report](knowledge-base-v1.1.1/review-report.md)
-records 21 excluded and 16 unresolved candidates, source checks, limitations,
-and duplicate-risk notes. Candidate snapshot v1.1.0 remains available
-unchanged. Content is paraphrased from linked publications, not copied as
+`knowledge-base-v1.2.0/documents.jsonl` is the current runtime corpus selected
+by `rag-service/app/config.py`. It contains 227 documents: all 61 records of
+v1.1.1 preserved unchanged, plus 166 documents from the v1.2.0 candidate set.
+The owner approved the candidate review sample on 2026-12-05; the additions are
+the candidates that either passed the deterministic source/content screen or
+appeared in that approved sample. Passing that screen is **not** a truth label
+and does not certify a claim. The [v1.2.0 review report](knowledge-base-v1.2.0/review-report.md)
+records the automated decisions and limitations; the earlier
+[v1.1.1 report](knowledge-base-v1.1.1/review-report.md) still describes its own
+61-document snapshot. Candidate snapshot v1.1.0 remains available unchanged. Content is paraphrased from linked publications, not copied as
 full-page HTML. Training data in `datasets/processed/`, classifier splits,
 and evaluation data in `datasets/challenge/` must never be used as
 knowledge-base input.
 
 ## Active direction
 
-KB v1.1.1 remains the baseline. Next work prioritizes a small, reproducible
-baseline-vs-improvement evaluation with independently reviewed relevance judgments
-for that corpus. This is a plan, not a completed experiment or evidence of improved
-accuracy. See the [main README](../../README.md#rag-knowledge-base-dan-retrieval).
+The runtime corpus is v1.2.0 (227 documents). v1.1.1 remains available as the
+previous baseline and is never overwritten. Next work prioritizes a reproducible
+baseline-vs-improvement evaluation with independently reviewed relevance
+judgments for v1.2.0. `evaluation-v2/` now holds a DRAFT 121-query set
+(36.4% negative queries) bound to the v1.2.0 corpus by checksum; its judgments
+are **not owner-approved yet** (E-5), so no metric from it may be used to set a
+production threshold. See the
+[main README](../../README.md#rag-knowledge-base-dan-retrieval).
 Do not change existing snapshots or overwrite historical evaluation reports;
 prepare reviewed/versioned successors only in an explicitly scoped task.
 
@@ -61,8 +67,12 @@ python scripts/validate_rag_knowledge_base.py
 python -m unittest discover -s tests/rag -p 'test_*.py'
 ```
 
-The validator defaults to the v1.1.1 runtime snapshot and accepts explicit
-snapshot paths, including the retained v1.0.0 corpus. It checks UTF-8 JSONL,
+The validator defaults to the v1.2.0 runtime snapshot and accepts explicit
+snapshot paths, including the retained v1.0.0 and v1.1.1 corpora. A candidate work file is
+validated with `--candidates <path>`: it applies the same document contract plus
+the two work fields `review_status` and `collected_at`, and rejects duplicate
+ids and duplicate normalized content. Candidate files are not snapshots and
+carry no manifest. It checks UTF-8 JSONL,
 the document contract, unique IDs, normalized exact duplicates (Unicode NFKC,
 whitespace collapse, casefold), manifest count and checksum, and the no-local-
 input boundary. It does not fetch URLs or certify claims. V1.0.0 contains 24
@@ -73,6 +83,12 @@ and 16 remain review-required. The 37 automated passes have not received
 human approval. The v1.1.1 report describes the checks and their limits.
 
 ## Retrieval evaluation (schema 1.0.0)
+
+`evaluation-v2/` is the DRAFT relevance set for corpus v1.2.0: 121 queries,
+77 answerable and 44 negative, with a 0/2/3 judgment for every corpus document
+and `judgments_complete: true`. It uses schema `2.0.0`, which allows negative
+queries that schema `1.0.0` rejected. Status is DRAFT pending owner review
+(E-5); see [`evaluation-v2/relevance-review.md`](evaluation-v2/relevance-review.md).
 
 `evaluation-v1/` is a separate, versioned retrieval relevance set. Each line
 in `queries.jsonl` has a unique `id`, a nonempty `query`, and nonempty

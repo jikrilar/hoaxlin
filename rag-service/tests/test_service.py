@@ -111,8 +111,8 @@ def test_runtime_selects_expanded_versioned_snapshot_without_real_model() -> Non
     ) as client:
         version = client.get("/version")
         assert version.status_code == 200
-        assert version.json()["knowledge_base_version"] == "1.1.1"
-        assert version.json()["document_count"] == 61
+        assert version.json()["knowledge_base_version"] == "1.2.0"
+        assert version.json()["document_count"] == 227
         assert client.get("/health/ready").json() == {
             "status": "ready",
             "reason": None,
@@ -359,3 +359,101 @@ def test_pretrained_adapter_is_cpu_only_and_offline_at_runtime(monkeypatch) -> N
         "local_files_only": True,
     }
     assert calls["texts"] == ["alpha"]
+
+
+def _document_with_topic(identifier: str, keyword: str, topic: str) -> dict:
+    record = document(identifier, keyword)
+    record["topic"] = topic
+    # The validator rejects duplicate normalized content, so make each body unique.
+    record["content"] = f"Test-only {keyword} source content for {identifier}."
+    return record
+
+
+def test_retrieve_without_topics_is_unchanged(tmp_path: Path) -> None:
+    write_kb(
+        tmp_path,
+        [
+            _document_with_topic("doc-a", "alpha", "kesehatan"),
+            _document_with_topic("doc-b", "alpha", "bencana-cuaca"),
+        ],
+    )
+    app = create_app(embedding_factory=TestEmbedding, knowledge_base_directory=tmp_path)
+    with TestClient(app) as client:
+        baseline = client.post("/retrieve", json={"text": "alpha", "top_k": 3})
+        with_topics = client.post(
+            "/retrieve", json={"text": "alpha", "top_k": 3, "topics": ["kesehatan"]}
+        )
+    assert baseline.json() == with_topics.json()
+
+
+def test_hard_filter_keeps_only_selected_topics(tmp_path: Path) -> None:
+    write_kb(
+        tmp_path,
+        [
+            _document_with_topic("doc-a", "alpha", "kesehatan"),
+            _document_with_topic("doc-b", "alpha", "bencana-cuaca"),
+            _document_with_topic("doc-c", "alpha", "pendidikan"),
+        ],
+    )
+    app = create_app(embedding_factory=TestEmbedding, knowledge_base_directory=tmp_path)
+    with TestClient(app) as client:
+        response = client.post(
+            "/retrieve",
+            json={"text": "alpha", "top_k": 3, "topics": ["kesehatan"], "topic_filter": "hard"},
+        )
+        ids = [item["document_id"] for item in response.json()["results"]]
+    assert ids == ["doc-a"]
+
+
+def test_hard_filter_falls_back_when_results_are_empty(tmp_path: Path) -> None:
+    write_kb(
+        tmp_path,
+        [
+            _document_with_topic("doc-a", "alpha", "kesehatan"),
+            _document_with_topic("doc-b", "alpha", "bencana-cuaca"),
+        ],
+    )
+    app = create_app(embedding_factory=TestEmbedding, knowledge_base_directory=tmp_path)
+    with TestClient(app) as client:
+        response = client.post(
+            "/retrieve",
+            json={"text": "alpha", "top_k": 3, "topics": ["pendidikan"], "topic_filter": "hard"},
+        )
+        ids = [item["document_id"] for item in response.json()["results"]]
+    # No document has topic 'pendidikan', so the filter falls back to unfiltered.
+    assert sorted(ids) == ["doc-a", "doc-b"]
+
+
+def test_soft_boost_promotes_same_topic_documents(tmp_path: Path) -> None:
+    # Both documents tie on cosine similarity, so the baseline order falls back
+    # to document id (doc-a first). The boost must lift doc-b above doc-a.
+    write_kb(
+        tmp_path,
+        [
+            _document_with_topic("doc-a", "alpha", "bencana-cuaca"),
+            _document_with_topic("doc-b", "alpha", "kesehatan"),
+        ],
+    )
+    app = create_app(embedding_factory=TestEmbedding, knowledge_base_directory=tmp_path)
+    with TestClient(app) as client:
+        baseline = client.post("/retrieve", json={"text": "alpha", "top_k": 2})
+        boosted = client.post(
+            "/retrieve",
+            json={"text": "alpha", "top_k": 2, "topics": ["kesehatan"],
+                  "topic_filter": "soft", "topic_boost": 0.5},
+        )
+    baseline_ids = [item["document_id"] for item in baseline.json()["results"]]
+    boosted_ids = [item["document_id"] for item in boosted.json()["results"]]
+    assert baseline_ids == ["doc-a", "doc-b"]
+    assert boosted_ids[0] == "doc-b"
+
+
+def test_invalid_topic_filter_is_rejected(tmp_path: Path) -> None:
+    write_kb(tmp_path, [document("doc-a", "alpha")])
+    app = create_app(embedding_factory=TestEmbedding, knowledge_base_directory=tmp_path)
+    with TestClient(app) as client:
+        response = client.post(
+            "/retrieve",
+            json={"text": "alpha", "topics": ["kesehatan"], "topic_filter": "invalid"},
+        )
+    assert response.status_code == 422

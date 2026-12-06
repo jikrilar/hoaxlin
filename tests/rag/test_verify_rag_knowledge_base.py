@@ -6,6 +6,8 @@ from tempfile import TemporaryDirectory
 
 from scripts.verify_rag_knowledge_base import (
     ArticleParser,
+    ReportContext,
+    build_review_report,
     FetchResult,
     assess_document,
     assess_content,
@@ -158,6 +160,28 @@ class SourceVerificationTest(unittest.TestCase):
                 inherited_overlap_flags(Path(directory)),
                 [("doc-a", "potensi overlap dengan doc-b")],
             )
+
+
+class ReviewReportContextTest(unittest.TestCase):
+    def test_report_header_uses_the_supplied_candidate_context(self) -> None:
+        report = build_review_report(
+            [], [], [], [], [], [], [],
+            ReportContext(
+                title="knowledge-base-v1.2.0-candidates",
+                candidate_note="Kandidat v1.2.0 (31 dokumen; tanpa legacy).",
+                legacy_note="Tidak ada dokumen legacy pada berkas kandidat ini.",
+                baseline_note="Snapshot v1.0.0, v1.1.0, dan v1.1.1 tidak berubah.",
+            ),
+        )
+        self.assertIn("# Automated source verification - knowledge-base-v1.2.0-candidates", report)
+        self.assertIn("Kandidat v1.2.0 (31 dokumen; tanpa legacy).", report)
+        self.assertNotIn("v1.1.0 (0 dokumen", report)
+        self.assertNotIn("74 tambahan baru", report)
+        self.assertIn("AUTOMATED_CHECKS_ONLY", report)
+
+    def test_report_header_defaults_to_the_runtime_snapshot_context(self) -> None:
+        report = build_review_report([], [], [], [], [], [], [])
+        self.assertIn("# Automated source verification - knowledge-base-v1.2.0", report)
 
 
 if __name__ == "__main__":

@@ -49,6 +49,17 @@ def calculate_graded_metrics(cases, rankings, ks=(3, 5)):
     metrics, details, preliminary = {}, {c.id: {} for c in cases}, False
     def mean(values):
         return None if not values or any(v is None for v in values) else round(sum(values)/len(values), 6)
+    # Mean reciprocal rank over answerable cases: rank of the first grade>=2
+    # document in the full ranking. Negative cases contribute nothing, which is
+    # why MRR is reported next to the no-answer false-reference rate.
+    reciprocal_ranks = []
+    for c in cases:
+        if not c.answerable:
+            continue
+        ranking = list(dict.fromkeys(rankings[c.id]))
+        first = next((i for i, d in enumerate(ranking, 1) if c.judgments.get(d, 0) >= 2), None)
+        reciprocal_ranks.append(1.0 / first if first else 0.0)
+    metrics['mrr'] = mean(reciprocal_ranks) if reciprocal_ranks else None
     for k in ks:
         values = {name: [] for name in ('returned_precision','fixed_precision','direct_evidence_precision','ndcg','answerable_recall','answerable_hit','answerable_empty_rate','no_answer_false_reference_rate','unjudged_rate')}
         for c in sorted(cases, key=lambda c:c.id):

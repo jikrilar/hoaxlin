@@ -15,6 +15,7 @@ from scripts.validate_rag_knowledge_base import (  # noqa: E402
     DEFAULT_DIRECTORY,
     LEGACY_DIRECTORY,
     ValidationError,
+    validate_candidate_file,
     validate_knowledge_base,
 )
 
@@ -81,8 +82,26 @@ class KnowledgeBaseValidatorTest(unittest.TestCase):
         document_count = validate_knowledge_base(DEFAULT_DIRECTORY)
         self.assertGreater(document_count, 0)
         self.assertEqual(document_count, manifest["document_count"])
-        self.assertEqual(manifest["version"], "1.1.1")
-        self.assertEqual(document_count, 61)
+        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(document_count, 227)
+
+    def test_runtime_snapshot_preserves_every_v1_1_1_document_unchanged(self) -> None:
+        previous = {
+            json.loads(line)["id"]: json.loads(line)
+            for line in (LEGACY_DIRECTORY.parent / "knowledge-base-v1.1.1" / "documents.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        }
+        current = {
+            json.loads(line)["id"]: json.loads(line)
+            for line in (DEFAULT_DIRECTORY / "documents.jsonl").read_text(encoding="utf-8").splitlines()
+        }
+        self.assertEqual(len(previous), 61)
+        for document_id, document in previous.items():
+            with self.subTest(document_id=document_id):
+                self.assertIn(document_id, current)
+                self.assertEqual(current[document_id], document)
+        self.assertEqual(len(current), 227)
 
     def test_unreviewed_candidate_snapshot_remains_valid_and_unchanged(self) -> None:
         manifest = json.loads(
@@ -237,6 +256,55 @@ class KnowledgeBaseValidatorTest(unittest.TestCase):
         manifest["provenance"]["source_type"] = "classifier_training_data"
         self.write_manifest(manifest)
         self.assert_invalid("source_type")
+
+
+class CandidateFileTest(unittest.TestCase):
+    """RC.1/RC.2 work files carry two extra work fields and no manifest."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.path = Path(temporary.name) / "candidates.jsonl"
+
+    def write_candidates(self, documents: list[dict]) -> None:
+        self.path.write_text(
+            "".join(json.dumps(doc, ensure_ascii=False) + "\n" for doc in documents),
+            encoding="utf-8",
+        )
+
+    def candidate(self, **changes: object) -> dict:
+        document = fixture_document()
+        document.update(
+            review_status="COLLECTED_PENDING_AUTOMATED_CHECKS",
+            collected_at="2026-12-05",
+        )
+        document.update(changes)
+        return document
+
+    def test_candidate_file_accepts_work_fields_and_returns_ids(self) -> None:
+        self.write_candidates([self.candidate(), self.candidate(id="test-2", source_url="https://example.test/article/2", content="Second distinct summary body.")])
+        self.assertEqual(validate_candidate_file(self.path), ["test-1", "test-2"])
+
+    def test_candidate_file_rejects_unknown_or_missing_fields(self) -> None:
+        document = self.candidate()
+        del document["collected_at"]
+        self.write_candidates([document])
+        with self.assertRaisesRegex(ValidationError, "fields mismatch"):
+            validate_candidate_file(self.path)
+
+        document = self.candidate(extra="nope")
+        self.write_candidates([document])
+        with self.assertRaisesRegex(ValidationError, "fields mismatch"):
+            validate_candidate_file(self.path)
+
+    def test_candidate_file_rejects_duplicate_ids_and_bad_urls(self) -> None:
+        self.write_candidates([self.candidate(), self.candidate(content="Other text.")])
+        with self.assertRaisesRegex(ValidationError, "duplicate id"):
+            validate_candidate_file(self.path)
+
+        self.write_candidates([self.candidate(source_url="http://user:pass@example.test/a")])
+        with self.assertRaisesRegex(ValidationError, "HTTP/HTTPS URL"):
+            validate_candidate_file(self.path)
 
 
 if __name__ == "__main__":

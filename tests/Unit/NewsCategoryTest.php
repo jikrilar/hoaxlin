@@ -85,7 +85,7 @@ class NewsCategoryTest extends TestCase
         $slugs = array_column(NewsCategory::all(), 'slug');
         $topics = [];
 
-        $corpus = dirname(__DIR__, 2).'/datasets/rag/knowledge-base-v1.1.1/documents.jsonl';
+        $corpus = dirname(__DIR__, 2).'/datasets/rag/knowledge-base-v1.2.0/documents.jsonl';
         if (! is_file($corpus)) {
             // The Laravel test image bundles only sample datasets; CI checks the
             // real corpus from a full checkout.
@@ -99,7 +99,7 @@ class NewsCategoryTest extends TestCase
             }
         }
 
-        $this->assertCount(12, $topics, 'the runtime snapshot still has twelve topics');
+        $this->assertCount(15, $topics, 'the runtime snapshot carries the fifteen mapped topics');
 
         foreach (array_keys($topics) as $topic) {
             $slug = NewsCategory::fromKbTopic($topic);

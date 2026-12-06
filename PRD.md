@@ -2,7 +2,7 @@
 title: "Product Requirements Document (PRD) — Hoaxlin"
 subtitle: "Sistem Deteksi Hoaks Berbasis IndoBERT dengan Retrieval-Augmented Generation untuk Bukti/Rujukan"
 version: "2.2"
-status: "As-built; IndoBERT v1.0.0 frozen, KB v1.1.1 baseline; fokus aktif evaluasi kualitas RAG"
+status: "As-built; IndoBERT v1.0.0 frozen, KB v1.2.0 runtime; fokus aktif evaluasi kualitas RAG"
 date: "2 November 2026"
 ---
 
@@ -10,7 +10,7 @@ date: "2 November 2026"
 
 **Hoaxlin** adalah aplikasi web untuk membantu pengguna memeriksa indikasi hoaks pada informasi yang diterima melalui teks, gambar, video, atau tautan. Sistem menggunakan **IndoBERT** sebagai classifier utama untuk menghasilkan prediksi `valid` atau `hoax`, dengan `meragukan` sebagai state abstention ketika confidence model tidak memenuhi threshold runtime.
 
-Implementasi RAG menambahkan lapisan pencarian bukti/rujukan dari knowledge base lokal. RAG tidak menggantikan IndoBERT dan tidak mengubah label classifier. Runtime saat ini menggunakan knowledge-base v1.1.1 dengan 61 dokumen; 37 tambahan lolos automated checks, yang bukan human review. Report R11 v1.0.0 tetap mengukur corpus 24 dokumen/20 query yang relevance judgment-nya disetujui owner. Report R14 terpisah menerapkan 20 query yang sama ke corpus v1.1.1 dan menghasilkan Hit Rate@3/@5 1.0, Precision@3 0.383333, Precision@5 0.25, Recall@3 0.958333, Recall@5 1.0, dan MRR 0.95. Relevance judgment tetap disetujui hanya terhadap corpus v1.0.0; dokumen tambahan belum dinilai independen. Evaluasi v1.1.1 terbatas dan tidak universal. Kandidat threshold hanya eksploratif dan `RAG_MIN_SCORE` production tidak ditetapkan.
+Implementasi RAG menambahkan lapisan pencarian bukti/rujukan dari knowledge base lokal. RAG tidak menggantikan IndoBERT dan tidak mengubah label classifier. Runtime saat ini menggunakan knowledge-base v1.2.0 dengan 227 dokumen; 166 tambahan berasal dari kandidat v1.2.0 (137 lolos automated checks dan 29 dari sampel tinjauan pemilik), dan pemeriksaan otomatis bukan bukti kebenaran. Report R11 v1.0.0 tetap mengukur corpus 24 dokumen/20 query yang relevance judgment-nya disetujui owner. Report R14 terpisah menerapkan 20 query yang sama ke corpus v1.1.1 dan menghasilkan Hit Rate@3/@5 1.0, Precision@3 0.383333, Precision@5 0.25, Recall@3 0.958333, Recall@5 1.0, dan MRR 0.95. Relevance judgment tetap disetujui hanya terhadap corpus v1.0.0; dokumen tambahan belum dinilai independen. Evaluasi v1.1.1 terbatas dan tidak universal. Kandidat threshold hanya eksploratif dan `RAG_MIN_SCORE` production tidak ditetapkan.
 
 Arah output utama mengikuti masukan dosen pembimbing:
 
@@ -99,7 +99,7 @@ Hoaxlin bukan lembaga pemeriksa fakta resmi, keputusan hukum, atau sumber kebena
 
 # 5. Kondisi Sistem Saat Ini
 
-Keputusan proyek C-04 (diperbarui untuk alur Data Kurasi): IndoBERT v1.0.0 tetap classifier utama dan artefak baseline-nya tidak ditimpa. Alur **Data Kurasi → pelatihan versi model** aktif sebagai fitur admin di `/admin`; tidak ada training otomatis dan tidak ada baris yang masuk data latih tanpa tindakan admin. Kurasi dataset skala penuh serta benchmark BERT eksternal lanjutan tetap ditunda. Fokus berikutnya adalah evaluasi dan peningkatan kualitas RAG melalui perbandingan baseline vs improvement; KB v1.1.1 tetap baseline. Tooling/laporan lama dipertahankan untuk provenance, bukan instruksi menjalankan roadmap BERT lama. Kontrak kelayakan data latih dan provenance versi ada di [24.7](#247-data-kurasi-kelayakan-data-latih-dan-provenance-versi). Panduan setup dan operasi utama ada di [README](README.md).
+Keputusan proyek C-04 (diperbarui untuk alur Data Kurasi): IndoBERT v1.0.0 tetap classifier utama dan artefak baseline-nya tidak ditimpa. Alur **Data Kurasi → pelatihan versi model** aktif sebagai fitur admin di `/admin`; tidak ada training otomatis dan tidak ada baris yang masuk data latih tanpa tindakan admin. Kurasi dataset skala penuh serta benchmark BERT eksternal lanjutan tetap ditunda. Fokus berikutnya adalah evaluasi dan peningkatan kualitas RAG melalui perbandingan baseline vs improvement; KB v1.2.0 menjadi corpus runtime dan v1.1.1 dipertahankan sebagai pembanding. Tooling/laporan lama dipertahankan untuk provenance, bukan instruksi menjalankan roadmap BERT lama. Kontrak kelayakan data latih dan provenance versi ada di [24.7](#247-data-kurasi-kelayakan-data-latih-dan-provenance-versi). Panduan setup dan operasi utama ada di [README](README.md).
 
 R1-R11 telah diimplementasikan dan digabungkan ke `main`; setelah R12, snapshot corpus 24 dokumen dan 20 relevance judgment disiapkan, disetujui owner, lalu dievaluasi dengan framework R11. Report final terikat pada kedua checksum snapshot tersebut. Evaluasi classifier tetap terpisah.
 
@@ -147,11 +147,11 @@ Input → Extraction → Translation → IndoBERT Classification
 |---|---|
 | Laravel | Authentication/authorization, validasi, persistence, pipeline, queue, dan UI |
 | `bert-service` | Inference classifier IndoBERT frozen dan metadata runtime |
-| `rag-service` | Embedding CPU, cosine retrieval lokal, serta top-k evidence dari KB v1.1.1 |
+| `rag-service` | Embedding CPU, cosine retrieval lokal, serta top-k evidence dari KB v1.2.0 |
 | OpenAI | Grounded explanation; juga OCR, transkripsi, dan EN→ID translation pada jalur input |
 | MySQL | Submission, detection result, evidence reference, processing events, dan data aplikasi |
 | Redis | Queue, cache, session, lock, dan limiter |
-| Knowledge base RAG | Runtime v1.1.1: 61 dokumen lokal berversi; v1.0.0 (24 dokumen) tetap snapshot evaluasi historis |
+| Knowledge base RAG | Runtime v1.2.0: 227 dokumen lokal berversi; v1.1.1 (61 dokumen) dan v1.0.0 (24 dokumen) tetap snapshot historis |
 
 Boundary metodologisnya tetap: **IndoBERT = classifier**, **RAG = evidence retrieval**, **OpenAI = explanation**. RAG tidak mengubah label atau confidence classifier. Similarity score mengukur relevansi retrieval, bukan kebenaran dokumen dan bukan confidence classifier.
 
@@ -445,20 +445,25 @@ datasets/rag/
 │   ├── documents.jsonl
 │   ├── manifest.json
 │   └── review-report.md
-└── knowledge-base-v1.1.1/  (runtime, 61 dokumen)
+├── knowledge-base-v1.1.1/  (retained, 61 dokumen)
+│   ├── documents.jsonl
+│   ├── manifest.json
+│   └── review-report.md
+├── knowledge-base-v1.2.0-candidates/  (berkas kerja, 255 dokumen)
+└── knowledge-base-v1.2.0/  (runtime, 227 dokumen)
     ├── documents.jsonl
     ├── manifest.json
     └── review-report.md
 ```
 
-Runtime RAG memilih snapshot v1.1.1 (61 dokumen) melalui konfigurasi service.
-Snapshot ini mempertahankan 24 dokumen v1.0.0 dan menambahkan 37 dokumen yang
-lolos automated source/content checks; hasil otomatis ini bukan human review
-atau persetujuan owner. Candidate v1.1.0 (98 dokumen) tetap tersedia. Snapshot
-v1.0.0 tetap menjadi corpus evaluation R11 yang disetujui, sehingga metric R11
-tidak mengukur snapshot runtime v1.1.1. Struktur aktual juga memiliki
-`knowledge-base-v1.1.1/` berisi `documents.jsonl`, `manifest.json`, dan
-`review-report.md`.
+Runtime RAG memilih snapshot v1.2.0 (227 dokumen) melalui konfigurasi service.
+Snapshot ini mempertahankan seluruh 61 dokumen v1.1.1 tanpa perubahan dan
+menambahkan 166 dokumen dari kandidat v1.2.0: 137 yang lolos automated
+source/content checks ditambah 29 yang masuk sampel tinjauan pemilik
+(disetujui 2026-12-05). Hasil otomatis ini bukan bukti kebenaran dan tidak
+mencakup seluruh kandidat. Snapshot v1.1.1 tetap tersedia dan tidak diubah.
+Snapshot v1.0.0 tetap menjadi corpus evaluation R11 yang disetujui, sehingga
+metric R11 tidak mengukur snapshot runtime v1.2.0.
 
 Minimum document schema:
 
@@ -476,7 +481,7 @@ Minimum document schema:
 
 `published_at` dan `topic` menerima nilai `null` sesuai schema. Manifest v1 menyimpan versi/schema, jumlah dokumen, checksum SHA-256 file JSONL, dan provenance. Validator tersedia di `scripts/validate_rag_knowledge_base.py`; ia memvalidasi schema, ID/duplikasi, checksum/count, dan boundary input lokal. Validator tidak memverifikasi kebenaran isi atau melakukan fetch URL.
 
-Snapshot runtime production saat ini adalah knowledge-base v1.1.1 dengan **61 dokumen**; review report membedakan 24 dokumen legacy yang sebelumnya ditinjau dari 37 tambahan yang hanya lolos pemeriksaan otomatis. Evaluation v1.0.0 memuat 20 query dengan relevance judgment yang disetujui owner untuk corpus v1.0.0 berisi 24 dokumen, bukan v1.1.1. `datasets/processed/`, test set classifier, dan `datasets/challenge/` termasuk external challenge tidak boleh menjadi sumber knowledge base. Tidak ada dokumen sintetis di corpus production.
+Snapshot runtime production saat ini adalah knowledge-base v1.2.0 dengan **227 dokumen**; seluruh 61 dokumen v1.1.1 dipertahankan dan 166 tambahan berasal dari kandidat v1.2.0 (137 lolos pemeriksaan otomatis, 29 dari sampel tinjauan pemilik). Evaluation v1.0.0 memuat 20 query dengan relevance judgment yang disetujui owner untuk corpus v1.0.0 berisi 24 dokumen, bukan v1.1.1. `datasets/processed/`, test set classifier, dan `datasets/challenge/` termasuk external challenge tidak boleh menjadi sumber knowledge base. Tidak ada dokumen sintetis di corpus production.
 
 ## 14.3 Sumber prioritas
 
@@ -559,7 +564,8 @@ Response:
 Kategori berita adalah pengelompokan topik kasar untuk statistik publik; **bukan fakta, bukan kelas training, dan bukan bagian dari prediksi model**. Daftar kategori bersumber tunggal di `config/news_categories.php` (11 kategori Lampiran A: slug, label, deskripsi, pemetaan topik KB, prototipe), diekspor ke `rag-service/app/category_prototypes.json` oleh `scripts/export_category_prototypes.py` dan dijaga sinkron oleh test.
 
 - `POST /categorize {text}` → `{category, score, margin, version}`; memakai embedding yang sama dengan retrieval dan skor kosinus tertinggi terhadap prototipe. Teks 1–4000 karakter setelah trim; field asing ditolak. Kategori `lainnya` dipakai bila skor/margin di bawah ambang; berkas prototipe rusak hanya menonaktifkan endpoint ini (503) tanpa memengaruhi `/retrieve`.
-- Ambang `min_score`/`margin` **belum ditetapkan** dan menunggu evaluasi berlabel pemilik (E-4); sampai itu selesai kategori tidak boleh dikutip sebagai temuan tervalidasi.
+- Ambang kategori ditetapkan dari evaluasi berlabel pemilik (E-4, disetujui 2026-12-06): `CATEGORY_MIN_MARGIN=0.02`, `CATEGORY_MIN_SCORE=0.0`. Akurasi 0,4697 pada 132 klaim; kategori tetap perkiraan otomatis dan tidak boleh dikutip sebagai temuan tervalidasi.
+- Set evaluasi `datasets/category-eval-v1/` berisi 132 klaim (12 per kategori, ditulis ulang dari artikel cek fakta publik MAFINDO); label disetujui pemilik 2026-12-06. Ambang `margin=0.02` dipilih dari sweep dan diverifikasi stabil pada leave-one-out 132/132.
 - Penyimpanan: `detection_results.category` (string 32, nullable, berindeks), `category_score` (decimal 5,4), `category_version` (string 16). Kategori dihitung pada tahap `retrieving` sebelum retrieval; kegagalan bersifat non-fatal (hasil classifier tetap final, event `degraded` tanpa teks) dan retry dengan `category_version` sama tidak menulis ulang.
 - Backfill: `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}` hanya mengisi baris `category IS NULL` yang masih punya teks analisis, mencetak angka saja (tanpa teks pengguna), dan aman diulang. Dijalankan pemilik setelah backup.
 - Tampilan: `/statistik` (bagian "Berita menurut kategori" + tabel), lencana di halaman hasil, detail Pemeriksaan admin, dan view Kategori pada dashboard admin. CSV riwayat tidak memuat kategori.
@@ -776,7 +782,7 @@ RAG_TOP_K
 RAG_MIN_SCORE
 ```
 
-Nilai Docker menggunakan `RAG_SERVICE_URL=http://rag:8002`, connect timeout 3 detik, timeout 15 detik, `RAG_TOP_K=3`, token kosong, dan `RAG_MIN_SCORE` kosong. `RAG_SERVICE_TRIES` serta `RAG_KNOWLEDGE_BASE_VERSION` bukan konfigurasi yang tersedia di `config/services.php`. Queue worker mengonsumsi queue `retrieval`, tetapi tidak bergantung pada health/readiness RAG untuk startup. Service `rag` menggunakan healthcheck `/health/live`, `expose: 8002`, dan tidak memiliki host `ports:`.
+Nilai Docker menggunakan `RAG_SERVICE_URL=http://rag:8002`, connect timeout 3 detik, timeout 15 detik, `RAG_TOP_K=3`, token kosong, dan `RAG_MIN_SCORE=0.60` (keputusan pemilik E-6, 2026-12-06, dari sweep evaluation-v2). `RAG_SERVICE_TRIES` serta `RAG_KNOWLEDGE_BASE_VERSION` bukan konfigurasi yang tersedia di `config/services.php`. Queue worker mengonsumsi queue `retrieval`, tetapi tidak bergantung pada health/readiness RAG untuk startup. Service `rag` menggunakan healthcheck `/health/live`, `expose: 8002`, dan tidak memiliki host `ports:`.
 
 Queue worker aktual:
 
@@ -812,7 +818,7 @@ RAG memiliki evaluation dataset terpisah dan berversi di `datasets/rag/evaluatio
 
 Evaluation v1.0.0 berisi 20 query dengan relevance judgment yang disetujui owner untuk corpus v1.0.0 (24 dokumen). Report baseline `reports/rag-retrieval-evaluation-v1.json` melaporkan Hit Rate@3/@5 1.0, Precision@3 0.4, Precision@5 0.25, Recall@3 0.975, Recall@5 1.0, dan MRR 0.95. R14 menghasilkan artifact terpisah `reports/rag-retrieval-evaluation-v1.1.1.json` untuk corpus v1.1.1 (61 dokumen), memakai query dan relevance judgment yang sama tanpa mengubah isinya. Metric v1.1.1 adalah Hit Rate@3/@5 1.0, Precision@3 0.383333, Precision@5 0.25, Recall@3 0.958333, Recall@5 1.0, dan MRR 0.95. Approval relevance judgment tetap hanya berlaku untuk corpus v1.0.0; dokumen tambahan v1.1.1 belum mendapat judgment independen. Karena itu, metric terbatas pada set 20 query dan label relevansi yang tersedia, bukan hasil universal; dokumen baru yang belum terlabel dapat memengaruhi precision. Perbedaan angka antarcorpus bersifat deskriptif dan bukan bukti peningkatan atau penurunan kualitas absolut.
 
-Threshold sweep R14 bersifat eksploratif. Pada min_score 0.4, coverage 100% dan Precision@5 0.279167; pada 0.5, coverage tetap 100%, Precision@5 0.490833 dan Hit Rate@5/Recall@5 0.95; pada 0.6, coverage 95%, Precision@5 0.731667 dan Recall@5 0.925. `RAG_MIN_SCORE` tidak diubah dan threshold production belum ditetapkan. Threshold similarity berbeda dari confidence threshold classifier.
+Threshold sweep R14 bersifat eksploratif. Pada min_score 0.4, coverage 100% dan Precision@5 0.279167; pada 0.5, coverage tetap 100%, Precision@5 0.490833 dan Hit Rate@5/Recall@5 0.95; pada 0.6, coverage 95%, Precision@5 0.731667 dan Recall@5 0.925. `RAG_MIN_SCORE=0.60` ditetapkan dari sweep evaluation-v2 (E-6, 2026-12-06): 93,2% query negatif menghasilkan nol dokumen, recall turun 10,3%. Threshold similarity berbeda dari confidence threshold classifier. Threshold similarity berbeda dari confidence threshold classifier.
 
 ## 22.3 Usability
 
@@ -848,19 +854,19 @@ Implikasi produk:
 
 Boundary arsitektur, knowledge-base schema/validator, local retrieval service, Laravel client, evidence persistence, pipeline retrieval, grounded explanation, result UI, Docker integration, dan regression tests telah diimplementasikan. IndoBERT `indobert-hoax v1.0.0` tetap classifier frozen dengan kelas training `valid` dan `hoax`; `meragukan` adalah abstention serving. RAG hanya menambah evidence, dan OpenAI menyusun explanation dari classification, excerpt, serta evidence yang tersimpan. Perubahan RAG tidak mengubah label atau confidence classifier.
 
-Production KB memiliki schema, manifest, checksum, dan validator terpisah. Snapshot runtime v1.1.1 memuat 61 dokumen: 24 record legacy yang sebelumnya ditinjau dan 37 tambahan yang lolos automated source/content checks. Sebanyak 21 kandidat dikecualikan dan 16 masih memerlukan review; tidak ada klaim bahwa 37 hasil otomatis telah human-reviewed. Report R11 baseline tetap mengikat corpus v1.0.0 berisi 24 dokumen; report R14 terpisah mengevaluasi corpus v1.1.1 dengan 20 query lama dan menjelaskan batas judgment yang belum mencakup dokumen tambahan. Service mendukung kondisi KB kosong, retrieval kosong tidak menghasilkan evidence palsu, dan kegagalan RAG tidak menghapus hasil classifier.
+Production KB memiliki schema, manifest, checksum, dan validator terpisah. Snapshot runtime v1.2.0 memuat 227 dokumen: 61 dokumen v1.1.1 dipertahankan dan 166 tambahan dari kandidat v1.2.0. Dari kandidat, 107 dikecualikan dan 11 masih memerlukan review oleh gate otomatis; 29 dokumen yang tidak lolos gate tetapi masuk sampel tinjauan pemilik disertakan atas persetujuan pemilik 2026-12-05. Report R11 baseline tetap mengikat corpus v1.0.0 berisi 24 dokumen; report R14 terpisah mengevaluasi corpus v1.1.1 dengan 20 query lama dan menjelaskan batas judgment yang belum mencakup dokumen tambahan. Service mendukung kondisi KB kosong, retrieval kosong tidak menghasilkan evidence palsu, dan kegagalan RAG tidak menghapus hasil classifier.
 
 ## 24.2 R11 - evaluasi snapshot selesai, threshold production belum ditetapkan
 
-Evaluation dataset v1, evaluator, metric calculator, automated tests, dan artifact final sudah tersedia. Snapshot 24 dokumen/20 query telah dievaluasi dengan embedding revision yang dipatok. Hasil dan kandidat threshold eksploratif tercatat pada report; threshold production belum ditetapkan karena ukuran serta cakupan dataset belum cukup untuk keputusan robust.
+Evaluation dataset v1, evaluator, metric calculator, automated tests, dan artifact final sudah tersedia. Snapshot 24 dokumen/20 query telah dievaluasi dengan embedding revision yang dipatok. Hasil dan kandidat threshold eksploratif tercatat pada report; threshold production ditetapkan 0,60 pada 2026-12-06 dari evaluation-v2 (E-6), dengan catatan ukuran dataset 121 query dan korpus 227 dokumen.
 
 ## 24.3 R14 - evaluasi terbatas pada corpus v1.1.1
 
-R14 menjalankan ulang evaluator R11 dengan 20 query v1.0.0 pada corpus runtime v1.1.1 berisi 61 dokumen. Hasil dan failure analysis tersimpan di `reports/rag-retrieval-evaluation-v1.1.1.json`; report baseline v1.0.0 tidak ditimpa. Relevance judgment disetujui owner untuk corpus v1.0.0 saja. Dokumen tambahan belum memiliki judgment independen, sehingga hasil ini terbatas dan tidak universal; metrik precision dapat dipengaruhi oleh dokumen relevan yang belum dinilai. Threshold sweep hanya eksplorasi dan `RAG_MIN_SCORE` belum ditetapkan.
+R14 menjalankan ulang evaluator R11 dengan 20 query v1.0.0 pada corpus runtime v1.1.1 berisi 61 dokumen. Hasil dan failure analysis tersimpan di `reports/rag-retrieval-evaluation-v1.1.1.json`; report baseline v1.0.0 tidak ditimpa. Relevance judgment disetujui owner untuk corpus v1.0.0 saja. Dokumen tambahan belum memiliki judgment independen, sehingga hasil ini terbatas dan tidak universal; metrik precision dapat dipengaruhi oleh dokumen relevan yang belum dinilai. Threshold production `RAG_MIN_SCORE=0.60` ditetapkan 2026-12-06 dari evaluation-v2 (E-6).
 
 ## 24.4 R13 dan pekerjaan lanjutan
 
-R13 memperluas corpus melalui pemeriksaan otomatis atas provenance dan isi. Sebanyak 37 kandidat baru masuk snapshot runtime setelah melewati seluruh gate otomatis; 21 dikecualikan dan 16 tetap review-required. Pemeriksaan ini bukan human review dan bukan evaluasi retrieval formal. Evaluasi pada R14 menggunakan query lama, sehingga evaluasi yang lebih representatif memerlukan query dan relevance judgment independen yang mencakup topik serta dokumen baru. Jangan menetapkan `RAG_MIN_SCORE` tanpa dasar yang cukup. Questionnaire/usability testing untuk menilai kegunaan referensi masih merupakan pekerjaan lanjutan.
+R13 memperluas corpus melalui pemeriksaan otomatis atas provenance dan isi. Sebanyak 37 kandidat baru masuk snapshot runtime setelah melewati seluruh gate otomatis; 21 dikecualikan dan 16 tetap review-required. Pemeriksaan ini bukan human review dan bukan evaluasi retrieval formal. Evaluasi pada R14 menggunakan query lama, sehingga evaluasi yang lebih representatif memerlukan query dan relevance judgment independen yang mencakup topik serta dokumen baru. `RAG_MIN_SCORE=0.60` ditetapkan dari evaluation-v2 (E-6, 2026-12-06); dasar dan batasannya ada di `reports/revisi-client/rag/threshold-decision.md`. Questionnaire/usability testing untuk menilai kegunaan referensi masih merupakan pekerjaan lanjutan.
 
 ## 24.5 Roadmap aktif setelah C-04
 
@@ -968,7 +974,7 @@ Implementasi RAG tidak menjadi alasan untuk:
 | M8 | Selesai - presentation status, confidence, dan evidence |
 | M9 | Selesai - Docker service RAG internal-only |
 | M10 | Selesai - automated tests dan regression |
-| M11 | Selesai - evaluasi final pada corpus 24 dokumen dan 20 query yang disetujui; threshold production belum ditetapkan |
+| M11 | Selesai - evaluasi final pada corpus 24 dokumen dan 20 query yang disetujui; threshold production 0,60 ditetapkan (E-6, 2026-12-06) |
 | M12 | Selesai - sinkronisasi dokumentasi dan catatan keterbatasan |
 | M13 | Selesai - pemeriksaan otomatis kandidat KB; snapshot v1.1.1 berisi 61 dokumen, tanpa klaim human approval |
 

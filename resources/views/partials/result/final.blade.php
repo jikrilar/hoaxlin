@@ -19,10 +19,17 @@
 <x-results.explanation :result="$result" />
 <section class="hl-result__section hl-result-evidence" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">Referensi terkait</h2>
-    <p class="hl-result__hint">Referensi diambil dari <x-ui.term key="knowledge_base">basis pengetahuan</x-ui.term> yang digunakan saat analisis. Keterkaitan sumber tidak otomatis mendukung prediksi model.</p>
-    @php $references = \App\View\Presenters\DetectionPresentation::evidence($submission->evidenceReferences); @endphp
+    <p class="hl-result__hint">Referensi diambil dari <x-ui.term key="knowledge_base">basis pengetahuan</x-ui.term> yang digunakan saat analisis, bukan pencarian seluruh internet. Keterkaitan sumber tidak otomatis mendukung prediksi model.</p>
+    @php
+        $references = \App\View\Presenters\DetectionPresentation::evidence($submission->evidenceReferences);
+        $evidenceUnavailable = \App\View\Presenters\DetectionPresentation::evidenceUnavailable($submission);
+    @endphp
     @if($references->isEmpty())
-        <x-ui.empty-state message="Tidak ditemukan referensi yang cukup relevan pada basis pengetahuan saat ini." />
+        @if($evidenceUnavailable)
+            <x-ui.empty-state message="Layanan referensi sedang tidak tersedia, sehingga pencarian rujukan tidak dapat diselesaikan. Ini bukan berarti tidak ada bukti; coba lagi nanti atau kirim ulang pemeriksaan." />
+        @else
+            <x-ui.empty-state message="Tidak ditemukan referensi yang cukup relevan pada basis pengetahuan saat ini." />
+        @endif
     @else
         <ol class="hl-result-evidence__list">
             @foreach($references as $reference)

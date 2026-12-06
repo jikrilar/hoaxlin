@@ -167,7 +167,7 @@ Sumber konfigurasi: [template Docker](.env.docker.example), [template manual](.e
 | Aplikasi | `APP_URL=http://localhost:8000`, `APP_HOST_PORT=8000`, `APP_DEBUG=false` | Set URL sesuai server; `APP_KEY` unik dan stabil, jangan regenerasi pada deployment berdata |
 | DB | host `mysql`, user `MYSQL_APP_USER`/`DB_USERNAME` harus sama dan bukan root | host `127.0.0.1`, DB/user lokal berizin minimum; template root bukan rekomendasi deployment |
 | Redis/driver | host `redis`, queue/cache/session Redis | template manual memakai database; driver Redis perlu service + phpredis |
-| BERT | URL internal, `BERT_MODEL_VERSION=v1.0.0`, `BERT_BASELINE_RELEASED_AT` kosong, secret bootstrap | URL loopback; token Laravel harus cocok dengan `BERT_INTERNAL_API_TOKEN` atau fallback `BERT_SERVICE_TOKEN` service; `BERT_BASELINE_RELEASED_AT` (`YYYY-MM-DD`) hanya diisi setelah pemilik menetapkan tanggal rilis baseline |
+| BERT | URL internal, `BERT_MODEL_VERSION=v1.0.0`, `BERT_BASELINE_RELEASED_AT=2026-08-21`, secret bootstrap | URL loopback; token Laravel harus cocok dengan `BERT_INTERNAL_API_TOKEN` atau fallback `BERT_SERVICE_TOKEN` service; `BERT_BASELINE_RELEASED_AT` (`YYYY-MM-DD`) diisi hanya setelah pemilik menetapkan tanggal rilis baseline — baseline `v1.0.0` ditetapkan **2026-08-21** |
 | Policy BERT | threshold release `0.99`, legacy response false | `BERT_POLICY_FINGERPRINT` kosong menonaktifkan prediction cache; pin hanya fingerprint release yang diverifikasi |
 | RAG | URL `http://rag:8002`, top-k 3, min-score kosong | URL loopback; `RAG_SERVICE_TOKEN` hanya menambah header client—service **belum menegakkan bearer auth** |
 | OpenAI | key privat, model sesuai template/Compose | biaya mengikuti kuota/reservation; tidak diperlukan untuk unit test |
@@ -438,13 +438,13 @@ docker compose exec app php artisan db:seed --class=DatabaseSeeder --force
 - **Tanggal rilis model (`released_at`)**:
   - `model_versions.released_at` menyimpan tanggal versi dirilis. Nilai ini **write-once**: diisi sekali lalu tidak berubah ketika model diaktifkan, dinonaktifkan, atau menerima callback pelatihan ulang. Tanggal rilis berbeda dari `updated_at` (waktu baris terakhir diubah) dan dari tanggal aktivasi.
   - Versi hasil pelatihan mendapat tanggal rilis otomatis saat callback pertama mengubah status menjadi `completed`; callback gagal tidak mengisi apa pun.
-  - Baseline `v1.0.0` hanya diisi dari keputusan pemilik lewat `BERT_BASELINE_RELEASED_AT` (format `YYYY-MM-DD`) dan hanya bila baris belum punya nilai. Bila variabel kosong, tanggal dibiarkan kosong dan UI menampilkan "Belum tersedia"; jangan menebak tanggal.
+  - Baseline `v1.0.0` hanya diisi dari keputusan pemilik lewat `BERT_BASELINE_RELEASED_AT` (format `YYYY-MM-DD`) dan hanya bila baris belum punya nilai. Pemilik menetapkan **2026-08-21** pada 2026-12-06. Bila variabel kosong, tanggal dibiarkan kosong dan UI menampilkan "Belum tersedia"; jangan menebak tanggal.
   - Untuk mengisi atau mengoreksi baris lama, jalankan `php artisan model-versions:set-release-date {versi} {YYYY-MM-DD}` dengan `--admin=<id|email>` milik akun admin (audit log butuh pelaku). Tanpa `--force`, perintah menolak menimpa tanggal yang sudah ada; `--dry-run` hanya melaporkan.
   - Tanggal ini tampil di beranda (di bawah catatan hero), halaman hasil dan PDF hasil (versi yang dipakai untuk hasil itu), disclosure "Tentang model" di `/statistik`, serta kolom dan detail **Dirilis** di `/admin/model-versions`. Semua pembacaan berasal dari database; halaman publik tidak memanggil layanan BERT. Bila tanggal belum ada, UI hanya menampilkan versi atau "Belum tersedia".
 
 ## RAG knowledge base dan retrieval
 
-Baseline runtime: **KB v1.1.1, 61 dokumen**. Embedding CPU `paraphrase-multilingual-MiniLM-L12-v2` pada revision terkunci; cosine index in-memory, chunk 90 kata/overlap 15, title disertakan, satu hasil terbaik per dokumen, tie-break deterministik. Tidak ada FAISS, live web search, atau training embedding. Default `top_k=3`, `RAG_MIN_SCORE` kosong. RAG tidak memperbaiki label classifier secara otomatis.
+Runtime: **KB v1.2.0, 227 dokumen** (61 dokumen v1.1.1 dipertahankan + 166 tambahan kandidat). Embedding CPU `paraphrase-multilingual-MiniLM-L12-v2` pada revision terkunci; cosine index in-memory, chunk 90 kata/overlap 15, title disertakan, satu hasil terbaik per dokumen, tie-break deterministik. Tidak ada FAISS, live web search, atau training embedding. Default `top_k=3`, `RAG_MIN_SCORE=0.60` (keputusan pemilik E-6, 2026-12-06; dari sweep `evaluation-v2`). RAG tidak memperbaiki label classifier secara otomatis.
 
 24 dokumen berasal dari snapshot v1.0.0 yang sebelumnya ditinjau; 37 tambahan lolos automated checks, **belum human approval independen**. Candidate v1.1.0 dan seluruh manifest/report historis dipertahankan. Evidence menyimpan sumber/judul/URL/tanggal/snippet/rank; `knowledge_base_version` record evidence saat ini dapat null, sehingga provenance runtime belum sepenuhnya dipersist per record.
 
@@ -454,7 +454,8 @@ Setiap hasil analisis dapat membawa **kategori berita** perkiraan — pengelompo
 
 - **Klasifikasi**: `POST /categorize` pada layanan RAG memakai embedding yang sama dengan retrieval dan memilih kategori berskor kosinus tertinggi terhadap prototipe. Respons: `{category, score, margin, version}`. Bila skor atau margin di bawah ambang, kategorinya `lainnya`; berkas prototipe yang rusak hanya menonaktifkan endpoint ini (503) tanpa memengaruhi `/retrieve`.
 - **Penyimpanan**: `detection_results.category`, `category_score`, `category_version` (nullable, `category` berindeks). Kategori dihitung di tahap `retrieving` **sebelum** retrieval; kegagalannya non-fatal — hasil classifier tetap final dan event `degraded` tercatat tanpa teks.
-- **Ambang belum ditetapkan**: `min_score`/`margin` kategori masih nol dan pemilihannya menunggu evaluasi berlabel pemilik (E-4 pada `PLAN-revisi-client.md`). Karena itu kategori selalu berupa tebakan terbaik yang tersedia, belum tervalidasi.
+- **Ambang kategori**: `CATEGORY_MIN_MARGIN=0.02`, `CATEGORY_MIN_SCORE=0.0`, dipilih dari set evaluasi berlabel pemilik (E-4). Margin 0,02 menaikkan akurasi 0,447 → 0,470 dan membuat `lainnya` benar-benar muncul (recall 0 → 0,417); skor dasar dibiarkan nol karena tidak ada nilai lebih tinggi yang memperbaiki akurasi. Kategori tetap **perkiraan otomatis**, bukan fakta.
+- **Evaluasi kategori**: `datasets/category-eval-v1/` berisi 132 klaim (12 per kategori) yang ditulis ulang dari artikel cek fakta publik MAFINDO; label disetujui pemilik 2026-12-06 (E-4). Akurasi 0,4697 dengan ambang diterapkan — lihat [`reports/revisi-client/category-eval/report.md`](reports/revisi-client/category-eval/report.md).
 - **Backfill**: `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}` mengisi baris lama yang masih `category IS NULL` dan punya teks analisis; hanya angka yang dicetak (diproses/dilewati/gagal), tidak ada teks pengguna di output atau log, dan aman diulang. Jalankan `--dry-run` dulu setelah backup.
 - **Tampilan**: beranda dan `/statistik` menampilkan agregat per kategori dengan catatan "perkiraan otomatis"; halaman hasil menampilkan lencana kecil, detail Pemeriksaan admin menampilkan kategori/skor/versi, dan dashboard admin punya view Kategori. CSV riwayat tidak berubah.
 
@@ -469,19 +470,19 @@ Perbedaan antarcorpus bukan bukti peningkatan absolut. Threshold sweep historis 
 
 Workflow ini **arah kerja berikutnya, belum eksperimen baru yang selesai**:
 
-1. Tetapkan query/relevance judgment independen yang sesuai KB v1.1.1; jangan mengambil classifier challenge/training sebagai KB atau bocorkan holdout untuk tuning.
+1. Tetapkan query/relevance judgment independen yang sesuai KB v1.2.0; jangan mengambil classifier challenge/training sebagai KB atau bocorkan holdout untuk tuning.
 2. Bekukan corpus, query/judgment, embedding revision, parameter retrieval, code revision, dan batas resource. Jalankan baseline sebelum perubahan.
-3. Ubah satu hal yang disetujui, lalu bandingkan pada query dan kondisi yang sama. Jika KB berubah, versioning baru dan penilaian relevansi yang sesuai diperlukan—jangan edit snapshot v1.1.1 diam-diam.
+3. Ubah satu hal yang disetujui, lalu bandingkan pada query dan kondisi yang sama. Jika KB berubah, versioning baru dan penilaian relevansi yang sesuai diperlukan—jangan edit snapshot v1.2.0 diam-diam.
 4. Laporkan Hit Rate/Precision/Recall@k, MRR (dan graded metrics jika dataset mendukung), latency/resource, serta contoh kegagalan. Simpan baseline dan improvement pada output berbeda; jangan menimpa laporan historis.
 5. Promosi hanya setelah review hasil; jangan mengklaim kenaikan “akurasi” dari sekadar similarity, tambahan dokumen, atau build sukses.
 
-Evaluator yang **sudah tersedia**: `scripts/evaluate_rag_retrieval.py` dengan `--evaluation-directory`, `--corpus-directory`, `--output`. Default-nya masih R11 KB v1.0.0, **bukan baseline runtime v1.1.1**. Untuk reproduksi historis yang disetujui dengan cache embedding tersedia, dari root Linux:
+Evaluator yang **sudah tersedia**: `scripts/evaluate_rag_retrieval.py` dengan `--evaluation-directory`, `--corpus-directory`, `--output`. Default-nya masih R11 KB v1.0.0, **bukan runtime KB v1.2.0**. Untuk reproduksi historis yang disetujui dengan cache embedding tersedia, dari root Linux:
 
 ```sh
 rag-service/.venv/bin/python scripts/evaluate_rag_retrieval.py --evaluation-directory datasets/rag/evaluation-v1 --corpus-directory datasets/rag/knowledge-base-v1 --output /tmp/hoaxlin-rag-r11-reproduction.json
 ```
 
-PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-r11-reproduction.json"`. Pilih nama baru jika output sudah ada. Mengganti `--corpus-directory` ke v1.1.1 saja **tidak cukup**: manifest evaluasi mengikat checksum corpus dan akan menolak ketidakcocokan. Dataset/judgment baru perlu tugas tersendiri; C-04 tidak membuatnya. Detail teknis: [RAG service](rag-service/README.md) dan [kontrak KB/evaluasi](datasets/rag/README.md).
+PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-r11-reproduction.json"`. Pilih nama baru jika output sudah ada. Mengganti `--corpus-directory` ke v1.2.0 saja **tidak cukup**: manifest evaluasi mengikat checksum corpus dan akan menolak ketidakcocokan. Dataset/judgment baru perlu tugas tersendiri; C-04 tidak membuatnya. Detail teknis: [RAG service](rag-service/README.md) dan [kontrak KB/evaluasi](datasets/rag/README.md).
 
 ## Troubleshooting
 
@@ -517,12 +518,12 @@ PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-
 
 | Status | Pekerjaan |
 | --- | --- |
-| Tersedia | Pipeline multi-input, IndoBERT baseline `v1.0.0` (dengan dukungan incremental fine-tuning, perbandingan metrik vs baseline, dan aktivasi *hot-swap* di `/admin`), alur Data Kurasi → pelatihan versi model, retrieval lokal KB v1.1.1, explanation grounded, hasil/riwayat/export/admin, CI publik tanpa bobot privat |
+| Tersedia | Pipeline multi-input, IndoBERT baseline `v1.0.0` (dengan dukungan incremental fine-tuning, perbandingan metrik vs baseline, dan aktivasi *hot-swap* di `/admin`), alur Data Kurasi → pelatihan versi model, retrieval lokal KB v1.2.0, explanation grounded, hasil/riwayat/export/admin, CI publik tanpa bobot privat |
 | Selesai pada cleanup | C-01 konfigurasi tak terpakai; C-02 Docker/CI; C-02A writer audit; C-03 bytecode/cache; C-04 konsolidasi dokumentasi pada commit ini |
 | Prioritas berikutnya | Evaluasi dan peningkatan kualitas RAG dengan baseline vs improvement yang sederhana dan terukur; revamp frontend publik/admin sesuai [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) |
 | Ditunda | Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan |
 | Tidak dalam roadmap aktif | Penimpaan artefak baseline IndoBERT `v1.0.0` atau kalibrasi ulang threshold/temperature tanpa persetujuan eksplisit |
-| Belum tuntas | Judgment representatif KB v1.1.1, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
+| Belum tuntas | Judgment representatif KB v1.2.0, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
 | Menunggu keputusan pemilik | Tanggal rilis baseline `v1.0.0` (E-1) dan ambang kategori + label set evaluasi (E-4) pada [rencana revisi client](PLAN-revisi-client.md); tanpa E-4 kategori tetap perkiraan tanpa ambang dan belum tervalidasi |
 
 Build/test sukses tidak membuktikan kualitas prediksi atau peningkatan akurasi. Laporan historis dipertahankan sebagai bukti dengan cakupan/waktu aslinya, bukan instruksi roadmap aktif. Lihat [PRD](PRD.md) untuk kontrak produk, [AGENTS.md](AGENTS.md) untuk aturan kontribusi agent, [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) untuk rencana revamp UI dan alur kurasi, dan [laporan cleanup](reports/repository-cleanup/c03.md) untuk batas verifikasi tahap sebelumnya. C-05 tidak dijalankan otomatis.
