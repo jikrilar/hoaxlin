@@ -84,6 +84,20 @@ Format entri:
   (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
   kategori selalu berupa estimasi terbaik yang tersedia.
 
+## 2026-12-06 — E-1, tanggal rilis baseline sudah diputuskan tetapi belum terpasang di runtime
+
+- **Masalah:** pemilik menetapkan `v1.0.0` = `2026-08-21` dan nilai sudah ada di
+  `.env` lokal. Container `app` yang berjalan dibuat 2026-11-26, sebelum kode
+  Tahap A: `config/services.php` di dalamnya belum punya
+  `baseline_released_at` dan migrasi `released_at` belum diterapkan. Karena itu
+  seeder/command belum bisa mengisi kolom, dan UI masih menampilkan
+  "Belum tersedia".
+- **Yang dibutuhkan:** bukan keputusan pemilik lagi, melainkan langkah rilis
+  `RE.5`: build ulang image, `up -d --force-recreate app queue scheduler`,
+  `php artisan migrate --force`, lalu seeder/command tanggal. Tanpa itu jangan
+  mengklaim tanggal tampil.
+- **Status:** terbuka (menunggu rilis; bukan blocker desain).
+
 ## 2026-12-06 — RB.2e, set evaluasi kategori DRAFT menunggu E-4
 
 - **Masalah:** `datasets/category-eval-v1/` sudah ada (132 klaim, 12 per

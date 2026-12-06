@@ -358,7 +358,7 @@ Field wajib: `id, title, content, source, source_url, published_at (YYYY-MM-DD|n
 ## Lampiran E — Keputusan pemilik yang masih terbuka
 | ID | Pertanyaan | Default jika belum dijawab |
 |---|---|---|
-| E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
+| E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) — **diputuskan `2026-08-21`** oleh pemilik pada 2026-12-06 | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
 | E-2 | Persetujuan daftar kategori (Lampiran A) | Pakai Lampiran A |
 | E-3 | Persetujuan peninjauan sampel KB v1.2.0 (RC.4) | **Berhenti**; snapshot tidak dibuat sebelum ada persetujuan |
 | E-4 | Persetujuan label set evaluasi kategori (RB.2e) | Status `DRAFT`; ambang kategori tidak dipakai produksi |
