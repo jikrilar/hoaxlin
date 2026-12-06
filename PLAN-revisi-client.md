@@ -276,7 +276,7 @@ Branch: `chore/revisi-e-verification`.
 - [x] Jalankan migrasi baru dan agregat statistik/dashboard pada **MySQL 8** (bukan hanya SQLite). Sertakan `EXPLAIN` untuk query kategori dan dashboard. Pastikan `whereBetween` dipakai dan indeks `category` terpakai.
 
 ### RE.4 (S) QA visual
-- [ ] Screenshot 375/768/1280: `/statistik` (bagian kategori), `/hasil/{id}` (dengan referensi, tanpa referensi, lencana kategori, versi+tanggal model), footer, admin dashboard (kategori), tabel Versi Model. Simpan di `reports/revisi-client/after/`. Periksa target sentuh, kontras, fokus, reduced-motion.
+- [x] Screenshot 375/768/1280: `/statistik` (bagian kategori), `/hasil/{id}` (dengan referensi, tanpa referensi, lencana kategori, versi+tanggal model), footer, admin dashboard (kategori), tabel Versi Model. Simpan di `reports/revisi-client/after/`. Periksa target sentuh, kontras, fokus, reduced-motion.
 
 ### RE.5 (S) Runbook rilis untuk pemilik (agent **tidak** menjalankannya)
 Tulis `reports/revisi-client/deploy-runbook.md`:
