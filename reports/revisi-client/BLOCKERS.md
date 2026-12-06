@@ -162,6 +162,18 @@ Format entri:
   image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
   dokumen, `/health/ready` = ready, `/retrieve` 200.
 
+## 2026-12-06 — RD.4, filter kategori tidak diaktifkan (hasil negatif)
+
+- **Masalah:** filter topik (`hard`/`soft`) sudah diimplementasikan dan dievaluasi,
+  tetapi dengan kategori otomatis (kesesuaian 40,5%) filter merusak recall
+  (hard −21%, soft −4,5%) dan **tidak** mengubah tingkat referensi palsu untuk
+  query di luar KB. Filter hanya membantu bila memakai kategori emas, yang tidak
+  tersedia saat runtime.
+- **Yang dibutuhkan:** tidak ada keputusan pemilik. Ini hasil negatif yang sah
+  sesuai kriteria RD.4. Filter tetap ada di service sebagai kemampuan teruji dan
+  tidak dikirim oleh Laravel.
+- **Status:** tertutup (2026-12-06, keputusan: tidak diaktifkan).
+
 ## 2026-12-06 — RD.3, pemilihan ambang menunggu E-6
 
 - **Pembaruan 2026-12-06:** pemilih memilih `min_score=0,600` (E-6). Ambang diterapkan ke runtime pada RD.5.

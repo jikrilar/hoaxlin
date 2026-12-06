@@ -90,22 +90,42 @@ class CosineIndex:
         return len(self._chunks)
 
     def search(
-        self, text: str, top_k: int, min_score: float | None = None
+        self,
+        text: str,
+        top_k: int,
+        min_score: float | None = None,
+        *,
+        topics: tuple[str, ...] | None = None,
+        topic_filter: str = "none",
+        topic_boost: float = 0.0,
     ) -> list[ScoredDocument]:
         query = _normalized_vectors(self._embedder.encode([text]), 1, self.dimension)[0]
         similarities = self._matrix @ query
-        best: dict[str, tuple[float, IndexedChunk]] = {}
+        # The boost changes ordering only; the reported score stays the raw
+        # cosine similarity so the response contract ([-1, 1]) still holds.
+        best: dict[str, tuple[float, float, IndexedChunk]] = {}
         for position, chunk in enumerate(self._chunks):
             score = float(np.clip(similarities[position], -1.0, 1.0))
+            ordering = score
+            if topic_filter == "soft" and topics and chunk.document.topic in topics:
+                ordering = score + topic_boost
             current = best.get(chunk.document.id)
-            if current is None or score > current[0]:
-                best[chunk.document.id] = (score, chunk)
+            if current is None or ordering > current[0]:
+                best[chunk.document.id] = (ordering, score, chunk)
         ranked = sorted(
             best.values(),
-            key=lambda entry: (-entry[0], entry[1].document.id, entry[1].ordinal),
+            key=lambda entry: (-entry[0], entry[2].document.id, entry[2].ordinal),
         )
+        if topic_filter == "hard" and topics:
+            filtered = [
+                (ordering, score, chunk)
+                for ordering, score, chunk in ranked
+                if chunk.document.topic in topics
+            ]
+            if filtered:
+                ranked = filtered
         return [
             ScoredDocument(chunk.document, _snippet(chunk.text), score)
-            for score, chunk in ranked
+            for _ordering, score, chunk in ranked
             if min_score is None or score >= min_score
         ][:top_k]

@@ -97,9 +97,27 @@ stay in server logs.
 
 `/retrieve` accepts JSON with `text` (1–4000 characters after trimming),
 `top_k` (integer 1–10, default 3), and optional `min_score` (cosine value from
--1 to 1). No minimum score is applied by default. A production threshold
-requires separate retrieval evaluation. Unknown request fields are rejected;
-there is no request parameter for a model, URL, or filesystem path.
+-1 to 1). Laravel sends `min_score=0.60` by default (owner decision E-6,
+2026-12-06); the service itself applies no minimum when the field is absent.
+Unknown request fields are rejected; there is no request parameter for a model,
+URL, or filesystem path.
+
+Three optional topic parameters exist for experiments:
+`topics` (list of KB topic slugs, max 20), `topic_filter` (`none`, `hard`,
+`soft`; default `none`), and `topic_boost` (float, default `0.0`).
+
+- `hard` returns only documents whose topic is listed, and falls back to the
+  unfiltered ranking when that would return nothing.
+- `soft` reorders by adding `topic_boost` to matching documents. The reported
+  `score` stays the raw cosine similarity, so the response contract is unchanged.
+- Omitting `topics` reproduces the previous behaviour exactly.
+
+Laravel does **not** send these parameters. The evaluation in
+`reports/revisi-client/rag/rd4.md` found that filtering with the automatic
+category (40.5% agreement with the gold category) costs 21% recall for the hard
+mode and 4.5% for the soft mode, and never changes the out-of-KB
+false-reference rate. The capability is kept for future evaluation, not used in
+production.
 
 Each result contains `document_id`, `title`, `source`, `source_url`,
 `published_at` (date or null), `snippet`, `score` (cosine similarity), and

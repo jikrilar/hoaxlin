@@ -41,11 +41,26 @@ class RetrieveRequest(StrictModel):
     text: str = Field(min_length=1, max_length=MAX_QUERY_LENGTH)
     top_k: int = Field(default=3, ge=1, le=MAX_TOP_K, strict=True)
     min_score: float | None = Field(default=None, ge=-1.0, le=1.0, allow_inf_nan=False)
+    topics: list[str] | None = Field(default=None, max_length=20)
+    topic_filter: str = Field(default="none")
+    topic_boost: float = Field(default=0.0, ge=-1.0, le=1.0, allow_inf_nan=False)
 
     @field_validator("text", mode="before")
     @classmethod
     def trim_text(cls, value: object) -> object:
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("topic_filter")
+    @classmethod
+    def validate_topic_filter(cls, value: str) -> str:
+        if value not in ("none", "hard", "soft"):
+            raise ValueError("topic_filter must be none, hard, or soft")
+        return value
+
+    @field_validator("topics")
+    @classmethod
+    def validate_topics_with_filter(cls, value: list[str] | None) -> list[str] | None:
+        return value
 
 
 class CategorizeRequest(StrictModel):
@@ -212,7 +227,14 @@ def create_app(
         if runtime.index is None:
             raise HTTPException(status_code=503, detail="retrieval_unavailable")
         try:
-            matches = runtime.index.search(request.text, request.top_k, request.min_score)
+            matches = runtime.index.search(
+                request.text,
+                request.top_k,
+                request.min_score,
+                topics=tuple(request.topics) if request.topics else None,
+                topic_filter=request.topic_filter,
+                topic_boost=request.topic_boost,
+            )
         except Exception:
             logger.exception("RAG retrieval failed")
             runtime.index = None
