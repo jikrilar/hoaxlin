@@ -782,7 +782,7 @@ RAG_TOP_K
 RAG_MIN_SCORE
 ```
 
-Nilai Docker menggunakan `RAG_SERVICE_URL=http://rag:8002`, connect timeout 3 detik, timeout 15 detik, `RAG_TOP_K=3`, token kosong, dan `RAG_MIN_SCORE` kosong. `RAG_SERVICE_TRIES` serta `RAG_KNOWLEDGE_BASE_VERSION` bukan konfigurasi yang tersedia di `config/services.php`. Queue worker mengonsumsi queue `retrieval`, tetapi tidak bergantung pada health/readiness RAG untuk startup. Service `rag` menggunakan healthcheck `/health/live`, `expose: 8002`, dan tidak memiliki host `ports:`.
+Nilai Docker menggunakan `RAG_SERVICE_URL=http://rag:8002`, connect timeout 3 detik, timeout 15 detik, `RAG_TOP_K=3`, token kosong, dan `RAG_MIN_SCORE=0.60` (keputusan pemilik E-6, 2026-12-06, dari sweep evaluation-v2). `RAG_SERVICE_TRIES` serta `RAG_KNOWLEDGE_BASE_VERSION` bukan konfigurasi yang tersedia di `config/services.php`. Queue worker mengonsumsi queue `retrieval`, tetapi tidak bergantung pada health/readiness RAG untuk startup. Service `rag` menggunakan healthcheck `/health/live`, `expose: 8002`, dan tidak memiliki host `ports:`.
 
 Queue worker aktual:
 
@@ -818,7 +818,7 @@ RAG memiliki evaluation dataset terpisah dan berversi di `datasets/rag/evaluatio
 
 Evaluation v1.0.0 berisi 20 query dengan relevance judgment yang disetujui owner untuk corpus v1.0.0 (24 dokumen). Report baseline `reports/rag-retrieval-evaluation-v1.json` melaporkan Hit Rate@3/@5 1.0, Precision@3 0.4, Precision@5 0.25, Recall@3 0.975, Recall@5 1.0, dan MRR 0.95. R14 menghasilkan artifact terpisah `reports/rag-retrieval-evaluation-v1.1.1.json` untuk corpus v1.1.1 (61 dokumen), memakai query dan relevance judgment yang sama tanpa mengubah isinya. Metric v1.1.1 adalah Hit Rate@3/@5 1.0, Precision@3 0.383333, Precision@5 0.25, Recall@3 0.958333, Recall@5 1.0, dan MRR 0.95. Approval relevance judgment tetap hanya berlaku untuk corpus v1.0.0; dokumen tambahan v1.1.1 belum mendapat judgment independen. Karena itu, metric terbatas pada set 20 query dan label relevansi yang tersedia, bukan hasil universal; dokumen baru yang belum terlabel dapat memengaruhi precision. Perbedaan angka antarcorpus bersifat deskriptif dan bukan bukti peningkatan atau penurunan kualitas absolut.
 
-Threshold sweep R14 bersifat eksploratif. Pada min_score 0.4, coverage 100% dan Precision@5 0.279167; pada 0.5, coverage tetap 100%, Precision@5 0.490833 dan Hit Rate@5/Recall@5 0.95; pada 0.6, coverage 95%, Precision@5 0.731667 dan Recall@5 0.925. `RAG_MIN_SCORE` tidak diubah dan threshold production belum ditetapkan. Threshold similarity berbeda dari confidence threshold classifier.
+Threshold sweep R14 bersifat eksploratif. Pada min_score 0.4, coverage 100% dan Precision@5 0.279167; pada 0.5, coverage tetap 100%, Precision@5 0.490833 dan Hit Rate@5/Recall@5 0.95; pada 0.6, coverage 95%, Precision@5 0.731667 dan Recall@5 0.925. `RAG_MIN_SCORE=0.60` ditetapkan dari sweep evaluation-v2 (E-6, 2026-12-06): 93,2% query negatif menghasilkan nol dokumen, recall turun 10,3%. Threshold similarity berbeda dari confidence threshold classifier. Threshold similarity berbeda dari confidence threshold classifier.
 
 ## 22.3 Usability
 
@@ -858,15 +858,15 @@ Production KB memiliki schema, manifest, checksum, dan validator terpisah. Snaps
 
 ## 24.2 R11 - evaluasi snapshot selesai, threshold production belum ditetapkan
 
-Evaluation dataset v1, evaluator, metric calculator, automated tests, dan artifact final sudah tersedia. Snapshot 24 dokumen/20 query telah dievaluasi dengan embedding revision yang dipatok. Hasil dan kandidat threshold eksploratif tercatat pada report; threshold production belum ditetapkan karena ukuran serta cakupan dataset belum cukup untuk keputusan robust.
+Evaluation dataset v1, evaluator, metric calculator, automated tests, dan artifact final sudah tersedia. Snapshot 24 dokumen/20 query telah dievaluasi dengan embedding revision yang dipatok. Hasil dan kandidat threshold eksploratif tercatat pada report; threshold production ditetapkan 0,60 pada 2026-12-06 dari evaluation-v2 (E-6), dengan catatan ukuran dataset 121 query dan korpus 227 dokumen.
 
 ## 24.3 R14 - evaluasi terbatas pada corpus v1.1.1
 
-R14 menjalankan ulang evaluator R11 dengan 20 query v1.0.0 pada corpus runtime v1.1.1 berisi 61 dokumen. Hasil dan failure analysis tersimpan di `reports/rag-retrieval-evaluation-v1.1.1.json`; report baseline v1.0.0 tidak ditimpa. Relevance judgment disetujui owner untuk corpus v1.0.0 saja. Dokumen tambahan belum memiliki judgment independen, sehingga hasil ini terbatas dan tidak universal; metrik precision dapat dipengaruhi oleh dokumen relevan yang belum dinilai. Threshold sweep hanya eksplorasi dan `RAG_MIN_SCORE` belum ditetapkan.
+R14 menjalankan ulang evaluator R11 dengan 20 query v1.0.0 pada corpus runtime v1.1.1 berisi 61 dokumen. Hasil dan failure analysis tersimpan di `reports/rag-retrieval-evaluation-v1.1.1.json`; report baseline v1.0.0 tidak ditimpa. Relevance judgment disetujui owner untuk corpus v1.0.0 saja. Dokumen tambahan belum memiliki judgment independen, sehingga hasil ini terbatas dan tidak universal; metrik precision dapat dipengaruhi oleh dokumen relevan yang belum dinilai. Threshold production `RAG_MIN_SCORE=0.60` ditetapkan 2026-12-06 dari evaluation-v2 (E-6).
 
 ## 24.4 R13 dan pekerjaan lanjutan
 
-R13 memperluas corpus melalui pemeriksaan otomatis atas provenance dan isi. Sebanyak 37 kandidat baru masuk snapshot runtime setelah melewati seluruh gate otomatis; 21 dikecualikan dan 16 tetap review-required. Pemeriksaan ini bukan human review dan bukan evaluasi retrieval formal. Evaluasi pada R14 menggunakan query lama, sehingga evaluasi yang lebih representatif memerlukan query dan relevance judgment independen yang mencakup topik serta dokumen baru. Jangan menetapkan `RAG_MIN_SCORE` tanpa dasar yang cukup. Questionnaire/usability testing untuk menilai kegunaan referensi masih merupakan pekerjaan lanjutan.
+R13 memperluas corpus melalui pemeriksaan otomatis atas provenance dan isi. Sebanyak 37 kandidat baru masuk snapshot runtime setelah melewati seluruh gate otomatis; 21 dikecualikan dan 16 tetap review-required. Pemeriksaan ini bukan human review dan bukan evaluasi retrieval formal. Evaluasi pada R14 menggunakan query lama, sehingga evaluasi yang lebih representatif memerlukan query dan relevance judgment independen yang mencakup topik serta dokumen baru. `RAG_MIN_SCORE=0.60` ditetapkan dari evaluation-v2 (E-6, 2026-12-06); dasar dan batasannya ada di `reports/revisi-client/rag/threshold-decision.md`. Questionnaire/usability testing untuk menilai kegunaan referensi masih merupakan pekerjaan lanjutan.
 
 ## 24.5 Roadmap aktif setelah C-04
 
@@ -974,7 +974,7 @@ Implementasi RAG tidak menjadi alasan untuk:
 | M8 | Selesai - presentation status, confidence, dan evidence |
 | M9 | Selesai - Docker service RAG internal-only |
 | M10 | Selesai - automated tests dan regression |
-| M11 | Selesai - evaluasi final pada corpus 24 dokumen dan 20 query yang disetujui; threshold production belum ditetapkan |
+| M11 | Selesai - evaluasi final pada corpus 24 dokumen dan 20 query yang disetujui; threshold production 0,60 ditetapkan (E-6, 2026-12-06) |
 | M12 | Selesai - sinkronisasi dokumentasi dan catatan keterbatasan |
 | M13 | Selesai - pemeriksaan otomatis kandidat KB; snapshot v1.1.1 berisi 61 dokumen, tanpa klaim human approval |
 

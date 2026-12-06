@@ -61,6 +61,14 @@ class RagRetrieverTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->data()['min_score'] === 0.4);
     }
 
+    public function test_production_min_score_default_is_the_owner_approved_threshold(): void
+    {
+        // E-6, 2026-12-06: 0.60. The config default must not drift silently.
+        // We read the source rather than config(), because test setUp overrides it.
+        $config = file_get_contents(base_path('config/services.php'));
+        $this->assertStringContainsString("env('RAG_MIN_SCORE', 0.60)", $config);
+    }
+
     public function test_it_sends_bearer_token_and_forwards_request_id(): void
     {
         config(['services.rag.internal_token' => 'rag-test-token']);

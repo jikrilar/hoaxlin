@@ -164,23 +164,23 @@ Format entri:
 
 ## 2026-12-06 — RD.3, pemilihan ambang menunggu E-6
 
-- **Masalah:** sweep 21 kandidat (0,200–0,700) sudah dijalankan. Dua nilai
+- **Pembaruan 2026-12-06:** pemilih memilih `min_score=0,600` (E-6). Ambang diterapkan ke runtime pada RD.5.
+- **Masalah: sweep 21 kandidat (0,200–0,700) sudah dijalankan. Dua nilai
   memenuhi kriteria RD.3: `min_score=0,600` (recall −10,3%, query negatif bersih
   93,2%) dan `0,625` (recall −14,1%, bersih 97,7%). Plan mewajibkan **pemilik**
   memilih; agent hanya mengusulkan 0,600.
 - **Yang dibutuhkan:** keputusan E-6: terima 0,600, terima 0,625, atau tolak
   keduanya. Persetujuan judgment (E-5) harus mendahului keputusan ini.
-- **Status:** terbuka. `RAG_MIN_SCORE` tetap kosong; tidak ada ambang diterapkan
-  ke runtime.
+- **Status:** tertutup (2026-12-06, keputusan E-6 = 0,600; RD.5 menerapkan).
 
 ## 2026-12-06 — RD.1, judgment evaluation-v2 menunggu E-5
 
-- **Masalah:** `datasets/rag/evaluation-v2/` sudah berisi 121 query (77
+- **Pembaruan 2026-12-06:** pemilik menyetujui 121 judgment (E-5). Status dataset menjadi `OWNER_APPROVED`.
+- **Masalah: `datasets/rag/evaluation-v2/` sudah berisi 121 query (77
   answerable, 44 negatif) dengan judgment lengkap untuk 227 dokumen, tetapi
   judgment dibuat oleh agent dan **belum ditinjau pemilik**. Sesuai plan, status
   tetap `DRAFT`.
 - **Yang dibutuhkan:** pemilik meninjau `datasets/rag/evaluation-v2/relevance-review.md`
   dan memutuskan: (a) setujui judgment sehingga RD.3 boleh memilih ambang,
   (b) minta sebagian query dinilai ulang, atau (c) set diperbesar dulu.
-- **Status:** terbuka. RD.2/RD.3 boleh menyiapkan angka, tetapi keputusan ambang
-  (E-6) tidak boleh diambil sebelum E-5.
+- **Status:** tertutup (2026-12-06, persetujuan E-5).

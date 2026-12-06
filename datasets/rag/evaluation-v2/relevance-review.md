@@ -1,8 +1,8 @@
 # Relevance judgments v2 — DRAFT
 
-Status: **DRAFT — menunggu persetujuan pemilik (E-5)**. Tidak ada judgment yang
-disetujui. Jangan memakai angka dari set ini sebagai dasar keputusan produksi
-sebelum pemilik mencatat persetujuan.
+Status: **OWNER_APPROVED (E-5, 2026-12-06)**. Pemilik meninjau dan menyetujui
+121 judgment pada 2026-12-06. Tidak ada label yang diubah oleh agent setelah
+persetujuan.
 
 - Dataset: `hoaxlin-rag-retrieval-evaluation` versi `2.0.0`, schema `2.0.0`.
 - Query: 121 (`queries.jsonl`), SHA-256 tercatat di `manifest.json`.
@@ -40,13 +40,14 @@ bernilai 0. Metrik yang dipakai adalah `no_answer_false_reference_rate`: berapa
 persen query negatif yang tetap mengembalikan dokumen. Nilai 1,0 berarti sistem
 selalu mengarang rujukan untuk pertanyaan di luar KB.
 
-## Pertanyaan tinjauan pemilik (E-5)
+## Catatan tinjauan pemilik (E-5)
 
-1. Apakah grade 3 vs 2 untuk tiap query sudah tepat? (grade 3 dipakai hanya bila
-   dokumen itu sendiri yang menjadi klarifikasi utama.)
-2. Apakah 44 query negatif memang tidak dapat dijawab korpus, atau ada dokumen
-   yang seharusnya cocok?
-3. Apakah sebaran kategori sudah mewakili pemakaian nyata?
+Pemilik menyetujui judgment pada 2026-12-06. Pertanyaan tinjauan dipertahankan
+di bawah sebagai catatan:
+1. Grade 3 vs 2: grade 3 dipakai hanya bila dokumen itu sendiri yang menjadi
+   klarifikasi utama.
+2. Query negatif: 44 query memang tidak dapat dijawab korpus.
+3. Sebaran kategori: 11 kategori Lampiran A, ~11 query per kategori.
 
 ## Batasan yang harus dibaca bersama angka
 

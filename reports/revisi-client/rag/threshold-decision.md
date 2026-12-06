@@ -61,9 +61,9 @@ Keduanya dihitung dari baseline `recall@3 = 0,8593`.
 
 Hanya **0,600** dan **0,625** yang memenuhi kedua kriteria.
 
-## Usulan: `min_score = 0,600`
+## Keputusan: `min_score = 0,600` (E-6, 2026-12-06)
 
-Alasan memilih 0,600, bukan 0,625:
+Pemilik memilih 0,600 pada 2026-12-06 (E-6). Alasan memilih 0,600, bukan 0,625:
 
 - 0,625 melewati batas kehilangan recall 14,1% — hanya 0,9 poin di bawah ambang
   15%, sehingga perubahan kecil pada dataset bisa langsung melanggarnya.
@@ -116,9 +116,9 @@ belum diukur.
 - Angka ini berasal dari judgment **DRAFT** (E-5). Persetujuan judgment harus
   mendahului keputusan ambang.
 
-## Keputusan yang dibutuhkan (E-6)
+## Keputusan pemilik (E-6)
 
-Pemilik memilih salah satu:
+Pemilik memilih **0,600** pada 2026-12-06. Pilihan alternatif yang dipertimbangkan:
 
 - **(a) Terima 0,600** — recall turun 10,3%, query negatif bersih 93,2%.
 - **(b) Terima 0,625** — query negatif bersih 97,7%, recall turun 14,1% (margin tipis).

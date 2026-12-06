@@ -1,6 +1,6 @@
 # Evaluation set v2
 
-Status: **DRAFT — menunggu persetujuan pemilik (E-5)**.
+Status: **disetujui pemilik (E-5, 2026-12-06)**.
 
 Set evaluasi retrieval untuk korpus `knowledge-base-v1.2.0` (227 dokumen),
 schema `2.0.0`. Berisi 121 query: 77 dapat dijawab korpus, 44 negatif (36,4%).

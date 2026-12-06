@@ -444,7 +444,7 @@ docker compose exec app php artisan db:seed --class=DatabaseSeeder --force
 
 ## RAG knowledge base dan retrieval
 
-Runtime: **KB v1.2.0, 227 dokumen** (61 dokumen v1.1.1 dipertahankan + 166 tambahan kandidat). Embedding CPU `paraphrase-multilingual-MiniLM-L12-v2` pada revision terkunci; cosine index in-memory, chunk 90 kata/overlap 15, title disertakan, satu hasil terbaik per dokumen, tie-break deterministik. Tidak ada FAISS, live web search, atau training embedding. Default `top_k=3`, `RAG_MIN_SCORE` kosong. RAG tidak memperbaiki label classifier secara otomatis.
+Runtime: **KB v1.2.0, 227 dokumen** (61 dokumen v1.1.1 dipertahankan + 166 tambahan kandidat). Embedding CPU `paraphrase-multilingual-MiniLM-L12-v2` pada revision terkunci; cosine index in-memory, chunk 90 kata/overlap 15, title disertakan, satu hasil terbaik per dokumen, tie-break deterministik. Tidak ada FAISS, live web search, atau training embedding. Default `top_k=3`, `RAG_MIN_SCORE=0.60` (keputusan pemilik E-6, 2026-12-06; dari sweep `evaluation-v2`). RAG tidak memperbaiki label classifier secara otomatis.
 
 24 dokumen berasal dari snapshot v1.0.0 yang sebelumnya ditinjau; 37 tambahan lolos automated checks, **belum human approval independen**. Candidate v1.1.0 dan seluruh manifest/report historis dipertahankan. Evidence menyimpan sumber/judul/URL/tanggal/snippet/rank; `knowledge_base_version` record evidence saat ini dapat null, sehingga provenance runtime belum sepenuhnya dipersist per record.
 

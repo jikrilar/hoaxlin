@@ -159,7 +159,7 @@ Recall@5 1.0, and MRR 0.95. Threshold candidates are exploratory: 0.4 retains
 baseline hit rate and recall with Precision@5 0.334167; 0.5 raises
 Precision@5 to 0.635833 while Hit Rate@3/@5 falls to 0.95; 0.6 raises
 Precision@5 to 0.8 with coverage and Recall@5 at 0.95. This 20-query set is
-not sufficient to set a robust production threshold, so `RAG_MIN_SCORE`
+not sufficient to set a robust production threshold, so `RAG_MIN_SCORE` (now set to 0.60 by the Laravel app per E-6)
 remains unset. Synthetic corpora are used only in automated tests; they are
 not presented as production retrieval evaluation.
 
@@ -171,5 +171,5 @@ and MRR 0.95. The query judgments were owner-approved only against v1.0.0;
 new corpus documents have no independent relevance judgments, so this result
 is limited and precision may be affected by unjudged relevant documents. The
 20-query set is not universal, and cross-corpus metric differences do not
-establish an absolute quality increase or decrease. `RAG_MIN_SCORE` remains
+establish an absolute quality increase or decrease. `RAG_MIN_SCORE` is now 0.60 (E-6, 2026-12-06); the sweep basis is in the Laravel repo at `reports/revisi-client/rag/threshold-decision.md`. It remains
 unset; no production threshold is selected.

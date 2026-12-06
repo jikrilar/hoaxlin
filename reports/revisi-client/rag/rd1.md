@@ -57,7 +57,7 @@ menunjukkan presisi rendah bukan hanya soal korpus kecil.
 
 ## Status E-5
 
-Judgment berstatus **DRAFT**. Pemilik belum meninjau 121 query. Tanpa
+Judgment disetujui pemilik (E-5, 2026-12-06). Angka di atas kini menjadi dasar keputusan ambang. Tanpa
 persetujuan, angka di atas tidak boleh dipakai untuk memilih ambang produksi.
 RD.3 tetap boleh menyiapkan sweep (data sudah ada), tetapi keputusan ambang
 menunggu E-6.
