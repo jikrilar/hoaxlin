@@ -25,7 +25,7 @@ bertentangan.
   - `rag/` — Tahap D, evaluasi relevansi RAG. `rd1.md` (set v2), `baseline/`
     (RD.2), `threshold-decision.md` (RD.3), `rd4.md` (filter kategori, tidak
     diaktifkan), `rd6.md` (tampilan tidak ditemukan vs layanan gagal),
-    `summary.md` (RD.7).
+    `summary.md` (RD.7 ringkasan tahap).
   - `category-eval/` — RB.2e, set 132 klaim (DRAFT) + baseline/sweep; label belum disetujui pemilik.
   - `final.md` — RE.1, regresi penuh akhir.
   - `after/` — RE.4, tangkapan layar QA visual.
