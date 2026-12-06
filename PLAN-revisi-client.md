@@ -240,9 +240,9 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 - **Penerimaan:** keputusan ambang tertulis di `reports/revisi-client/rag/threshold-decision.md` (angka, alasan, tanggal, versi KB). Tidak ada ambang diterapkan tanpa keputusan ini.
 
 ### RD.4 (M) Eksperimen filter kategori (satu perubahan terpisah)
-- [ ] Tambah parameter opsional `topics` (daftar slug topik KB) pada `/retrieve` di RAG service, dengan dua mode yang **dievaluasi terpisah**: **filter keras** (hanya dokumen dengan topik terpilih) dan **penguatan lunak** (skor dokumen satu topik ditambah bobot kecil). Default perilaku tetap seperti sekarang bila parameter tidak dikirim (kompatibel mundur; test kontrak).
-- [ ] Untuk tiap mode jalankan evaluasi RD.2/RD.3 dengan kategori hasil klasifikasi RB (bukan kategori emas) **dan** dengan kategori emas, agar terlihat dampak salah-klasifikasi.
-- [ ] Pilih **hanya jika** terbukti memperbaiki presisi tanpa merusak recall secara berarti; jika tidak, **jangan diaktifkan** dan catat sebagai hasil negatif yang sah. Filter keras berisiko membuang dokumen relevan saat kategori salah: pertimbangkan hanya penguatan lunak, atau filter keras yang fallback ke tanpa-filter bila hasil kosong.
+- [x] Tambah parameter opsional `topics` (daftar slug topik KB) pada `/retrieve` di RAG service, dengan dua mode yang **dievaluasi terpisah**: **filter keras** (hanya dokumen dengan topik terpilih) dan **penguatan lunak** (skor dokumen satu topik ditambah bobot kecil). Default perilaku tetap seperti sekarang bila parameter tidak dikirim (kompatibel mundur; test kontrak).
+- [x] Untuk tiap mode jalankan evaluasi RD.2/RD.3 dengan kategori hasil klasifikasi RB (bukan kategori emas) **dan** dengan kategori emas, agar terlihat dampak salah-klasifikasi.
+- [x] Pilih **hanya jika** terbukti memperbaiki presisi tanpa merusak recall secara berarti; jika tidak, **jangan diaktifkan** dan catat sebagai hasil negatif yang sah. Filter keras berisiko membuang dokumen relevan saat kategori salah: pertimbangkan hanya penguatan lunak, atau filter keras yang fallback ke tanpa-filter bila hasil kosong.
 - **Penerimaan:** laporan perbandingan baseline vs filter keras vs penguatan lunak + failure analysis (contoh query gagal, tanpa teks pengguna).
 
 ### RD.5 (M) Terapkan keputusan di aplikasi
