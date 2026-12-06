@@ -1,13 +1,15 @@
 # Hoaxlin RAG knowledge base
 
-`knowledge-base-v1.1.1/documents.jsonl` is the current runtime corpus selected
-by `rag-service/app/config.py`. It contains 61 documents: 24 records preserved
-from the previously reviewed v1.0.0 snapshot and 37 of the 74 new v1.1.0
-candidates that passed deterministic automated source/content checks. This is
-**not human review or owner approval**. The [v1.1.1 review report](knowledge-base-v1.1.1/review-report.md)
-records 21 excluded and 16 unresolved candidates, source checks, limitations,
-and duplicate-risk notes. Candidate snapshot v1.1.0 remains available
-unchanged. Content is paraphrased from linked publications, not copied as
+`knowledge-base-v1.2.0/documents.jsonl` is the current runtime corpus selected
+by `rag-service/app/config.py`. It contains 227 documents: all 61 records of
+v1.1.1 preserved unchanged, plus 166 documents from the v1.2.0 candidate set.
+The owner approved the candidate review sample on 2026-12-05; the additions are
+the candidates that either passed the deterministic source/content screen or
+appeared in that approved sample. Passing that screen is **not** a truth label
+and does not certify a claim. The [v1.2.0 review report](knowledge-base-v1.2.0/review-report.md)
+records the automated decisions and limitations; the earlier
+[v1.1.1 report](knowledge-base-v1.1.1/review-report.md) still describes its own
+61-document snapshot. Candidate snapshot v1.1.0 remains available unchanged. Content is paraphrased from linked publications, not copied as
 full-page HTML. Training data in `datasets/processed/`, classifier splits,
 and evaluation data in `datasets/challenge/` must never be used as
 knowledge-base input.
@@ -61,8 +63,12 @@ python scripts/validate_rag_knowledge_base.py
 python -m unittest discover -s tests/rag -p 'test_*.py'
 ```
 
-The validator defaults to the v1.1.1 runtime snapshot and accepts explicit
-snapshot paths, including the retained v1.0.0 corpus. It checks UTF-8 JSONL,
+The validator defaults to the v1.2.0 runtime snapshot and accepts explicit
+snapshot paths, including the retained v1.0.0 and v1.1.1 corpora. A candidate work file is
+validated with `--candidates <path>`: it applies the same document contract plus
+the two work fields `review_status` and `collected_at`, and rejects duplicate
+ids and duplicate normalized content. Candidate files are not snapshots and
+carry no manifest. It checks UTF-8 JSONL,
 the document contract, unique IDs, normalized exact duplicates (Unicode NFKC,
 whitespace collapse, casefold), manifest count and checksum, and the no-local-
 input boundary. It does not fetch URLs or certify claims. V1.0.0 contains 24

@@ -1,11 +1,12 @@
 # Hoaxlin local RAG retrieval service
 
 Setup/operations for Docker, Linux/Fish and Windows are consolidated in the
-[main README](../README.md). Active direction: keep KB v1.1.1 as baseline and
-evaluate baseline vs improvement before promotion; no new experiment or accuracy
-improvement is established by this roadmap.
+[main README](../README.md). Active direction: KB v1.2.0 is the runtime corpus (227 documents). It adds 166
+documents from the v1.2.0 candidate set; relevance judgments and retrieval
+thresholds are still those of the earlier snapshots, so no accuracy improvement
+is established by the larger corpus.
 
-This service reads only `../datasets/rag/knowledge-base-v1.1.1/` by default. It validates the
+This service reads only `../datasets/rag/knowledge-base-v1.2.0/` by default. It validates the
 R2 manifest and document schema before building an in-memory index. It does
 not classify claims, change IndoBERT results, fetch evidence from the web, or
 generate text. Evidence metadata and snippets come directly from the validated
@@ -61,18 +62,19 @@ The image runs as a non-root user and listens on port 8002 inside the
 `hoaxlin` network without publishing a host port. Its build context allowlist
 contains only the RAG service source and requirements, the knowledge-base
 `documents.jsonl` and `manifest.json`, and the validator imported by the
-service. The image places the corpus at `/app/datasets/rag/knowledge-base-v1.1.1/`,
+service. The image places the corpus at `/app/datasets/rag/knowledge-base-v1.2.0/`,
 which is the path resolved by `app.config.KNOWLEDGE_BASE_DIRECTORY`. The
 container healthcheck uses `/health/live`; an empty corpus can therefore keep
 the process healthy while `/health/ready` reports `knowledge_base_empty`.
 
-The active v1.1.1 corpus snapshot has **61 documents**: 24 records preserved
-from the previously reviewed v1.0.0 snapshot and 37 additions that passed
-automated source/content checks. These checks are not human review or owner
-approval; the final snapshot report lists 21 excluded and 16 unresolved
-candidates. Candidate v1.1.0 (98 documents) remains available for audit. The
-retained v1.0.0 snapshot contains 24 documents and remains the corpus used by
-the approved R11 evaluation. The local
+The active v1.2.0 corpus snapshot has **227 documents**: all 61 records of
+v1.1.1 preserved byte-for-byte, plus 166 documents from the v1.2.0 candidate
+set. The owner approved the candidate review sample on 2026-12-05; the 166
+additions are those that either passed the deterministic source/content screen
+or appeared in that approved sample. Passing the automated screen is not a
+truth label. The v1.1.1 review report still describes its own 61-document
+snapshot; the retained v1.0.0 snapshot (24 documents) remains the corpus used
+by the approved R11 evaluation. The local
 service needs the pinned model cache prepared before it can build vectors; it
 does not download model files on request. A genuinely empty corpus remains a
 supported state: liveness stays healthy, readiness reports
@@ -147,9 +149,8 @@ the repository root with:
 ```
 
 Choose a fresh output path; the evaluator writes its destination and must not
-overwrite retained reports. Defaults still bind R11 v1.0.0, not runtime v1.1.1.
-Changing only the corpus flag to v1.1.1 is rejected by the manifest checksum
-binding. A representative new relevance set/manifest is future work, not supplied
+overwrite retained reports. Defaults still bind R11 v1.0.0, not runtime v1.2.0.
+Changing only the corpus flag is rejected by the manifest checksum binding. A representative new relevance set/manifest is future work, not supplied
 by this command. The historical artifact is `reports/rag-retrieval-evaluation-v1.json`. Its approved run is
 bound to the approved v1.0.0 evaluation snapshot (20 queries) and the
 knowledge-base v1.0.0 corpus (24 documents) by manifest checksums. It reports

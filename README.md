@@ -444,7 +444,7 @@ docker compose exec app php artisan db:seed --class=DatabaseSeeder --force
 
 ## RAG knowledge base dan retrieval
 
-Baseline runtime: **KB v1.1.1, 61 dokumen**. Embedding CPU `paraphrase-multilingual-MiniLM-L12-v2` pada revision terkunci; cosine index in-memory, chunk 90 kata/overlap 15, title disertakan, satu hasil terbaik per dokumen, tie-break deterministik. Tidak ada FAISS, live web search, atau training embedding. Default `top_k=3`, `RAG_MIN_SCORE` kosong. RAG tidak memperbaiki label classifier secara otomatis.
+Runtime: **KB v1.2.0, 227 dokumen** (61 dokumen v1.1.1 dipertahankan + 166 tambahan kandidat). Embedding CPU `paraphrase-multilingual-MiniLM-L12-v2` pada revision terkunci; cosine index in-memory, chunk 90 kata/overlap 15, title disertakan, satu hasil terbaik per dokumen, tie-break deterministik. Tidak ada FAISS, live web search, atau training embedding. Default `top_k=3`, `RAG_MIN_SCORE` kosong. RAG tidak memperbaiki label classifier secara otomatis.
 
 24 dokumen berasal dari snapshot v1.0.0 yang sebelumnya ditinjau; 37 tambahan lolos automated checks, **belum human approval independen**. Candidate v1.1.0 dan seluruh manifest/report historis dipertahankan. Evidence menyimpan sumber/judul/URL/tanggal/snippet/rank; `knowledge_base_version` record evidence saat ini dapat null, sehingga provenance runtime belum sepenuhnya dipersist per record.
 
@@ -470,19 +470,19 @@ Perbedaan antarcorpus bukan bukti peningkatan absolut. Threshold sweep historis 
 
 Workflow ini **arah kerja berikutnya, belum eksperimen baru yang selesai**:
 
-1. Tetapkan query/relevance judgment independen yang sesuai KB v1.1.1; jangan mengambil classifier challenge/training sebagai KB atau bocorkan holdout untuk tuning.
+1. Tetapkan query/relevance judgment independen yang sesuai KB v1.2.0; jangan mengambil classifier challenge/training sebagai KB atau bocorkan holdout untuk tuning.
 2. Bekukan corpus, query/judgment, embedding revision, parameter retrieval, code revision, dan batas resource. Jalankan baseline sebelum perubahan.
-3. Ubah satu hal yang disetujui, lalu bandingkan pada query dan kondisi yang sama. Jika KB berubah, versioning baru dan penilaian relevansi yang sesuai diperlukan—jangan edit snapshot v1.1.1 diam-diam.
+3. Ubah satu hal yang disetujui, lalu bandingkan pada query dan kondisi yang sama. Jika KB berubah, versioning baru dan penilaian relevansi yang sesuai diperlukan—jangan edit snapshot v1.2.0 diam-diam.
 4. Laporkan Hit Rate/Precision/Recall@k, MRR (dan graded metrics jika dataset mendukung), latency/resource, serta contoh kegagalan. Simpan baseline dan improvement pada output berbeda; jangan menimpa laporan historis.
 5. Promosi hanya setelah review hasil; jangan mengklaim kenaikan “akurasi” dari sekadar similarity, tambahan dokumen, atau build sukses.
 
-Evaluator yang **sudah tersedia**: `scripts/evaluate_rag_retrieval.py` dengan `--evaluation-directory`, `--corpus-directory`, `--output`. Default-nya masih R11 KB v1.0.0, **bukan baseline runtime v1.1.1**. Untuk reproduksi historis yang disetujui dengan cache embedding tersedia, dari root Linux:
+Evaluator yang **sudah tersedia**: `scripts/evaluate_rag_retrieval.py` dengan `--evaluation-directory`, `--corpus-directory`, `--output`. Default-nya masih R11 KB v1.0.0, **bukan runtime KB v1.2.0**. Untuk reproduksi historis yang disetujui dengan cache embedding tersedia, dari root Linux:
 
 ```sh
 rag-service/.venv/bin/python scripts/evaluate_rag_retrieval.py --evaluation-directory datasets/rag/evaluation-v1 --corpus-directory datasets/rag/knowledge-base-v1 --output /tmp/hoaxlin-rag-r11-reproduction.json
 ```
 
-PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-r11-reproduction.json"`. Pilih nama baru jika output sudah ada. Mengganti `--corpus-directory` ke v1.1.1 saja **tidak cukup**: manifest evaluasi mengikat checksum corpus dan akan menolak ketidakcocokan. Dataset/judgment baru perlu tugas tersendiri; C-04 tidak membuatnya. Detail teknis: [RAG service](rag-service/README.md) dan [kontrak KB/evaluasi](datasets/rag/README.md).
+PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-r11-reproduction.json"`. Pilih nama baru jika output sudah ada. Mengganti `--corpus-directory` ke v1.2.0 saja **tidak cukup**: manifest evaluasi mengikat checksum corpus dan akan menolak ketidakcocokan. Dataset/judgment baru perlu tugas tersendiri; C-04 tidak membuatnya. Detail teknis: [RAG service](rag-service/README.md) dan [kontrak KB/evaluasi](datasets/rag/README.md).
 
 ## Troubleshooting
 
@@ -518,12 +518,12 @@ PowerShell gunakan interpreter RAG Windows dan `--output "$env:TEMP/hoaxlin-rag-
 
 | Status | Pekerjaan |
 | --- | --- |
-| Tersedia | Pipeline multi-input, IndoBERT baseline `v1.0.0` (dengan dukungan incremental fine-tuning, perbandingan metrik vs baseline, dan aktivasi *hot-swap* di `/admin`), alur Data Kurasi → pelatihan versi model, retrieval lokal KB v1.1.1, explanation grounded, hasil/riwayat/export/admin, CI publik tanpa bobot privat |
+| Tersedia | Pipeline multi-input, IndoBERT baseline `v1.0.0` (dengan dukungan incremental fine-tuning, perbandingan metrik vs baseline, dan aktivasi *hot-swap* di `/admin`), alur Data Kurasi → pelatihan versi model, retrieval lokal KB v1.2.0, explanation grounded, hasil/riwayat/export/admin, CI publik tanpa bobot privat |
 | Selesai pada cleanup | C-01 konfigurasi tak terpakai; C-02 Docker/CI; C-02A writer audit; C-03 bytecode/cache; C-04 konsolidasi dokumentasi pada commit ini |
 | Prioritas berikutnya | Evaluasi dan peningkatan kualitas RAG dengan baseline vs improvement yang sederhana dan terukur; revamp frontend publik/admin sesuai [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) |
 | Ditunda | Kurasi dataset skala penuh dan benchmark BERT eksternal lanjutan |
 | Tidak dalam roadmap aktif | Penimpaan artefak baseline IndoBERT `v1.0.0` atau kalibrasi ulang threshold/temperature tanpa persetujuan eksplisit |
-| Belum tuntas | Judgment representatif KB v1.1.1, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
+| Belum tuntas | Judgment representatif KB v1.2.0, pemilihan threshold retrieval berbasis bukti, usability, patch npm terpisah, penilaian log historis, konfigurasi workflow privat oleh maintainer |
 | Menunggu keputusan pemilik | Tanggal rilis baseline `v1.0.0` (E-1) dan ambang kategori + label set evaluasi (E-4) pada [rencana revisi client](PLAN-revisi-client.md); tanpa E-4 kategori tetap perkiraan tanpa ambang dan belum tervalidasi |
 
 Build/test sukses tidak membuktikan kualitas prediksi atau peningkatan akurasi. Laporan historis dipertahankan sebagai bukti dengan cakupan/waktu aslinya, bukan instruksi roadmap aktif. Lihat [PRD](PRD.md) untuk kontrak produk, [AGENTS.md](AGENTS.md) untuk aturan kontribusi agent, [PLAN-frontend-revamp.md](PLAN-frontend-revamp.md) untuk rencana revamp UI dan alur kurasi, dan [laporan cleanup](reports/repository-cleanup/c03.md) untuk batas verifikasi tahap sebelumnya. C-05 tidak dijalankan otomatis.

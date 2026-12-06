@@ -15,11 +15,12 @@ from urllib.parse import urlsplit
 
 DATASET_ROOT = Path(__file__).resolve().parents[1] / "datasets/rag"
 LEGACY_DIRECTORY = DATASET_ROOT / "knowledge-base-v1"
-DEFAULT_DIRECTORY = DATASET_ROOT / "knowledge-base-v1.1.1"
-SUPPORTED_VERSIONS = frozenset({"1.0.0", "1.1.0", "1.1.1"})
+DEFAULT_DIRECTORY = DATASET_ROOT / "knowledge-base-v1.2.0"
+SUPPORTED_VERSIONS = frozenset({"1.0.0", "1.1.0", "1.1.1", "1.2.0"})
 DOCUMENT_FIELDS = frozenset(
     {"id", "title", "content", "source", "source_url", "published_at", "topic"}
 )
+CANDIDATE_WORK_FIELDS = frozenset({"review_status", "collected_at"})
 MANIFEST_FIELDS = frozenset(
     {"dataset_name", "version", "schema_version", "document_count", "documents", "provenance"}
 )
@@ -105,9 +106,14 @@ def _normalized_content(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).split()).casefold()
 
 
-def _validate_document(value: object, line_number: int) -> dict:
-    location = f"documents.jsonl line {line_number}"
-    document = _exact_keys(value, DOCUMENT_FIELDS, location)
+def _validate_document(
+    value: object,
+    line_number: int,
+    extra_fields: frozenset[str] = frozenset(),
+    filename: str = "documents.jsonl",
+) -> dict:
+    location = f"{filename} line {line_number}"
+    document = _exact_keys(value, DOCUMENT_FIELDS | extra_fields, location)
     for field in ("id", "title", "content", "source", "source_url"):
         _nonempty_string(document[field], f"{location} {field}")
     _valid_source_url(document["source_url"], f"{location} source_url")
@@ -125,6 +131,52 @@ def _validate_document(value: object, line_number: int) -> dict:
     if topic is not None:
         _nonempty_string(topic, f"{location} topic")
     return document
+
+
+def _validate_candidate_work_fields(document: dict, location: str) -> None:
+    for field in CANDIDATE_WORK_FIELDS:
+        _nonempty_string(document[field], f"{location} {field}")
+    collected_at = document["collected_at"]
+    if not DATE_PATTERN.fullmatch(collected_at):
+        raise ValidationError(f"{location} collected_at: expected YYYY-MM-DD")
+    try:
+        date.fromisoformat(collected_at)
+    except ValueError as exc:
+        raise ValidationError(f"{location} collected_at: invalid calendar date") from exc
+
+
+def validate_candidate_file(path: Path) -> list[str]:
+    """Validate a candidates.jsonl work file and return its document ids in order."""
+    path = Path(path)
+    if path.is_symlink():
+        raise ValidationError("candidates file must not be a symlink")
+    if not path.is_file():
+        raise ValidationError(f"{path.name}: file is missing")
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ValidationError(f"cannot read candidates as UTF-8: {exc}") from exc
+
+    ids: list[str] = []
+    seen: set[str] = set()
+    contents: set[str] = set()
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            raise ValidationError(f"candidates.jsonl line {line_number}: blank line")
+        location = f"candidates.jsonl line {line_number}"
+        document = _validate_document(
+            _parse_json(line, location), line_number, CANDIDATE_WORK_FIELDS, "candidates.jsonl"
+        )
+        _validate_candidate_work_fields(document, location)
+        if document["id"] in seen:
+            raise ValidationError(f"{location}: duplicate id")
+        normalized = _normalized_content(document["content"])
+        if normalized in contents:
+            raise ValidationError(f"{location}: duplicate normalized content")
+        seen.add(document["id"])
+        contents.add(normalized)
+        ids.append(document["id"])
+    return ids
 
 
 def _validate_manifest(value: object) -> dict:
@@ -220,7 +272,20 @@ def validate_knowledge_base(directory: Path = DEFAULT_DIRECTORY) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=DEFAULT_DIRECTORY)
+    parser.add_argument(
+        "--candidates",
+        type=Path,
+        default=None,
+        help="validate a candidates.jsonl work file instead of a snapshot directory",
+    )
     args = parser.parse_args()
+    if args.candidates is not None:
+        try:
+            ids = validate_candidate_file(args.candidates)
+        except ValidationError as exc:
+            parser.exit(1, f"Candidates invalid: {exc}\n")
+        print(f"Candidates valid: {len(ids)} documents")
+        return 0
     try:
         count = validate_knowledge_base(args.directory)
     except ValidationError as exc:

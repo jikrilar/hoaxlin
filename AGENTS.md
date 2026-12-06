@@ -26,8 +26,9 @@ dengan file bila tersedia; lingkup pengguna menentukan pekerjaan yang diizinkan.
   **bukan** instruksi untuk menjalankan training sungguhan, mengubah threshold/tokenizer/
   preprocessing/bobot, mengganti model aktif, atau menimpa baseline `indobert-hoax v1.0.0`.
 - Fokus berikutnya: kualitas RAG melalui evaluasi baseline vs improvement yang
-  sederhana, reproducible, dan sesuai resource. KB **v1.1.1 (61 dokumen)** tetap
-  baseline runtime; jangan mengubah snapshot/model/algoritma hanya demi demo/test.
+  sederhana, reproducible, dan sesuai resource. KB **v1.2.0 (227 dokumen)** adalah
+  corpus runtime; v1.1.1 (61 dokumen) dipertahankan sebagai pembanding. Jangan
+  mengubah snapshot/model/algoritma hanya demi demo/test.
 - Jangan mengklaim kenaikan akurasi tanpa evaluasi yang sesuai. RAG tidak mengubah
   label/confidence classifier; similarity bukan kebenaran atau confidence BERT.
 
@@ -91,9 +92,11 @@ mengganti framework atau meng-upgrade dependency di luar scope.
   `batches/curated-*.csv` imutabel: jangan menulis ulang berkas yang sudah dipakai
   versi model. Provenance versi (`dataset_source`, `dataset_checksum`, `label_counts`)
   tidak boleh dihapus atau ditebak untuk baris historis.
-- v1.1.1 berisi 24 dokumen legacy ditinjau dan 37 automated passes; automated checks
-  bukan human approval. Judgment 20 query evaluation-v1 disetujui untuk corpus
-  v1.0.0, bukan seluruh tambahan runtime v1.1.1.
+- v1.2.0 mempertahankan seluruh 61 dokumen v1.1.1 dan menambahkan 166 dokumen
+  kandidat: 137 lolos gate otomatis dan 29 berasal dari sampel tinjauan pemilik
+  (disetujui 2026-12-05). Automated checks bukan human approval dan bukan bukti
+  kebenaran. Judgment 20 query evaluation-v1 disetujui untuk corpus v1.0.0, bukan
+  untuk tambahan runtime v1.2.0.
 - Sebelum eksperimen: tetapkan corpus/query checksum, judgment independen, embedding
   revision, parameter, code revision dan budget. Jalankan baseline, satu perubahan
   yang diizinkan, lalu perbandingan dengan kondisi sepadan dan failure analysis.

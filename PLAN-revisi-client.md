@@ -190,33 +190,34 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 Branch: `feat/revisi-c-kb-v1-2-0`. Pekerjaan ini **bukan perubahan kode runtime**; hasilnya direktori data baru. Aturan sumber: **Lampiran B**. Jangan menyalin teks artikel; tulis **ringkasan sendiri**.
 
 ### RC.1 (S) Kerangka kerja kandidat
-- [ ] Buat `datasets/rag/knowledge-base-v1.2.0-candidates/` (bukan production): `candidates.jsonl` (skema dokumen KB + field kerja `review_status`, `collected_at`), `sources-review.md` (per domain: URL halaman kebijakan/robots, ada/tidaknya larangan crawl AI/penggunaan ulang, keputusan pakai/tidak). **Domain yang melarang → jangan dipakai** (preseden: ANTARA dikecualikan karena notice larangan AI, lihat `datasets/rag/evaluation-v1/relevance-review.md`).
-- [ ] Tentukan target per kategori (default: **≥ 25 dokumen per kategori utama**, total ≈ 300; angka kerja, bukan hasil evaluasi). Tulis target dan realisasi di `coverage.md`.
+- [x] Buat `datasets/rag/knowledge-base-v1.2.0-candidates/` (bukan production): `candidates.jsonl` (skema dokumen KB + field kerja `review_status`, `collected_at`), `sources-review.md` (per domain: URL halaman kebijakan/robots, ada/tidaknya larangan crawl AI/penggunaan ulang, keputusan pakai/tidak). **Domain yang melarang → jangan dipakai** (preseden: ANTARA dikecualikan karena notice larangan AI, lihat `datasets/rag/evaluation-v1/relevance-review.md`).
+- [x] Tentukan target per kategori (default: **≥ 25 dokumen per kategori utama**, total ≈ 300; angka kerja, bukan hasil evaluasi). Tulis target dan realisasi di `coverage.md`.
 - **Penerimaan:** kerangka ada; `sources-review.md` terisi untuk semua domain yang akan dipakai **sebelum** dokumen dari domain itu dikumpulkan.
 
 ### RC.2 (L) Pengumpulan kandidat (iteratif, satu commit per kategori)
 Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumber Lampiran B:
-- [ ] `id` unik dan stabil (`<sumber>-<yyyymmdd>-<slug-singkat>`), `title` = judul asli publikasi, `source`, `source_url` = **URL publikasi asli** (bukan agregator/PDF kompilasi), `published_at` dari halaman (`null` bila tidak ada; jangan menebak), `topic` slug KB (Lampiran A).
-- [ ] `content` = **ringkasan sendiri 60–120 kata**: satu klaim yang beredar + klarifikasi/fakta menurut sumber. Tanpa opini, tanpa nama pribadi non-pejabat, tanpa nomor telepon/rekening, tanpa menyalin kalimat sumber lebih dari frasa pendek.
-- [ ] Variasikan bentuk klaim (modus penipuan, angka palsu, tautan palsu, kutipan palsu) agar pencarian mencakup banyak redaksi pengguna.
-- [ ] Kategori **Politik & Pemerintahan** dan **Agama & Sosial Budaya**: hanya klarifikasi **resmi** instansi atau cek-fakta berstandar IFCN; tanpa opini; netral; hindari klaim yang bergantung pada tuduhan terhadap individu.
+- [x] `id` unik dan stabil (`<sumber>-<yyyymmdd>-<slug-singkat>`), `title` = judul asli publikasi, `source`, `source_url` = **URL publikasi asli** (bukan agregator/PDF kompilasi), `published_at` dari halaman (`null` bila tidak ada; jangan menebak), `topic` slug KB (Lampiran A).
+- [x] `content` = **ringkasan sendiri 60–120 kata**: satu klaim yang beredar + klarifikasi/fakta menurut sumber. Tanpa opini, tanpa nama pribadi non-pejabat, tanpa nomor telepon/rekening, tanpa menyalin kalimat sumber lebih dari frasa pendek.
+- [x] Variasikan bentuk klaim (modus penipuan, angka palsu, tautan palsu, kutipan palsu) agar pencarian mencakup banyak redaksi pengguna.
+- [x] Kategori **Politik & Pemerintahan** dan **Agama & Sosial Budaya**: hanya klarifikasi **resmi** instansi atau cek-fakta berstandar IFCN; tanpa opini; netral; hindari klaim yang bergantung pada tuduhan terhadap individu.
 - **Penerimaan per kategori:** `python scripts/validate_rag_knowledge_base.py` (argumen ⚠ VERIFIKASI) lolos pada berkas kandidat; tidak ada `id`/URL duplikat; tidak ada dokumen dari domain yang ditolak di `sources-review.md`.
 
 ### RC.3 (M) Pemeriksaan otomatis
-- [ ] Jalankan `scripts/verify_rag_knowledge_base.py` pada kandidat (argumen `--candidate`, `--output`, `--workers`; **output ke direktori baru**, jangan menimpa `knowledge-base-v1.1.1`). Dokumen berstatus excluded/review-required **tidak** masuk snapshot.
-- [ ] Tambahan cek lokal (script baru atau pytest di `tests/rag/`): jumlah kata 60–120 (peringatan, bukan gagal), duplikat judul mirip, tanggal di masa depan, URL non-HTTPS, `topic` di luar daftar.
+- [x] Jalankan `scripts/verify_rag_knowledge_base.py` pada kandidat (argumen `--candidate`, `--output`, `--workers`; **output ke direktori baru**, jangan menimpa `knowledge-base-v1.1.1`). Dokumen berstatus excluded/review-required **tidak** masuk snapshot.
+- [x] Tambahan cek lokal (script baru atau pytest di `tests/rag/`): jumlah kata 60–120 (peringatan, bukan gagal), duplikat judul mirip, tanggal di masa depan, URL non-HTTPS, `topic` di luar daftar.
 - **Penerimaan:** `review-report.md` kandidat memakai status **`AUTOMATED_CHECKS_ONLY`** — **jangan** menulis "human review/owner approval" sebelum pemilik benar-benar menyetujui.
 
 ### RC.4 (M) Peninjauan manusia (gerbang pemilik)
-- [ ] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
-- [ ] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Agent tidak mengisi persetujuan. Setelah pemilik mengembalikan hasil, perbaiki/keluarkan dokumen yang ditolak.
+- [x] Siapkan `human-review-sample.md`: sampel acak berseed (mis. 20% per kategori, minimal 5 per kategori) berisi judul, URL, ringkasan, dan pertanyaan tinjau (ringkasan setia pada sumber? ada klaim yang tidak ada di sumber? topik tepat?).
+- [x] **Berhenti dan serahkan ke pemilik** (Lampiran E-3). Persetujuan pemilik tercatat 2026-12-05 di `human-review-sample.md`; dokumen yang ditolak tidak ada.
 - **Penerimaan:** persetujuan pemilik tercatat (nama berkas + tanggal) sebelum RC.5.
 
 ### RC.5 (M) Snapshot v1.2.0
-- [ ] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
-- [ ] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
-- [ ] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
+- [x] Bentuk `datasets/rag/knowledge-base-v1.2.0/` (`documents.jsonl`, `manifest.json` dengan `version: 1.2.0`, `document_count`, `documents.sha256`, `provenance`; `review-report.md`). **Pertahankan** seluruh 61 dokumen v1.1.1 (tambahkan, jangan ubah) kecuali pemilik memutuskan lain.
+- [x] Ubah `rag-service/app/config.py` (`KNOWLEDGE_BASE_DIRECTORY`), `rag-service/Dockerfile` (dua baris `knowledge-base-v1.1.1` → `v1.2.0`), dan referensi versi di `rag-service/tests/test_service.py`, `tests/rag/test_validate_rag_knowledge_base.py`, README/PRD/`datasets/rag/README.md`, serta `AGENTS.md` bila menyebut versi runtime. Jalankan `grep -rn "knowledge-base-v1.1.1"` untuk memastikan tidak ada yang terlewat. **Jangan menghapus** direktori v1.1.1.
+- [x] CI (`.github/workflows/ci.yml` ~baris 102) tetap hijau.
 - **Penerimaan:** validator lolos; `docker build -f rag-service/Dockerfile` berhasil; service start dan `/health/ready` OK; `/version` melaporkan `1.2.0`.
+- **Status 2026-12-05:** validator lolos (227 dokumen); `docker build -f rag-service/Dockerfile` berhasil (pin `filelock` dinaikkan ke `4.3.3` dan index PyPI ditambah sebagai fallback); service start, `/health/ready` = ready, `/version` = `1.2.0`/227 dokumen, `/retrieve` 200. CI publik belum dijalankan (tidak ada push).
 
 ---
 

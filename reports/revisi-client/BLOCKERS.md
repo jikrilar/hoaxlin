@@ -54,7 +54,8 @@ Format entri:
 - **Yang dibutuhkan:** penambahan `1.2.0` ke `SUPPORTED_VERSIONS` sebagai bagian
   RC.5 (bukan menebak atau memaksa validasi lolos). Belum ada keputusan pemilik
   yang menghalangi; ini pekerjaan implementasi yang harus dijadwalkan.
-- **Status:** terbuka (dijadwalkan RC.5).
+- **Status:** tertutup (2026-12-05, RC.5 menambahkan `1.2.0` ke
+  `SUPPORTED_VERSIONS`; validator melaporkan `227 documents`).
 
 ## 2026-11-28 — Tahap B, RD.6 tidak punya sumber data degradasi
 
@@ -80,11 +81,9 @@ Format entri:
   `config/news_categories.php`) dan persetujuan label set evaluasi kategori.
   Setelah itu RB.2e dapat membuat set, menjalankan evaluator, dan mengusulkan
   ambang; pemilik memilih nilai akhir.
-- **Status:** terbuka. RB.2 kode endpoint selesai dengan default tanpa ambang
-  (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
-  kategori selalu berupa estimasi terbaik yang tersedia.
-
-## 2026-12-06 — E-1, tanggal rilis baseline sudah diputuskan tetapi belum terpasang di runtime
+- **Status:** tertutup (2026-12-06). Pemilik menyetujui 132 label (E-4);
+  `datasets/category-eval-v1/` berstatus `OWNER_APPROVED`; ambang
+  `CATEGORY_MIN_MARGIN=0.02` dan `CATEGORY_MIN_SCORE=0.0` dipakai, dipilih## 2026-12-06 — E-1, tanggal rilis baseline sudah diputuskan tetapi belum terpasang di runtime
 
 - **Masalah:** pemilik menetapkan `v1.0.0` = `2026-08-21` dan nilai sudah ada di
   `.env` lokal. Container `app` yang berjalan dibuat 2026-11-26, sebelum kode
@@ -98,15 +97,67 @@ Format entri:
   mengklaim tanggal tampil.
 - **Status:** terbuka (menunggu rilis; bukan blocker desain).
 
-## 2026-12-06 — RB.2e, set evaluasi kategori DRAFT menunggu E-4
+## 2026-12-05 — RC.2/RC.4, cakupan kandidat KB v1.2.0 dan gerbang peninjauan (diperbarui)
 
-- **Masalah:** `datasets/category-eval-v1/` sudah ada (132 klaim, 12 per
-  kategori), tetapi label kategori diberikan oleh agent dan **belum ditinjau
-  pemilik**. Akurasi baseline 0,447 dan hasil terbaik sweep 0,470; tidak ada
-  kombinasi ambang yang cukup kuat untuk dijadikan keputusan produksi.
-- **Yang dibutuhkan:** pemilik meninjau 132 label di
-  `datasets/category-eval-v1/review.md` dan memutuskan apakah (a) label disetujui
-  sehingga ambang boleh dipilih, (b) set diperbesar dulu, atau (c) fitur kategori
-  tidak dipertahankan sebagai perkiraan publik.
-- **Status:** terbuka. `min_score_kategori` dan `margin` tetap `0`; RB.2e belum
-  dicentang.
+- **Pembaruan 2026-12-05 (sore):** pemilik mengizinkan penelusuran manual domain
+  instansi dan meminta target 275 dokumen dipertahankan. Realisasi kini 255
+  dokumen pada sembilan kategori; 137 lolos saringan otomatis. Persetujuan
+  pemilik tercatat hanya untuk sampel 6 dokumen `politik-pemerintahan`;
+  kumpulan diperluas (69 dokumen sampel) **belum** ditinjau. Snapshot v1.2.0
+  (RC.5) tetap diblokir sampai E-3 diperbarui.
+- **Shortfall:** `hiburan-olahraga-gaya-hidup` baru 6 dokumen (target 25);
+  `penipuan` dan `agama`/`sosial-budaya` belum punya dokumen yang lolos gate
+  otomatis meski seluruh sumbernya terverifikasi. Gate `sufficient_content`
+  menolak 107 dokumen karena cakupan istilah/entitas, bukan karena isi salah.
+- **Yang dibutuhkan:** persetujuan E-3 untuk kumpulan diperluas; keputusan
+  apakah gate otomatis yang konservatif boleh dilonggarkan (mis. mengizinkan
+  sinonim/entitas yang disebut tanpa nama lengkap) atau dokumen yang tertahan
+  cukup dikeluarkan.
+- **Status:** tertutup (2026-12-05). Pemilik menyetujui 69 dokumen sampel;
+  snapshot v1.2.0 dibuat dengan 227 dokumen (137 lolos gate + 29 dari sampel).
+  Shortfall 255-vs-275 dan gate yang menahan 107 dokumen tetap dicatat sebagai
+  keterbatasan, bukan blocker.
+
+## 2026-12-05 — RC.2/RC.4, cakupan kandidat KB v1.2.0 dan gerbang peninjauan
+
+- **Masalah:** baru kategori `politik-pemerintahan` yang terkumpul (31 dokumen
+  dari `turnbackhoax.id`). Target kerja 275 dokumen untuk 10 kategori belum
+  tercapai, dan beberapa domain prioritas tidak dapat dipakai karena
+  pembatasan/penolakan yang tidak dapat diverifikasi: `bnpb.go.id` memuat
+  content-signal `ai-train=no` plus `Disallow` untuk ClaudeBot/GPTBot/CCBot
+  (ditolak), sedangkan `komdigi.go.id`, `kemensos.go.id`, `ojk.go.id`,
+  `bi.go.id`, dan `bmkg.go.id` menolak akses `robots.txt` sehingga tidak dapat
+  dipastikan diizinkan. Detail per domain ada di
+  `datasets/rag/knowledge-base-v1.2.0-candidates/sources-review.md`.
+- **Masalah (lanjutan):** RC.4 adalah gerbang pemilik (E-3). `human-review-sample.md`
+  sudah disiapkan tetapi belum ditinjau; snapshot v1.2.0 (RC.5) tidak boleh
+  dibuat sebelum persetujuan tercatat.
+- **Yang dibutuhkan:** (a) keputusan pemilik E-3 atas sampel di
+  `datasets/rag/knowledge-base-v1.2.0-candidates/human-review-sample.md`;
+  (b) keputusan pemilik apakah sumber tingkat-2 selain MAFINDO (mis.
+  `cekfakta.com`, Liputan6/Tempo Cek Fakta) dan domain instansi yang saat ini
+  memblokir akses otomatis boleh dipakai lewat penelusuran manual; (c) arahan
+  apakah target 275 dokumen dipertahankan atau diturunkan.
+- **Status:** tertutup (2026-12-05, disusul persetujuan E-3 dan RC.5). Tidak ada
+  training yang dijalankan; model aktif tidak berubah.
+
+## 2026-12-05 — RC.5, build image `rag-service` gagal karena konflik dependency lama
+
+- **Masalah:** `docker build -f rag-service/Dockerfile` gagal pada langkah pip:
+  `ResolutionImpossible` karena `torch==2.13.0+cpu` butuh `filelock`, sedangkan
+  `rag-service/constraints-runtime.txt` mengunci `filelock==4.2.7` dan versi itu
+  tidak tersedia di index `download.pytorch.org/whl/cpu` (HTTP 403).
+  Konflik ini **sudah ada sebelum tugas ini**: `constraints-runtime.txt` dan
+  `Dockerfile` tidak diubah oleh RC.5, dan kegagalan yang sama tereproduksi dengan
+  `python:3.12.12-slim-bookworm` polos memakai berkas constraint yang sama.
+  Image `hoaxlin-rag-test:local` yang ada (dibuat 2026-11-26) hanya memuat
+  dependensi test, bukan `torch`/`filelock`, sehingga tidak membuktikan langkah
+  pip produksi pernah berhasil dengan pin saat ini.
+- **Yang dibutuhkan:** tidak lagi.
+- **Status:** tertutup (2026-12-05). Pemilik mengizinkan penyesuaian pin;
+  `filelock==4.2.7` dinaikkan ke `4.3.3` di `constraints-runtime.txt` dan
+  `requirements.txt`, dan `--extra-index-url https://pypi.org/simple` ditambahkan
+  pada langkah instalasi `torch` di `rag-service/Dockerfile` agar paket non-torch
+  dapat diambil dari PyPI. `docker build -f rag-service/Dockerfile` berhasil;
+  image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
+  dokumen, `/health/ready` = ready, `/retrieve` 200.
