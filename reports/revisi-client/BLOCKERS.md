@@ -162,6 +162,17 @@ Format entri:
   image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
   dokumen, `/health/ready` = ready, `/retrieve` 200.
 
+## 2026-12-06 — RE.2, kredensial OpenAI tidak valid di stack uji
+
+- **Masalah:** seluruh 16 pemeriksaan pada stack terisolasi gagal di tahap
+  explanation dengan `PROVIDER_REQUEST_REJECTED` (HTTP 401 dari OpenAI).
+  Klasifikasi, kategori, dan retrieval berjalan normal sebelum kegagalan itu.
+- **Yang dibutuhkan:** kredensial OpenAI yang valid untuk uji tumpukan nyata
+  penuh. Bukan keputusan desain; tidak ada kode yang perlu diubah.
+- **Status:** terbuka. Tampilan hasil diverifikasi dengan tiga submission yang
+  diubah ke `completed` memakai explanation placeholder di database uji
+  terpisah; kualitas explanation tidak diklaim.
+
 ## 2026-12-06 — RD.6, tampilan "tidak ditemukan" (tertutup)
 
 - **Masalah:** halaman hasil menampilkan pesan "tidak ditemukan referensi" yang
