@@ -231,12 +231,12 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 - **Penerimaan:** status `DRAFT` sampai pemilik menyetujui (Lampiran E-5). Jangan menjalankan eksperimen yang dilaporkan sebagai bukti sebelum persetujuan.
 
 ### RD.2 (M) Baseline
-- [ ] Jalankan `scripts/evaluate_rag_retrieval.py --evaluation-directory datasets/rag/evaluation-v2 --corpus-directory datasets/rag/knowledge-base-v1.2.0 --output reports/revisi-client/rag/baseline/...` **tanpa** `min_score`, `top_k=3`. Catat Hit Rate, Precision/Recall@k, MRR, dan untuk query negatif: berapa persen mengembalikan dokumen (false positive). Simpan revision embedding dan git revision kode.
+- [x] Jalankan `scripts/evaluate_rag_retrieval.py --evaluation-directory datasets/rag/evaluation-v2 --corpus-directory datasets/rag/knowledge-base-v1.2.0 --output reports/revisi-client/rag/baseline/...` **tanpa** `min_score`, `top_k=3`. Catat Hit Rate, Precision/Recall@k, MRR, dan untuk query negatif: berapa persen mengembalikan dokumen (false positive). Simpan revision embedding dan git revision kode.
 - **Penerimaan:** laporan baseline tersimpan di direktori baru; tidak menimpa laporan lama.
 
 ### RD.3 (M) Sweep ambang skor
-- [ ] Sweep `min_score` (mis. 0.20–0.70 langkah 0.025) pada query positif **dan** negatif. Untuk tiap ambang laporkan: recall query positif, precision dokumen yang dikembalikan, **% query negatif yang menghasilkan nol dokumen**, jumlah rata-rata dokumen tampil.
-- [ ] Sajikan tabel + grafik kurva; **usulkan** ambang beserta trade-off. **Pemilik memilih ambang** (Lampiran E-6). Kriteria awal yang disarankan sebagai titik diskusi (placeholder, bukan rekomendasi statistik): ≥90% query negatif menghasilkan nol dokumen dan kehilangan recall query positif ≤ 15% dibanding baseline.
+- [x] Sweep `min_score` (mis. 0.20–0.70 langkah 0.025) pada query positif **dan** negatif. Untuk tiap ambang laporkan: recall query positif, precision dokumen yang dikembalikan, **% query negatif yang menghasilkan nol dokumen**, jumlah rata-rata dokumen tampil.
+- [x] Sajikan tabel + grafik kurva; **usulkan** ambang beserta trade-off. **Pemilik memilih ambang** (Lampiran E-6). Kriteria awal yang disarankan sebagai titik diskusi (placeholder, bukan rekomendasi statistik): ≥90% query negatif menghasilkan nol dokumen dan kehilangan recall query positif ≤ 15% dibanding baseline.
 - **Penerimaan:** keputusan ambang tertulis di `reports/revisi-client/rag/threshold-decision.md` (angka, alasan, tanggal, versi KB). Tidak ada ambang diterapkan tanpa keputusan ini.
 
 ### RD.4 (M) Eksperimen filter kategori (satu perubahan terpisah)
