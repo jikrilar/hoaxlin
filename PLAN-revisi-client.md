@@ -150,7 +150,7 @@ Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sud
 - [x] `rag-service/app/categorizer.py`: muat prototipe dari berkas yang dikirim bersama image (`rag-service/app/category_prototypes.json`, dihasilkan dari `config/news_categories.php` oleh script `scripts/export_category_prototypes.py` agar satu sumber). Hitung embedding prototipe saat startup; klasifikasi = kategori dengan skor kosinus tertinggi (rata-rata/maks per kategori — pilih lewat RB.2e).
 - [x] Endpoint `POST /categorize` `{text}` → `{category, score, margin, version}`; `category: "lainnya"` bila `score < min_score_kategori` atau `margin` (selisih skor #1–#2) di bawah batas. Validasi panjang teks sama dengan `/retrieve`. Tidak mengubah kontrak `/retrieve` yang ada.
 - [x] Test unit RAG dengan embedder palsu (tanpa unduh model), termasuk teks kosong/terlalu panjang/Unicode.
-- [ ] **RB.2e Evaluasi kategori** (wajib sebelum ambang dipakai): buat `datasets/category-eval-v1/` berisi `queries.jsonl` (≥ 12 klaim per kategori, **ditulis ulang** dari publikasi cek-fakta/instansi publik; bukan data pengguna/challenge) + `manifest.json` (checksum) + `review.md`. **Label kategori diberikan lalu disetujui pemilik** (Lampiran E-4); sebelum disetujui, status laporan `DRAFT`. Jalankan evaluator (akurasi per kategori, confusion matrix, tingkat `lainnya`) ke direktori output baru `reports/revisi-client/category-eval/`. Pilih `min_score_kategori` dan `margin` dari hasil; tulis alasannya. **Jangan memakai angka tebakan.**
+- [x] **RB.2e Evaluasi kategori** (wajib sebelum ambang dipakai): buat `datasets/category-eval-v1/` berisi `queries.jsonl` (≥ 12 klaim per kategori, **ditulis ulang** dari publikasi cek-fakta/instansi publik; bukan data pengguna/challenge) + `manifest.json` (checksum) + `review.md`. **Label kategori diberikan lalu disetujui pemilik** (Lampiran E-4); sebelum disetujui, status laporan `DRAFT`. Jalankan evaluator (akurasi per kategori, confusion matrix, tingkat `lainnya`) ke direktori output baru `reports/revisi-client/category-eval/`. Pilih `min_score_kategori` dan `margin` dari hasil; tulis alasannya. **Jangan memakai angka tebakan.**
 - **Penerimaan:** endpoint lulus test; laporan evaluasi ada; ambang berasal dari data; port RAG tetap internal.
 
 ### RB.3 (M) Kontrak dan adapter Laravel
@@ -361,7 +361,7 @@ Field wajib: `id, title, content, source, source_url, published_at (YYYY-MM-DD|n
 | E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) — **diputuskan `2026-08-21`** oleh pemilik pada 2026-12-06 | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
 | E-2 | Persetujuan daftar kategori (Lampiran A) | Pakai Lampiran A |
 | E-3 | Persetujuan peninjauan sampel KB v1.2.0 (RC.4) | **Berhenti**; snapshot tidak dibuat sebelum ada persetujuan |
-| E-4 | Persetujuan label set evaluasi kategori (RB.2e) | Status `DRAFT`; ambang kategori tidak dipakai produksi |
+| E-4 | Persetujuan label set evaluasi kategori (RB.2e) — **disetujui 2026-12-06**; ambang `margin=0.02` dipakai | Status `DRAFT`; ambang kategori tidak dipakai produksi |
 | E-5 | Persetujuan judgment `evaluation-v2` (RD.1) | Status `DRAFT`; hasil tidak dijadikan dasar keputusan |
 | E-6 | Pemilihan ambang `min_score` (RD.3) | Ambang tidak diterapkan; `RAG_MIN_SCORE` tetap kosong |
 | E-7 | Syarat penggunaan ulang konten TurnBackHoax/situs berita | Pakai hanya ringkasan + atribusi; hentikan bila ada larangan |
