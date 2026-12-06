@@ -20,6 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # `git show --check HEAD` compares against the parent commit, so the
+          # shallow default (depth 1) makes the whole tree look newly added and
+          # flags pre-existing vendor whitespace. Fetch history for this check.
+          fetch-depth: 0
       - name: Check whitespace
         run: git show --format= --check HEAD
       - name: Check workflows
