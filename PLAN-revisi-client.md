@@ -247,7 +247,7 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 
 ### RD.5 (M) Terapkan keputusan di aplikasi
 - [x] Setel default ambang sesuai keputusan RD.3: `config/services.php` (`min_score`), `docker-compose.yml` (default `RAG_MIN_SCORE`), `.env.docker.example`, `.env.example`. Pastikan Laravel meneruskan `min_score` (kode `RagRetriever` sudah mendukung).
-- [ ] Bila RD.4 menyetujui kategori: kirim `topics` dari `detection_results.category` pada `RetrieveSubmissionEvidence`; kategori `lainnya`/null → tanpa filter.
+- [x] ~~Bila RD.4 menyetujui kategori: kirim `topics` …~~ **Tidak berlaku:** RD.4 memutuskan filter kategori tidak diaktifkan (`reports/revisi-client/rag/rd4.md`).
 - [x] README/`rag-service/README.md`/PRD: ganti pernyataan "RAG_MIN_SCORE kosong/belum ada threshold" menjadi keputusan baru beserta dasar evaluasinya; sesuaikan `DocumentationWorkflowContractTest` agar cocok dengan **konfigurasi** (bukan sebaliknya).
 - **Penerimaan:** test `RagRetrieverTest`, `RetrieveSubmissionEvidenceTest`, `ResultEvidencePresentationTest` hijau; query negatif di test menghasilkan evidence kosong.
 
@@ -290,7 +290,7 @@ Branch: `chore/revisi-e-verification`.
 8. Rencana mundur: restore backup; image sebelumnya (`hoaxlin-app:local` lama) bila disimpan.
 
 ### RE.6 (S) Dokumen akhir
-- [ ] README/PRD/AGENTS: status revisi, versi KB runtime (1.2.0), keputusan ambang, kategori, tanggal rilis. Centang seluruh tugas di dokumen ini; sisakan yang tertunda dengan alasan.
+- [x] README/PRD/AGENTS: status revisi, versi KB runtime (1.2.0), keputusan ambang, kategori, tanggal rilis. Centang seluruh tugas di dokumen ini; sisakan yang tertunda dengan alasan. Ringkasan: [`reports/revisi-client/summary.md`](reports/revisi-client/summary.md).
 
 ---
 

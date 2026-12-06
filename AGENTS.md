@@ -180,8 +180,13 @@ UI berubah; PDF diuji terpisah karena tidak memakai Vite/JS.
 Revisi client mengikuti [`PLAN-revisi-client.md`](PLAN-revisi-client.md): statistik
 per kategori berita, relevansi referensi RAG, dan tanggal rilis model BERT. Rencana
 itu bukan izin untuk mengubah threshold/kalibrasi/model aktif, menimpa snapshot KB
-atau laporan historis, atau menjalankan training. Empat gerbang memerlukan
-persetujuan pemilik sebelum dilanjutkan: E-3 (sampel KB v1.2.0, RC.4), E-4 (label
-set evaluasi kategori, RB.2e), E-5 (judgment `evaluation-v2`, RD.1), dan E-6
-(pemilihan ambang `min_score`, RD.3). Tanpa persetujuan, kerjakan bagian lain dan
-catat blocker di `reports/revisi-client/BLOCKERS.md`.
+atau laporan historis, atau menjalankan training.
+
+Status: Tahap A–D selesai di branch masing-masing; Tahap E (verifikasi) selesai.
+Empat gerbang pemilik sudah disetujui dan tercatat — E-3 (sampel KB v1.2.0,
+2026-12-05), E-4 (label set evaluasi kategori, 2026-12-06), E-5 (judgment `evaluation-v2`,
+2026-12-06), E-6 (`min_score=0.60`, 2026-12-06). Persetujuan baru tetap diperlukan
+untuk mengubah keputusan tersebut, mengganti model aktif, atau menjalankan
+training. Hasil, batasan, dan runbook rilis ada di
+[`reports/revisi-client/`](reports/revisi-client/README.md); catat blocker di
+`reports/revisi-client/BLOCKERS.md`.
