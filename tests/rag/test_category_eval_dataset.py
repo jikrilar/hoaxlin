@@ -75,10 +75,12 @@ class CategoryEvalDatasetTest(unittest.TestCase):
         self.assertEqual(digest, manifest["queries"]["sha256"])
         self.assertEqual(len(load_queries()), manifest["query_count"])
 
-    def test_status_stays_draft_until_the_owner_approves(self) -> None:
+    def test_manifest_records_the_owner_approval(self) -> None:
         manifest = json.loads((DATASET / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual("DRAFT", manifest["status"])
-        self.assertEqual("PENDING_OWNER_REVIEW", manifest["labels"]["status"])
+        self.assertEqual("APPROVED", manifest["status"])
+        self.assertEqual("OWNER_APPROVED", manifest["labels"]["status"])
+        self.assertEqual("E-4", manifest["labels"]["owner_decision"])
+        self.assertRegex(manifest["labels"]["approved_at"], r"\A\d{4}-\d{2}-\d{2}\Z")
 
     def test_no_claim_is_copied_from_the_challenge_or_knowledge_base(self) -> None:
         queries = [r["query"].strip().lower() for r in load_queries()]

@@ -1,8 +1,8 @@
 # Category evaluation set v1 — DRAFT
-Status: **DRAFT — PENDING OWNER REVIEW (E-4)**. The category labels below were
-assigned by the agent. The owner has not reviewed them, and no approval is
-recorded. Do not treat any metric computed from this set as a production
-decision until the owner approves the labels.
+Status: **OWNER_APPROVED (E-4, 2026-12-06)**. The owner reviewed and approved all
+132 category labels below. The agent did not change any label after approval.
+The approved thresholds derived from this set are recorded in
+`rag-service/app/config.py` and `reports/revisi-client/category-eval/report.md`.
 Queries: 132 (`queries.jsonl`, SHA-256 `9fd1e6b53e9ca41b24bd1b91d2024c68b826e9557730a1ca6ca8918989a440ee`).
 ## What this set is
 - 12 claims per Lampiran A category, 132 total, including a `lainnya` bucket.
@@ -27,8 +27,8 @@ publisher's own section:
   claims (karhutla, tambang, konservasi).
 - `lainnya`: claims that do not fit any subject category, e.g. foreign conflict
   footage, product rumours, hoax resignation letters.
-## Owner review questions (E-4)
-For each record, please check:
+## Owner review record (E-4)
+The owner approved the labels on 2026-12-06. The questions below are kept as the review record:
 1. Is the label the category a reader would expect for this claim?
 2. Is the claim a faithful paraphrase of the linked article (no invented fact)?
 3. Are the `lainnya` records genuinely uncategorisable, or do they belong to a

@@ -1,6 +1,6 @@
 # Set evaluasi kategori berita v1
 
-Status: **DRAFT — menunggu peninjauan pemilik (E-4)**.
+Status: **disetujui pemilik (E-4, 2026-12-06)**.
 
 Set ini mengukur endpoint `POST /categorize` pada layanan RAG: 132 klaim, 12 per
 kategori Lampiran A termasuk `lainnya`. Setiap klaim adalah parafrase yang
@@ -36,12 +36,12 @@ docker run --rm --user "$(id -u):$(id -g)" --entrypoint sh \
 
 Hasil baseline dan sweep ambang ada di
 [`reports/revisi-client/category-eval/report.md`](../../reports/revisi-client/category-eval/report.md).
-Ambang `min_score_kategori` dan `margin` **belum ditetapkan**; keduanya tetap `0`
-sampai pemilik menyetujui label dan memilih ambang.
+Ambang yang dipakai: `CATEGORY_MIN_SCORE=0.0` dan `CATEGORY_MIN_MARGIN=0.02`
+(dari sweep pada laporan evaluasi).
 
 ## Memperbarui set
 
 Menambah atau mengubah baris wajib memperbarui `manifest.json`
 (`query_count`, `queries.sha256`, sebaran) dan menjalankan
-`python -m unittest tests.rag.test_category_eval_dataset`. Status tetap `DRAFT`
-sampai pemilik mencatat persetujuan.
+`python -m unittest tests.rag.test_category_eval_dataset`. Perubahan label setelah
+persetujuan pemilik memerlukan persetujuan ulang (E-4).

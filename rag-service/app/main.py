@@ -15,6 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.categorizer import CategoryClassifier, PrototypeSet
 from app.config import (
+    CATEGORY_MIN_MARGIN,
+    CATEGORY_MIN_SCORE,
     CATEGORY_PROTOTYPES_PATH,
     KNOWLEDGE_BASE_DIRECTORY,
     MAX_QUERY_LENGTH,
@@ -111,8 +113,8 @@ def create_app(
     knowledge_base_directory: Path = KNOWLEDGE_BASE_DIRECTORY,
     embedding_factory: Callable[[], EmbeddingBackend] = SentenceTransformerEmbedding,
     category_prototypes_path: Path = CATEGORY_PROTOTYPES_PATH,
-    category_min_score: float = 0.0,
-    category_min_margin: float = 0.0,
+    category_min_score: float = CATEGORY_MIN_SCORE,
+    category_min_margin: float = CATEGORY_MIN_MARGIN,
     category_aggregate: str = "max",
 ) -> FastAPI:
     """Inject paths/backends in tests; HTTP requests never accept either."""

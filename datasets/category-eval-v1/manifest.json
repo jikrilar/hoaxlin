@@ -2,7 +2,7 @@
   "dataset_name": "hoaxlin-news-category-evaluation",
   "version": "1.0.0",
   "schema_version": "1.0.0",
-  "status": "DRAFT",
+  "status": "APPROVED",
   "query_count": 132,
   "queries": {
     "path": "queries.jsonl",
@@ -25,9 +25,10 @@
     "turnbackhoax.id": 132
   },
   "labels": {
-    "status": "PENDING_OWNER_REVIEW",
+    "status": "OWNER_APPROVED",
     "owner_decision": "E-4",
-    "note": "Category labels were assigned by the agent. The owner has not reviewed them; no approval is recorded."
+    "approved_at": "2026-12-06",
+    "note": "Owner approved all 132 category labels on 2026-12-06. No label was changed by the agent after approval."
   },
   "provenance": {
     "authoring": "Claims paraphrased by the agent from public MAFINDO/TurnBackHoax fact-check articles listed in each record's source_url.",

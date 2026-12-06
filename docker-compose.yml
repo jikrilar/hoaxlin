@@ -248,6 +248,11 @@ services:
     expose:
       - "8002"
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      # Owner-approved category thresholds (E-4). Empty values fall back to the
+      # service defaults in rag-service/app/config.py.
+      CATEGORY_MIN_SCORE: "${CATEGORY_MIN_SCORE:-0.0}"
+      CATEGORY_MIN_MARGIN: "${CATEGORY_MIN_MARGIN:-0.02}"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health/live', timeout=3).read()"]
       interval: 15s

@@ -1,8 +1,7 @@
 # Evaluasi kategori berita v1 — DRAFT
 
-Status: **DRAFT**. Label kategori pada `datasets/category-eval-v1/` diberikan oleh
-agent dan **belum ditinjau pemilik** (gerbang E-4). Tidak ada ambang produksi yang
-ditetapkan dari laporan ini, dan `min_score_kategori` / `margin` tetap `0`.
+Status: **label disetujui pemilik (E-4, 2026-12-06)**. Ambang yang dipakai:
+`CATEGORY_MIN_SCORE=0.0`, `CATEGORY_MIN_MARGIN=0.02`.
 
 Tanggal: 2026-12-06. Dataset: `category-eval-v1` versi `1.0.0`, 132 klaim
 (12 per kategori Lampiran A), SHA-256 query
@@ -51,32 +50,52 @@ Tidak ada kombinasi yang melampaui **0,47**. Kenaikan terbesar berasal dari
 `min_margin=0,02`, yang menaikkan recall `lainnya` dari 0 menjadi 0,417 dengan
 biaya fallback 16,7% pada klaim yang sebenarnya berkategori.
 
+## Ambang yang dipakai
+
+Setelah label disetujui pemilik, `min_margin = 0,02` diterapkan (skor dasar tetap
+0). Dasar pemilihannya:
+
+- Menaikkan akurasi 0,4470 → **0,4697** dan recall `lainnya` 0 → **0,417**.
+- Biayanya 16,7% klaim berkategori jatuh ke `lainnya`; akurasi kategori selain
+  `lainnya` turun tipis 0,4917 → 0,4750.
+- Stabil: pada leave-one-out 132 kali, konfigurasi ini lebih baik di **132/132**
+  lipatan (rerata 0,4697, sd 0,0038), sedangkan baseline 0,4470.
+- Tidak ada nilai `min_score` > 0 yang menaikkan akurasi, jadi skor dasar
+  dibiarkan 0.
+
+Verifikasi ulang dengan ambang diterapkan menghasilkan **62/132 = 0,4697**
+(`reports/revisi-client/category-eval/adopted/results.json`).
+
 ## Kesimpulan
 
-1. **Ambang tidak ditetapkan.** Selisih 0,447 → 0,470 berada dalam rentang satu
-   salah klasifikasi (1/132 = 0,0076); memilih ambang dari data ini akan menjadi
-   angka tebakan, bukan keputusan berbasis bukti. `min_score_kategori` dan
-   `margin` tetap `0`.
+1. **Ambang ditetapkan dari data**, bukan ditebak: `margin = 0,02`, skor dasar 0.
+   Angka ini konservatif; ia menukar sedikit akurasi kategori dengan kemampuan
+   menyatakan `lainnya` saat dua kategori berdekatan.
 2. **Pendekatan prototipe belum memadai untuk 11 kategori.** Kategori yang
    prototipenya konkret dan sempit (`bencana-cuaca`, `kesehatan`, `pendidikan`)
    bekerja; kategori yang berbagi kosakata luas (`bantuan-layanan-publik`,
    `politik-pemerintahan`, `ekonomi-keuangan`, `penipuan`) saling tertukar.
    `lainnya` tidak pernah diprediksi tanpa ambang karena selalu ada kategori
    dengan skor kosinus tertinggi.
-3. **Laporan ini tidak mengubah runtime.** `category_version` tetap `"1"`, ambang
-   layanan tetap nol, dan lencana publik tetap menyebut "perkiraan otomatis".
+3. **Runtime berubah hanya pada ambang.** `category_version` tetap `"1"`;
+   layanan RAG kini memakai `CATEGORY_MIN_MARGIN=0.02`; lencana publik tetap
+   menyebut "perkiraan otomatis" karena akurasi 0,47 belum cukup untuk klaim
+   lebih kuat.
 
-## Yang dibutuhkan dari pemilik (E-4)
+## Catatan untuk pemilik
 
-- Tinjau 132 label pada `datasets/category-eval-v1/review.md`.
-- Putuskan apakah 132 klaim (12/kategori) cukup sebagai dasar, atau perlu
-  diperbesar sebelum ambang dipilih.
-- Jika akurasi 0,45–0,47 dianggap tidak memadai untuk fitur publik, putuskan
-  apakah klasifikasi kategori dipertahankan sebagai perkiraan, diganti
-  pendekatan, atau dimatikan di UI.
+- Label sudah disetujui (E-4, 2026-12-06). Perubahan label berikutnya memerlukan
+  persetujuan ulang.
+- Akurasi 0,47 tetap rendah. Kategori masih ditampilkan sebagai "perkiraan
+  otomatis"; jika angka ini tidak memadai untuk fitur publik, keputusan
+  berikutnya adalah mengganti pendekatan atau menyembunyikan kategori di UI —
+  bukan menurunkan ambang tanpa data baru.
+- Set hanya bersumber dari MAFINDO; memperluas sumber akan menguji kosakata yang
+  lebih beragam.
 
 ## Berkas
 
 - `results.json` — hasil per klaim pada baseline (termasuk `predictions`).
 - `sweep.json` — 64 kombinasi ambang.
+- `adopted/results.json` — hasil ulang dengan ambang `margin=0.02` diterapkan.
 - `report.md` — dokumen ini.
