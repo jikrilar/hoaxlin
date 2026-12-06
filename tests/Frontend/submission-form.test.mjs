@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { countText, textError, mount } from '../../resources/js/pages/submission-form.js';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 10));
-function fixture(value = '') {
+function fixture(value = '', { matchesDisabled = false } = {}) {
     const attrs = new Map([['aria-invalid', 'false']]);
     const input = Object.assign(new EventTarget(), {
         value, minLength: 50, maxLength: 50000, custom: '', disabled: false,
+        matches: selector => selector === ':disabled' ? matchesDisabled : false,
         getAttribute: key => attrs.get(key), setAttribute: (key, value) => attrs.set(key, value),
         setCustomValidity(value) { this.custom = value; },
         reportValidity() { if (this.custom) this.dispatchEvent(new Event('invalid')); return !this.custom; },
@@ -101,5 +102,19 @@ test('reset clears client feedback; canceled reset retains it', async () => {
     assert.equal(f.error.hidden, true);
     assert.equal(f.input.custom, '');
     assert.equal(f.counter.textContent, '0 karakter');
+    cleanup();
+});
+
+test('a text panel disabled by its fieldset never blocks submission', async () => {
+    // The user switched to another tab; the text textarea is barred by an
+    // ancestor <fieldset disabled>, so its own `disabled` is false while
+    // `:disabled` matches. Submission must proceed untouched.
+    const f = fixture('', { matchesDisabled: true });
+    const cleanup = mount(f.root);
+    const event = submit();
+    f.form.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, false, 'a barred textarea must not cancel submit');
+    assert.equal(f.input.custom, '', 'no custom validity is written to a barred control');
+    assert.equal(f.status.textContent, '', 'a barred control never announces a request');
     cleanup();
 });
