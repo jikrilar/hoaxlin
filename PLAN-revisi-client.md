@@ -266,7 +266,7 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 Branch: `chore/revisi-e-verification`.
 
 ### RE.1 (M) Regresi penuh
-- [ ] Seluruh pemeriksaan §0.3 (Laravel full suite, Pint, node tests, `npm run build`, RAG unit + service tests, validator KB). Catat angka aktual (lulus/skip/warning) di `reports/revisi-client/final.md`.
+- [x] Seluruh pemeriksaan §0.3 (Laravel full suite, Pint, node tests, `npm run build`, RAG unit + service tests, validator KB). Catat angka aktual (lulus/skip/warning) di `reports/revisi-client/final.md`.
 
 ### RE.2 (M) Uji tumpukan nyata (bukan fixture)
 - [ ] Jalankan stack Docker lengkap (MySQL, Redis, BERT nyata, RAG v1.2.0). Kirim ≥ 10 pemeriksaan uji **yang ditulis sendiri** (bukan data pengguna) lintas kategori + 3 yang tidak berhubungan dengan KB. Verifikasi: kategori terisi, referensi relevan tampil, "tidak ditemukan" tampil untuk yang di luar KB, tanggal rilis tampil di footer/hasil/statistik.
