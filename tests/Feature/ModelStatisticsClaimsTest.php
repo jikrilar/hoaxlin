@@ -42,7 +42,7 @@ class ModelStatisticsClaimsTest extends TestCase
             ->assertDontSee('PRIVATE_STATISTICS_INPUT')->assertDontSee('PRIVATE_STATISTICS_EXPLANATION')->assertDontSee('private-owner@example.test')
             ->assertDontSee('95%+')->assertDontSee('cdn.jsdelivr.net');
         $this->assertSame(5, $response->viewData('trend')->sum('total'));
-        $this->assertEquals(['valid' => 2, 'hoax' => 2, 'meragukan' => 1], $response->viewData('byTopic'));
+        $this->assertEquals(['valid' => 2, 'hoax' => 2, 'meragukan' => 1], $response->viewData('byLabel'));
         $dom = $this->statisticsDom($response->getContent());
         $this->assertSame(12, $dom->query('//table[@id="statistics-trend-table"]/tbody/tr')->length);
         $row = $dom->query('//tr[@data-statistics-month="2026-09"]/*');
@@ -50,8 +50,9 @@ class ModelStatisticsClaimsTest extends TestCase
         $this->assertSame('2', $dom->evaluate('string(//tr[@data-statistics-label="hoax"]/td)'));
         $this->assertSame(1, $dom->query('//main')->length);
         $this->assertSame(1, $dom->query('//main//h1')->length);
-        // T2.9: two progressive-enhancement charts (trend + label distribution), both hidden until JS.
-        $this->assertSame(2, $dom->query('//figure[@hidden]//canvas[@role="img"]')->length);
+        // T2.9 + RB.6: three progressive-enhancement charts (trend, label distribution,
+        // category breakdown), all hidden until JS runs and every one backed by a table.
+        $this->assertSame(3, $dom->query('//figure[@hidden]//canvas[@role="img"]')->length);
         $html = $response->getContent();
         // The chart is now primary and the native table follows it inside a disclosure.
         $this->assertLessThan(strpos($html, 'id="statistics-trend-table"'), strpos($html, '<canvas'));
@@ -131,6 +132,77 @@ class ModelStatisticsClaimsTest extends TestCase
         $this->assertStringNotContainsString('100% akurat', $model->textContent);
     }
 
+    public function test_category_breakdown_counts_labels_per_category_and_includes_uncategorized(): void
+    {
+        $this->travelTo('2026-09-15 12:00:00');
+
+        $this->categorized('kesehatan', 'hoax');
+        $this->categorized('kesehatan', 'valid');
+        $this->categorized('kesehatan', 'meragukan');
+        $this->categorized('ekonomi-keuangan', 'hoax');
+        // Older results have no category yet.
+        $this->categorized(null, 'valid');
+        $this->categorized(null, 'hoax');
+        // A category no longer present in the config must still be counted.
+        $this->categorized('kategori-lama', 'valid');
+
+        $response = $this->get(route('statistik'))->assertOk();
+        $byCategory = collect($response->viewData('byCategory'))->keyBy('slug');
+
+        $this->assertSame(['hoax' => 1, 'valid' => 1, 'meragukan' => 1, 'total' => 3], $byCategory['kesehatan']['counts']);
+        $this->assertSame('Kesehatan', $byCategory['kesehatan']['label']);
+        $this->assertSame(['hoax' => 1, 'valid' => 0, 'meragukan' => 0, 'total' => 1], $byCategory['ekonomi-keuangan']['counts']);
+        $this->assertSame(2, $byCategory['']['counts']['total'], 'uncategorized rows are reported under an empty slug');
+        $this->assertSame('Belum dikategorikan', $byCategory['']['label']);
+        $this->assertSame(1, $byCategory['kategori-lama']['counts']['total'], 'unknown slugs stay visible');
+
+        // Ordered by total descending, so the biggest bucket leads.
+        $this->assertSame('kesehatan', $response->viewData('byCategory')[0]['slug']);
+
+        // The page never claims the category is a fact.
+        $response->assertSee('Berita menurut kategori')
+            ->assertSee('Kategori ditentukan otomatis dan merupakan perkiraan')
+            ->assertSee('Belum dikategorikan')
+            ->assertSee('pemeriksaan lama dikategorikan ulang secara bertahap');
+
+        $dom = $this->statisticsDom($response->getContent());
+        $this->assertSame(1, $dom->query('//table[@id="statistics-category-table"]')->length);
+        $this->assertSame(
+            ['Kesehatan', '3', '1', '1', '1'],
+            array_map(
+                fn ($cell) => trim($cell->textContent),
+                iterator_to_array($dom->query('//tr[@data-statistics-category="kesehatan"]/*')),
+            ),
+        );
+        $this->assertSame(1, $dom->query('//canvas[@data-statistics-categories]')->length);
+        $this->assertSame(0, $dom->query('//main//*[@style]')->length);
+    }
+
+    public function test_category_section_shows_an_empty_state_when_there_are_no_results(): void
+    {
+        $this->travelTo('2026-09-15 12:00:00');
+
+        $response = $this->get(route('statistik'))->assertOk();
+
+        $this->assertSame([], $response->viewData('byCategory'));
+        $response->assertSee('Belum ada hasil yang dapat dikelompokkan per kategori.');
+        $dom = $this->statisticsDom($response->getContent());
+        $this->assertSame(0, $dom->query('//canvas[@data-statistics-categories]')->length);
+    }
+
+    public function test_category_totals_match_the_label_distribution(): void
+    {
+        $this->travelTo('2026-09-15 12:00:00');
+        $this->categorized('kesehatan', 'hoax');
+        $this->categorized(null, 'valid');
+
+        $response = $this->get(route('statistik'))->assertOk();
+        $labelTotal = array_sum($response->viewData('byLabel'));
+        $categoryTotal = collect($response->viewData('byCategory'))->sum(fn (array $row): int => $row['counts']['total']);
+
+        $this->assertSame($labelTotal, $categoryTotal);
+    }
+
     public function test_model_disclosure_reports_the_release_date_not_the_updated_at(): void
     {
         $this->travelTo('2026-09-15 12:00:00');
@@ -196,6 +268,17 @@ class ModelStatisticsClaimsTest extends TestCase
         DetectionResult::factory()->for($submission)->create(['label' => 'meragukan']);
         $this->get(route('statistik'))->assertOk()->assertSee('0 pemeriksaan')->assertSee('1 hasil dengan label tersimpan')
             ->assertSee('Belum ada pemeriksaan dalam periode 12 bulan ini.')->assertDontSee('Belum ada hasil dengan label tersimpan.');
+    }
+
+    private function categorized(?string $category, string $label): DetectionResult
+    {
+        $submission = Submission::factory()->create(['status' => 'completed', 'created_at' => '2026-09-02 10:00:00']);
+
+        return DetectionResult::factory()->for($submission)->create([
+            'label' => $label,
+            'category' => $category,
+            'category_version' => $category === null ? null : '1',
+        ]);
     }
 
     private function statisticsDom(string $html): DOMXPath

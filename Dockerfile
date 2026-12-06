@@ -118,6 +118,7 @@ COPY docker-compose.yml ./
 COPY README.md PRD.md ./
 COPY bert-service/README.md ./bert-service/README.md
 COPY datasets/samples/incremental-training-sample.csv ./datasets/samples/incremental-training-sample.csv
+COPY rag-service/app/category_prototypes.json ./rag-service/app/category_prototypes.json
 COPY scripts/ ./scripts/
 COPY tests/ ./tests/
 

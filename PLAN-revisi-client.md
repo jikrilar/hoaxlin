@@ -141,48 +141,48 @@ Branch: `feat/revisi-a-model-release-date`. Ukuran kecil, independen.
 Branch: `feat/revisi-b-news-category`. Ukuran besar. Daftar kategori: **Lampiran A**.
 
 ### RB.1 (S) Sumber tunggal kategori
-- [ ] `config/news_categories.php`: untuk tiap kategori `slug`, `label` (ID), `description` (satu kalimat), `kb_topics` (pemetaan ke slug topik KB, Lampiran A), `prototypes` (3–6 kalimat contoh klaim ringkas **buatan sendiri**, bukan dari challenge set/data pengguna; dipakai klasifikasi, tahap RB.2). Tambahkan `version` string (mis. `1`) untuk pelacakan.
-- [ ] `app/Support/NewsCategory.php`: helper `label($slug)`, `all()`, `fromKbTopic($topic)`; slug tak dikenal → `lainnya`.
+- [x] `config/news_categories.php`: untuk tiap kategori `slug`, `label` (ID), `description` (satu kalimat), `kb_topics` (pemetaan ke slug topik KB, Lampiran A), `prototypes` (3–6 kalimat contoh klaim ringkas **buatan sendiri**, bukan dari challenge set/data pengguna; dipakai klasifikasi, tahap RB.2). Tambahkan `version` string (mis. `1`) untuk pelacakan.
+- [x] `app/Support/NewsCategory.php`: helper `label($slug)`, `all()`, `fromKbTopic($topic)`; slug tak dikenal → `lainnya`.
 - **Penerimaan:** unit test; seluruh slug KB v1.1.1 terpetakan atau jatuh ke `lainnya` secara eksplisit.
 
 ### RB.2 (L) Klasifikasi kategori (endpoint di layanan RAG)
 Pendekatan: **embedding nearest-prototype** memakai model embedding RAG yang sudah ada (tanpa biaya API, deterministik, tanpa dependency baru). Antarmuka dibuat dapat diganti (RB.3).
-- [ ] `rag-service/app/categorizer.py`: muat prototipe dari berkas yang dikirim bersama image (`rag-service/app/category_prototypes.json`, dihasilkan dari `config/news_categories.php` oleh script `scripts/export_category_prototypes.py` agar satu sumber). Hitung embedding prototipe saat startup; klasifikasi = kategori dengan skor kosinus tertinggi (rata-rata/maks per kategori — pilih lewat RB.2e).
-- [ ] Endpoint `POST /categorize` `{text}` → `{category, score, margin, version}`; `category: "lainnya"` bila `score < min_score_kategori` atau `margin` (selisih skor #1–#2) di bawah batas. Validasi panjang teks sama dengan `/retrieve`. Tidak mengubah kontrak `/retrieve` yang ada.
-- [ ] Test unit RAG dengan embedder palsu (tanpa unduh model), termasuk teks kosong/terlalu panjang/Unicode.
-- [ ] **RB.2e Evaluasi kategori** (wajib sebelum ambang dipakai): buat `datasets/category-eval-v1/` berisi `queries.jsonl` (≥ 12 klaim per kategori, **ditulis ulang** dari publikasi cek-fakta/instansi publik; bukan data pengguna/challenge) + `manifest.json` (checksum) + `review.md`. **Label kategori diberikan lalu disetujui pemilik** (Lampiran E-4); sebelum disetujui, status laporan `DRAFT`. Jalankan evaluator (akurasi per kategori, confusion matrix, tingkat `lainnya`) ke direktori output baru `reports/revisi-client/category-eval/`. Pilih `min_score_kategori` dan `margin` dari hasil; tulis alasannya. **Jangan memakai angka tebakan.**
+- [x] `rag-service/app/categorizer.py`: muat prototipe dari berkas yang dikirim bersama image (`rag-service/app/category_prototypes.json`, dihasilkan dari `config/news_categories.php` oleh script `scripts/export_category_prototypes.py` agar satu sumber). Hitung embedding prototipe saat startup; klasifikasi = kategori dengan skor kosinus tertinggi (rata-rata/maks per kategori — pilih lewat RB.2e).
+- [x] Endpoint `POST /categorize` `{text}` → `{category, score, margin, version}`; `category: "lainnya"` bila `score < min_score_kategori` atau `margin` (selisih skor #1–#2) di bawah batas. Validasi panjang teks sama dengan `/retrieve`. Tidak mengubah kontrak `/retrieve` yang ada.
+- [x] Test unit RAG dengan embedder palsu (tanpa unduh model), termasuk teks kosong/terlalu panjang/Unicode.
+- [x] **RB.2e Evaluasi kategori** (wajib sebelum ambang dipakai): buat `datasets/category-eval-v1/` berisi `queries.jsonl` (≥ 12 klaim per kategori, **ditulis ulang** dari publikasi cek-fakta/instansi publik; bukan data pengguna/challenge) + `manifest.json` (checksum) + `review.md`. **Label kategori diberikan lalu disetujui pemilik** (Lampiran E-4); sebelum disetujui, status laporan `DRAFT`. Jalankan evaluator (akurasi per kategori, confusion matrix, tingkat `lainnya`) ke direktori output baru `reports/revisi-client/category-eval/`. Pilih `min_score_kategori` dan `margin` dari hasil; tulis alasannya. **Jangan memakai angka tebakan.**
 - **Penerimaan:** endpoint lulus test; laporan evaluasi ada; ambang berasal dari data; port RAG tetap internal.
 
 ### RB.3 (M) Kontrak dan adapter Laravel
-- [ ] `app/Contracts/CategoryClassifier.php` (`classify(string $text): ?CategoryResult`) + `app/Services/Rag/RagCategoryClassifier.php` (HTTP ke `/categorize`, pola yang sama dengan `RagRetriever`: timeout, circuit breaker, `AiServiceException`) + `app/Services/Fakes/FakeCategoryClassifier.php` untuk test. Binding di service provider.
+- [x] `app/Contracts/CategoryClassifier.php` (`classify(string $text): ?CategoryResult`) + `app/Services/Rag/RagCategoryClassifier.php` (HTTP ke `/categorize`, pola yang sama dengan `RagRetriever`: timeout, circuit breaker, `AiServiceException`) + `app/Services/Fakes/FakeCategoryClassifier.php` untuk test. Binding di service provider.
 - **Penerimaan:** `RagCategoryClassifierTest` (sukses, timeout, 503, respons tak valid). Tidak ada teks pengguna di log.
 
 ### RB.4 (M) Penyimpanan dan pipeline
-- [ ] Migrasi additive pada `detection_results`: `category` string(32) nullable **indexed**, `category_score` decimal(5,4) nullable, `category_version` string(16) nullable. Tambah ke `$fillable`.
-- [ ] Di `RetrieveSubmissionEvidence` (tahap "Mencari rujukan terkait"; **tanpa stage baru**): panggil classifier **sebelum** retrieval; simpan hasilnya. Kegagalan kategori **non-fatal**: `category = null`, pipeline lanjut, catat event kegagalan dengan kode yang sudah ada (tanpa teks). Idempoten saat retry (jangan menulis ulang bila sudah terisi dengan `category_version` sama).
-- [ ] Gunakan teks analisis yang sama dengan retrieval (`analysis_text`, dipotong 4000 karakter).
+- [x] Migrasi additive pada `detection_results`: `category` string(32) nullable **indexed**, `category_score` decimal(5,4) nullable, `category_version` string(16) nullable. Tambah ke `$fillable`.
+- [x] Di `RetrieveSubmissionEvidence` (tahap "Mencari rujukan terkait"; **tanpa stage baru**): panggil classifier **sebelum** retrieval; simpan hasilnya. Kegagalan kategori **non-fatal**: `category = null`, pipeline lanjut, catat event kegagalan dengan kode yang sudah ada (tanpa teks). Idempoten saat retry (jangan menulis ulang bila sudah terisi dengan `category_version` sama).
+- [x] Gunakan teks analisis yang sama dengan retrieval (`analysis_text`, dipotong 4000 karakter).
 - **Penerimaan:** `PipelineIntegrationTest`/`RetrieveSubmissionEvidenceTest` diperluas: sukses, classifier gagal (pipeline tetap selesai), retry idempoten, hasil `meragukan` juga dikategorikan.
 
 ### RB.5 (M) Backfill data lama
-- [ ] `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}`: hanya baris `category IS NULL` dan punya `analysis_text`; chunk by id; throttle; **tidak mencetak/men-log teks**; ringkasan jumlah (diproses/dilewati/gagal); aman diulang. ⚠ VERIFIKASI: teks analisis lama masih tersimpan; baris tanpa teks dilewati dan dilaporkan.
-- [ ] Test dengan `FakeCategoryClassifier`.
+- [x] `php artisan categories:backfill {--dry-run} {--limit=} {--chunk=100}`: hanya baris `category IS NULL` dan punya `analysis_text`; chunk by id; throttle; **tidak mencetak/men-log teks**; ringkasan jumlah (diproses/dilewati/gagal); aman diulang. ⚠ VERIFIKASI: teks analisis lama masih tersimpan; baris tanpa teks dilewati dan dilaporkan.
+- [x] Test dengan `FakeCategoryClassifier`.
 - **Penerimaan:** dry-run tidak menulis; run kedua tidak mengubah apa pun. **Dijalankan pemilik** di produksi setelah backup (§RE.5), bukan oleh agent.
 
 ### RB.6 (L) Statistik publik per kategori
-- [ ] `StatistikController`: ganti nama `$byTopic` → `$byLabel` (isinya tetap distribusi label; perbarui view dan test). Tambah `$byCategory`: per kategori jumlah `hoax`, `valid`, `meragukan`, total, plus baris **"Belum dikategorikan"** (`category IS NULL`) agar total cocok. Satu query `GROUP BY category, label` (MySQL-safe, memakai indeks); cache pendek (≤5 menit) bukan masalah, tetapi **sebutkan** waktu hitung seperti pola "Data dihitung pada".
-- [ ] `statistik.blade.php`: bagian baru "Berita menurut kategori": grafik **batang horizontal bertumpuk** (hoaks/valid/belum terverifikasi) + tabel pendamping yang sama datanya (a11y: `role=img` + `aria-labelledby`/`aria-describedby`, tabel tetap ada), urut menurun menurut total. Catatan di bawah: "Kategori ditentukan otomatis dan merupakan perkiraan; pemeriksaan lama dikategorikan ulang secara bertahap." Gunakan `x-ui.stat`/`x-ui.disclosure`/`x-ui.term` yang ada.
-- [ ] `resources/js/pages/statistics-chart.js`: tambah chart kategori (Chart.js yang sudah dipakai); tanpa JS, tabel tetap terbaca. Warna dari token desain, bukan hex baru; pembeda **bukan warna saja** (label/pola/urutan).
-- [ ] Empty state bila total 0. Tidak mengubah perhitungan tren 12 bulan.
+- [x] `StatistikController`: ganti nama `$byTopic` → `$byLabel` (isinya tetap distribusi label; perbarui view dan test). Tambah `$byCategory`: per kategori jumlah `hoax`, `valid`, `meragukan`, total, plus baris **"Belum dikategorikan"** (`category IS NULL`) agar total cocok. Satu query `GROUP BY category, label` (MySQL-safe, memakai indeks); cache pendek (≤5 menit) bukan masalah, tetapi **sebutkan** waktu hitung seperti pola "Data dihitung pada".
+- [x] `statistik.blade.php`: bagian baru "Berita menurut kategori": grafik **batang horizontal bertumpuk** (hoaks/valid/belum terverifikasi) + tabel pendamping yang sama datanya (a11y: `role=img` + `aria-labelledby`/`aria-describedby`, tabel tetap ada), urut menurun menurut total. Catatan di bawah: "Kategori ditentukan otomatis dan merupakan perkiraan; pemeriksaan lama dikategorikan ulang secara bertahap." Gunakan `x-ui.stat`/`x-ui.disclosure`/`x-ui.term` yang ada.
+- [x] `resources/js/pages/statistics-chart.js`: tambah chart kategori (Chart.js yang sudah dipakai); tanpa JS, tabel tetap terbaca. Warna dari token desain, bukan hex baru; pembeda **bukan warna saja** (label/pola/urutan).
+- [x] Empty state bila total 0. Tidak mengubah perhitungan tren 12 bulan.
 - **Penerimaan:** `MonthlyStatisticsBoundaryTest` dan `ModelStatisticsClaimsTest` tetap hijau; test baru untuk agregasi (termasuk `NULL`, kategori tak dikenal); tampilan 375/768/1280 (chart tidak memicu scroll horizontal halaman).
 
 ### RB.7 (S) Admin dan hasil
-- [ ] Dashboard admin: tambahkan "Kategori" ke `DashboardMetrics::breakdown()`/`DashboardCharts` mengikuti rentang 7/30/90 yang ada. **Gunakan `whereBetween` pada `created_at` (bukan `whereDate`)** agar indeks terpakai di MySQL.
-- [ ] Detail Pemeriksaan (admin): tampilkan kategori + skor + `category_version`; filter kategori pada tabel Pemeriksaan.
-- [ ] Halaman hasil publik: lencana kecil "Kategori: {label} (perkiraan otomatis)"; sembunyikan bila null. **Jangan** menambah kolom pada CSV riwayat yang ada (menjaga `CsvExportTest`); bila diminta nanti, tambahkan di akhir kolom.
+- [x] Dashboard admin: tambahkan "Kategori" ke `DashboardMetrics::breakdown()`/`DashboardCharts` mengikuti rentang 7/30/90 yang ada. **Gunakan `whereBetween` pada `created_at` (bukan `whereDate`)** agar indeks terpakai di MySQL.
+- [x] Detail Pemeriksaan (admin): tampilkan kategori + skor + `category_version`; filter kategori pada tabel Pemeriksaan.
+- [x] Halaman hasil publik: lencana kecil "Kategori: {label} (perkiraan otomatis)"; sembunyikan bila null. **Jangan** menambah kolom pada CSV riwayat yang ada (menjaga `CsvExportTest`); bila diminta nanti, tambahkan di akhir kolom.
 - **Penerimaan:** `AdminDashboardTest`, `AdminReadOnlyResourcesTest`, `ResultEvidencePresentationTest` disesuaikan dan hijau.
 
 ### RB.8 (S) Dokumen dan penutup tahap
-- [ ] README/PRD: jelaskan kategori, sifat "perkiraan", endpoint `/categorize`, dan command backfill. Laporan `reports/revisi-client/stage-b.md`.
+- [x] README/PRD: jelaskan kategori, sifat "perkiraan", endpoint `/categorize`, dan command backfill. Laporan `reports/revisi-client/stage-b.md`.
 
 ---
 
@@ -358,10 +358,10 @@ Field wajib: `id, title, content, source, source_url, published_at (YYYY-MM-DD|n
 ## Lampiran E — Keputusan pemilik yang masih terbuka
 | ID | Pertanyaan | Default jika belum dijawab |
 |---|---|---|
-| E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
+| E-1 | **Tanggal rilis baseline `v1.0.0`** (`YYYY-MM-DD`) — **diputuskan `2026-08-21`** oleh pemilik pada 2026-12-06 | Biarkan null; UI hanya menampilkan versi. Jangan menebak |
 | E-2 | Persetujuan daftar kategori (Lampiran A) | Pakai Lampiran A |
 | E-3 | Persetujuan peninjauan sampel KB v1.2.0 (RC.4) | **Berhenti**; snapshot tidak dibuat sebelum ada persetujuan |
-| E-4 | Persetujuan label set evaluasi kategori (RB.2e) | Status `DRAFT`; ambang kategori tidak dipakai produksi |
+| E-4 | Persetujuan label set evaluasi kategori (RB.2e) — **disetujui 2026-12-06**; ambang `margin=0.02` dipakai | Status `DRAFT`; ambang kategori tidak dipakai produksi |
 | E-5 | Persetujuan judgment `evaluation-v2` (RD.1) | Status `DRAFT`; hasil tidak dijadikan dasar keputusan |
 | E-6 | Pemilihan ambang `min_score` (RD.3) | Ambang tidak diterapkan; `RAG_MIN_SCORE` tetap kosong |
 | E-7 | Syarat penggunaan ulang konten TurnBackHoax/situs berita | Pakai hanya ringkasan + atribusi; hentikan bila ada larangan |

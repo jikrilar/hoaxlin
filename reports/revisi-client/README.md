@@ -18,12 +18,13 @@ bertentangan.
   **⚠ VERIFIKASI** di plan: terkonfirmasi, berbeda, atau tidak bisa dipastikan.
 - [Blocker (`BLOCKERS.md`)](BLOCKERS.md) — catatan blocker dan keputusan pemilik
   yang belum ada.
+- Data evaluasi: [`datasets/category-eval-v1/`](../../datasets/category-eval-v1/) (DRAFT, menunggu E-4).
 - Laporan per tahap:
   - `stage-a.md` — Tahap A, tanggal rilis model BERT.
   - `stage-b.md` — Tahap B, kategori berita dan statistik.
   - `rag/` — Tahap D, evaluasi relevansi RAG (`baseline/`,
     `threshold-decision.md`, `summary.md`).
-  - `category-eval/` — RB.2e, evaluasi klasifikasi kategori.
+  - `category-eval/` — RB.2e, set 132 klaim (DRAFT) + baseline/sweep; label belum disetujui pemilik.
   - `final.md` — RE.1, regresi penuh akhir.
   - `after/` — RE.4, tangkapan layar QA visual.
   - `deploy-runbook.md` — RE.5, runbook rilis untuk pemilik.

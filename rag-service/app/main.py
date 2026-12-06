@@ -13,7 +13,11 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.categorizer import CategoryClassifier, PrototypeSet
 from app.config import (
+    CATEGORY_MIN_MARGIN,
+    CATEGORY_MIN_SCORE,
+    CATEGORY_PROTOTYPES_PATH,
     KNOWLEDGE_BASE_DIRECTORY,
     MAX_QUERY_LENGTH,
     MAX_TOP_K,
@@ -42,6 +46,22 @@ class RetrieveRequest(StrictModel):
     @classmethod
     def trim_text(cls, value: object) -> object:
         return value.strip() if isinstance(value, str) else value
+
+
+class CategorizeRequest(StrictModel):
+    text: str = Field(min_length=1, max_length=MAX_QUERY_LENGTH)
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def trim_text(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
+
+class CategorizeResponse(StrictModel):
+    category: str
+    score: float = Field(ge=-1.0, le=1.0, allow_inf_nan=False)
+    margin: float = Field(ge=0.0, le=2.0, allow_inf_nan=False)
+    version: str
 
 
 class EvidenceResult(StrictModel):
@@ -84,12 +104,18 @@ class RuntimeState:
     document_count: int = 0
     index: CosineIndex | None = None
     reason: str = "initializing"
+    categorizer: CategoryClassifier | None = None
+    categorizer_reason: str = "initializing"
 
 
 def create_app(
     *,
     knowledge_base_directory: Path = KNOWLEDGE_BASE_DIRECTORY,
     embedding_factory: Callable[[], EmbeddingBackend] = SentenceTransformerEmbedding,
+    category_prototypes_path: Path = CATEGORY_PROTOTYPES_PATH,
+    category_min_score: float = CATEGORY_MIN_SCORE,
+    category_min_margin: float = CATEGORY_MIN_MARGIN,
+    category_aggregate: str = "max",
 ) -> FastAPI:
     """Inject paths/backends in tests; HTTP requests never accept either."""
     runtime = RuntimeState()
@@ -109,6 +135,23 @@ def create_app(
                 except Exception:
                     logger.exception("RAG embedding or index initialization failed")
                     runtime.reason = "index_unavailable"
+
+                # Categorization is optional: a broken prototype file must never
+                # take retrieval down, and /categorize reports its own 503.
+                try:
+                    prototype_set = PrototypeSet.load(category_prototypes_path)
+                    runtime.categorizer = CategoryClassifier(
+                        prototype_set,
+                        embedding_factory(),
+                        aggregate=category_aggregate,
+                        min_score=category_min_score,
+                        min_margin=category_min_margin,
+                    )
+                    runtime.categorizer_reason = "ready"
+                except Exception:
+                    logger.exception("RAG category prototypes failed to load")
+                    runtime.categorizer = None
+                    runtime.categorizer_reason = "categorization_unavailable"
         except KnowledgeBaseError:
             logger.exception("RAG knowledge base validation failed")
             runtime.reason = "knowledge_base_invalid"
@@ -142,6 +185,24 @@ def create_app(
             document_count=runtime.document_count,
             embedding_dimension=runtime.index.dimension if runtime.index else None,
             vector_count=runtime.index.vector_count if runtime.index else 0,
+        )
+
+    @app.post("/categorize", response_model=CategorizeResponse)
+    def categorize(request: CategorizeRequest) -> CategorizeResponse:
+        if runtime.categorizer is None:
+            raise HTTPException(status_code=503, detail="categorization_unavailable")
+        try:
+            result = runtime.categorizer.classify(request.text)
+        except Exception:
+            logger.exception("RAG categorization failed")
+            runtime.categorizer = None
+            runtime.categorizer_reason = "categorization_unavailable"
+            raise HTTPException(status_code=503, detail="categorization_unavailable") from None
+        return CategorizeResponse(
+            category=result.category,
+            score=result.score,
+            margin=result.margin,
+            version=result.version,
         )
 
     @app.post("/retrieve", response_model=RetrieveResponse)

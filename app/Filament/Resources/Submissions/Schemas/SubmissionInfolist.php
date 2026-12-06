@@ -7,6 +7,7 @@ use App\Filament\Support\AdminGlossary;
 use App\Filament\Support\MonitoringPresentation;
 use App\Filament\Support\ReadOnlyPresentation;
 use App\Models\Submission;
+use App\Support\NewsCategory;
 use App\View\Presenters\DetectionPresentation;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
@@ -71,6 +72,17 @@ class SubmissionInfolist
                             ->formatStateUsing(fn (mixed $state): string => ReadOnlyPresentation::confidence($state) ?? 'Belum tersedia')
                             ->placeholder('Belum tersedia'),
                         TextEntry::make('detectionResult.model_version')->label('Versi model')->placeholder('Versi model tidak tersedia'),
+                        TextEntry::make('detectionResult.category')->label('Kategori berita')
+                            ->formatStateUsing(fn (?string $state): string => NewsCategory::label($state))
+                            // Filament skips formatStateUsing for null, so the placeholder
+                            // names the explicit "not categorized yet" state.
+                            ->placeholder('Belum dikategorikan')
+                            ->helperText('Perkiraan otomatis, bukan fakta dan bukan label model.'),
+                        TextEntry::make('detectionResult.category_score')->label('Skor kategori')
+                            ->formatStateUsing(fn (mixed $state): string => is_numeric($state) ? number_format((float) $state * 100, 2, ',', '.').'%' : 'Belum tersedia')
+                            ->placeholder('Belum tersedia'),
+                        TextEntry::make('detectionResult.category_version')->label('Versi daftar kategori')
+                            ->placeholder('Belum tersedia'),
                         TextEntry::make('detectionResult.inference_ms')->label('Waktu analisis model')->suffix(' ms')->placeholder('Tidak tercatat'),
                         TextEntry::make('detectionResult.classifier_cached')->label('Hasil model dari cache')
                             ->formatStateUsing(fn (?bool $state): string => $state === null ? 'Tidak tercatat' : ($state ? 'Digunakan' : 'Tidak digunakan')),

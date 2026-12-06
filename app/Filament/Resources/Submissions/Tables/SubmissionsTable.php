@@ -7,6 +7,7 @@ use App\Filament\Actions\RetrySubmissionAction;
 use App\Filament\Support\ReadOnlyPresentation;
 use App\Filament\Support\TableCsvExport;
 use App\Models\Submission;
+use App\Support\NewsCategory;
 use App\View\Presenters\DetectionPresentation;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -37,6 +38,12 @@ class SubmissionsTable
             ->filters([
                 SelectFilter::make('input_type')->label('Jenis input')->options(['text' => 'Teks', 'image' => 'Gambar', 'video' => 'Video', 'url' => 'Tautan artikel']),
                 SelectFilter::make('status')->label('Status pemeriksaan')->options(SubmissionStatus::options()),
+                SelectFilter::make('category')
+                    ->label('Kategori berita')
+                    ->options(collect(NewsCategory::all())->mapWithKeys(fn (array $category): array => [$category['slug'] => $category['label']])->all())
+                    ->query(fn ($query, array $state) => filled($state['value'] ?? null)
+                        ? $query->whereHas('detectionResult', fn ($inner) => $inner->where('category', $state['value']))
+                        : $query),
             ])
             ->filtersLayout(FiltersLayout::AboveContent)
             ->persistFiltersInSession()

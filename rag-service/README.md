@@ -91,6 +91,7 @@ stay in server logs.
 | `GET /health/ready` | `{"status":"ready","reason":null}` (200), or `{"status":"not_ready","reason":"..."}` (503) |
 | `GET /version` | `service_version`, `embedding_model_id`, `embedding_model_revision`, `knowledge_base_version`, `document_count`, `embedding_dimension`, `vector_count` |
 | `POST /retrieve` | `{"results":[...]}` or 503 when retrieval is unavailable |
+| `POST /categorize` | `{"category","score","margin","version"}` or 503 when categorization is unavailable |
 
 `/retrieve` accepts JSON with `text` (1–4000 characters after trimming),
 `top_k` (integer 1–10, default 3), and optional `min_score` (cosine value from
@@ -104,6 +105,17 @@ Each result contains `document_id`, `title`, `source`, `source_url`,
 An empty `results` array means no document met the requested filter or the
 knowledge base is empty.
 
+`/categorize` accepts JSON with `text` (1–4000 characters after trimming) and
+rejects unknown fields. It scores the text against the prototype sentences in
+`app/category_prototypes.json` (generated from `config/news_categories.php` by
+`scripts/export_category_prototypes.py`) using the same pinned embedding model,
+and returns the best category, its cosine score, the margin to the runner-up, and
+the prototype-set version. When the score or margin is below the configured
+threshold — or the prototype file is unusable — the category is `lainnya`; a
+missing or broken prototype file returns 503 `categorization_unavailable` and
+never affects `/retrieve`. Category is an automatic estimate, not a fact and not
+a classifier label.
+
 There is currently no enforced bearer authentication in this service. Docker
 network isolation / loopback binding is required; Laravel's `RAG_SERVICE_TOKEN`
 header does not make a publicly exposed RAG endpoint safe.
@@ -115,6 +127,7 @@ header does not make a publicly exposed RAG endpoint safe.
 .\.venv\Scripts\python.exe -m pytest tests
 python ..\scripts\validate_rag_knowledge_base.py
 python -m unittest discover -s ..\tests\rag -p 'test_*.py'
+python ..\scripts\export_category_prototypes.py --check
 ```
 
 Tests use synthetic fixtures in temporary directories and a deterministic

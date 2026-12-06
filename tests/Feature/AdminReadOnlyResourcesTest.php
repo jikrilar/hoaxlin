@@ -214,6 +214,38 @@ class AdminReadOnlyResourcesTest extends TestCase
         Livewire::test(ListFeedback::class)->removeTableFilters()->searchTable('CommentTailFixture')->assertCanSeeTableRecords([$yes])->assertCanNotSeeTableRecords([$no]);
     }
 
+    public function test_submission_detail_and_filter_expose_the_automatic_category(): void
+    {
+        $this->admin();
+        $categorized = Submission::factory()->create(['status' => 'completed', 'processing_stage' => 'done']);
+        DetectionResult::factory()->for($categorized)->create([
+            'label' => 'hoax',
+            'category' => 'kesehatan',
+            'category_score' => 0.8123,
+            'category_version' => '1',
+        ]);
+        $uncategorized = Submission::factory()->create(['status' => 'completed', 'processing_stage' => 'done']);
+        DetectionResult::factory()->for($uncategorized)->create(['label' => 'valid', 'category' => null]);
+
+        $this->get(SubmissionResource::getUrl('view', ['record' => $categorized]))
+            ->assertOk()
+            ->assertSee('Kategori berita')
+            ->assertSee('Kesehatan')
+            ->assertSee('81,23%')
+            ->assertSee('Perkiraan otomatis, bukan fakta dan bukan label model.');
+
+        $this->get(SubmissionResource::getUrl('view', ['record' => $uncategorized]))
+            ->assertOk()
+            ->assertSee('Kategori berita')
+            ->assertSee('Belum dikategorikan');
+
+        $page = Livewire::test(ListSubmissions::class)->removeTableFilters();
+        $this->assertSame('Kesehatan', $page->instance()->getTable()->getFilter('category')->getOptions()['kesehatan']);
+        $page->filterTable('category', 'kesehatan')
+            ->assertCanSeeTableRecords([$categorized])
+            ->assertCanNotSeeTableRecords([$uncategorized]);
+    }
+
     public function test_video_filter_includes_normalized_links_without_adding_a_video_url_option(): void
     {
         $this->admin();

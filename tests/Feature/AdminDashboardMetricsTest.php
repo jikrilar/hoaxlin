@@ -109,6 +109,37 @@ class AdminDashboardMetricsTest extends TestCase
         $this->assertLessThanOrEqual(5, count($action['items']));
     }
 
+    public function test_breakdown_groups_categories_inside_the_window_only(): void
+    {
+        $inside = $this->submissionAt('2026-11-12', 'hoax', 'kesehatan');
+        $this->submissionAt('2026-11-12', 'valid', 'kesehatan');
+        $this->submissionAt('2026-11-12', 'valid', null);
+        // Outside the 7-day window: must not be counted.
+        $this->submissionAt('2026-10-01', 'hoax', 'kesehatan');
+
+        $breakdown = app(DashboardMetrics::class)->breakdown(7);
+
+        $this->assertSame(['kesehatan' => 2, '' => 1], $breakdown['categories']);
+        $this->assertSame(3, array_sum($breakdown['categories']));
+        $this->assertNotNull($inside);
+    }
+
+    private function submissionAt(string $date, string $label, ?string $category): Submission
+    {
+        $submission = Submission::factory()->create([
+            'status' => 'completed',
+            'created_at' => $date.' 10:00:00',
+        ]);
+
+        DetectionResult::factory()->for($submission)->create([
+            'label' => $label,
+            'category' => $category,
+            'category_version' => $category === null ? null : '1',
+        ]);
+
+        return $submission;
+    }
+
     public function test_breakdown_hides_latency_below_the_minimum_sample(): void
     {
         config(['pipeline.latency_minimum_sample' => 5]);

@@ -6,9 +6,10 @@
 @section('content')
 @php
     $totalInPeriod = (int) $trend->sum('total');
-    $labelCount = (int) array_sum($byTopic);
+    $labelCount = (int) array_sum($byLabel);
     $labels = ['valid', 'hoax', 'meragukan'];
-    $otherLabels = array_diff_key($byTopic, array_flip($labels));
+    $otherLabels = array_diff_key($byLabel, array_flip($labels));
+    $categoryTotal = array_sum(array_map(fn (array $row): int => $row['counts']['total'], $byCategory));
     $chartData = $trend->map(fn ($month) => [
         'label' => $month['display_label'],
         'total' => $month['total'], 'hoax' => $month['hoax'], 'valid' => $month['valid'],
@@ -16,7 +17,7 @@
     // Label distribution mirrors the table below, including its text labels and tone.
     $labelChartData = collect($labels)->map(fn ($label) => [
         'label' => \App\View\Presenters\DetectionPresentation::label($label)['text'],
-        'count' => (int) ($byTopic[$label] ?? 0),
+        'count' => (int) ($byLabel[$label] ?? 0),
         'tone' => \App\View\Presenters\DetectionPresentation::label($label)['tone'],
     ])->values();
 @endphp
@@ -100,7 +101,7 @@
             <thead><tr><th scope="col">Label prediksi</th><th scope="col">Jumlah hasil</th></tr></thead>
             <tbody>
                 @foreach($labels as $label)
-                    <tr data-statistics-label="{{ $label }}"><th scope="row">{{ \App\View\Presenters\DetectionPresentation::label($label)['text'] }}</th><td>{{ number_format((int) ($byTopic[$label] ?? 0), 0, ',', '.') }}</td></tr>
+                    <tr data-statistics-label="{{ $label }}"><th scope="row">{{ \App\View\Presenters\DetectionPresentation::label($label)['text'] }}</th><td>{{ number_format((int) ($byLabel[$label] ?? 0), 0, ',', '.') }}</td></tr>
                 @endforeach
                 @if($otherLabels !== [])
                     <tr><th scope="row">Label lain atau belum tersedia</th><td>{{ number_format((int) array_sum($otherLabels), 0, ',', '.') }}</td></tr>
@@ -123,6 +124,40 @@
             <x-ui.link :href="route('home').'#cek-berita'" variant="primary">Periksa informasi</x-ui.link>
             <x-ui.link :href="route('cara-kerja')" variant="secondary">Cara kerja Hoaxlin</x-ui.link>
         </div>
+    </section>
+
+    <section class="hl-statistics-section" aria-labelledby="statistics-categories-heading">
+        <h2 id="statistics-categories-heading">Berita menurut kategori</h2>
+        <p>Kelompok perkiraan topik berita untuk <strong>{{ number_format($categoryTotal, 0, ',', '.') }} hasil</strong> yang sama dengan distribusi label di atas. Angka kategori bukan jumlah fakta terverifikasi dan bukan ukuran kualitas model.</p>
+        @if($categoryTotal === 0)
+            <x-ui.empty-state message="Belum ada hasil yang dapat dikelompokkan per kategori." />
+        @else
+            <figure class="hl-statistics-chart" data-statistics-categories-panel hidden>
+                <figcaption id="statistics-categories-caption">Berita menurut kategori — data yang sama dengan tabel di bawah</figcaption>
+                <div class="hl-statistics-chart__canvas">
+                    <canvas data-statistics-categories="{{ json_encode(collect($byCategory)->map(fn (array $row) => ['label' => $row['label'], 'hoax' => $row['counts']['hoax'], 'valid' => $row['counts']['valid'], 'meragukan' => $row['counts']['meragukan'], 'total' => $row['counts']['total']])->values()) }}" role="img" aria-labelledby="statistics-categories-caption" aria-describedby="statistics-category-table-caption">Nilai lengkap tersedia pada tabel berita menurut kategori.</canvas>
+                </div>
+            </figure>
+            <p id="category-table-hint" class="hl-statistics-note">Pada layar sempit, geser tabel untuk membaca semua kolom.</p>
+            <div class="hl-statistics-table-scroll" tabindex="0" role="region" aria-labelledby="statistics-category-table-caption" aria-describedby="category-table-hint">
+                <table id="statistics-category-table" class="hl-statistics-table hl-statistics-table--category">
+                    <caption id="statistics-category-table-caption">Jumlah hasil menurut kategori perkiraan, seluruh periode</caption>
+                    <thead><tr><th scope="col">Kategori</th><th scope="col">Total</th><th scope="col">Hoaks</th><th scope="col">Valid</th><th scope="col">Belum terverifikasi</th></tr></thead>
+                    <tbody>
+                        @foreach($byCategory as $row)
+                            <tr data-statistics-category="{{ $row['slug'] }}">
+                                <th scope="row">{{ $row['label'] }}</th>
+                                <td>{{ number_format($row['counts']['total'], 0, ',', '.') }}</td>
+                                <td>{{ number_format($row['counts']['hoax'], 0, ',', '.') }}</td>
+                                <td>{{ number_format($row['counts']['valid'], 0, ',', '.') }}</td>
+                                <td>{{ number_format($row['counts']['meragukan'], 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="hl-statistics-note">Kategori ditentukan otomatis dan merupakan perkiraan; pemeriksaan lama dikategorikan ulang secara bertahap. Baris <strong>Belum dikategorikan</strong> memuat hasil yang belum memiliki perkiraan kategori.</p>
+        @endif
     </section>
 </div>
 @endsection

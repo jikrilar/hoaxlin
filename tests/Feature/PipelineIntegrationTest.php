@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\CategoryClassifier;
 use App\Contracts\Classifier;
 use App\Contracts\EvidenceRetriever;
 use App\Contracts\Explainer;
@@ -18,6 +19,7 @@ use App\Services\Bert\CircuitBreakingClassifier;
 use App\Services\Extraction\OpenAiImageExtractor;
 use App\Services\Extraction\TextExtractorResolver;
 use App\Services\Extraction\TextInputExtractor;
+use App\Services\Fakes\FakeCategoryClassifier;
 use App\Services\Fakes\FakeClassifier;
 use App\Services\Fakes\FakeEvidenceRetriever;
 use App\Services\Fakes\FakeExplainer;
@@ -37,6 +39,9 @@ class PipelineIntegrationTest extends TestCase
     {
         parent::setUp();
         $this->app->instance(EvidenceRetriever::class, new FakeEvidenceRetriever);
+        // Category classification is a separate HTTP call; keep these pipeline
+        // tests offline and deterministic.
+        $this->app->instance(CategoryClassifier::class, new FakeCategoryClassifier);
         // Keep this cache test independent from a developer .env threshold;
         // its fixture confidence (0.92) is intentionally above the test
         // contract threshold used by the rest of the fake classifier suite.

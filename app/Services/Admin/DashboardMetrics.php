@@ -193,6 +193,17 @@ final class DashboardMetrics
                 ->map(fn ($value): int => (int) $value)
                 ->all();
 
+            $categories = DetectionResult::query()
+                ->join('submissions', 'submissions.id', '=', 'detection_results.submission_id')
+                // whereBetween keeps the submissions.created_at index usable on MySQL.
+                ->whereBetween('submissions.created_at', [$from, $until])
+                ->selectRaw('detection_results.category as category, COUNT(*) as total')
+                ->groupBy('detection_results.category')
+                ->pluck('total', 'category')
+                ->mapWithKeys(fn ($value, $key): array => [(string) ($key ?? '') => (int) $value])
+                ->sortDesc()
+                ->all();
+
             $inputs = Submission::query()
                 ->whereBetween('created_at', [$from, $until])
                 ->selectRaw('input_type, COUNT(*) as total')
@@ -236,6 +247,7 @@ final class DashboardMetrics
             return [
                 'available' => true,
                 'labels' => $labels,
+                'categories' => $categories,
                 'inputs' => $inputs,
                 'failures' => $failures,
                 'feedback' => ['correct' => $correct, 'incorrect' => $incorrect],
@@ -247,7 +259,7 @@ final class DashboardMetrics
                 ],
             ];
         }, [
-            'available' => false, 'labels' => [], 'inputs' => [], 'failures' => [],
+            'available' => false, 'labels' => [], 'categories' => [], 'inputs' => [], 'failures' => [],
             'feedback' => ['correct' => 0, 'incorrect' => 0],
             'latency' => ['p50' => null, 'p95' => null, 'sample' => 0, 'minimum' => max(1, (int) config('pipeline.latency_minimum_sample', 20))],
         ]);

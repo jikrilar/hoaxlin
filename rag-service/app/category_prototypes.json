@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0.0",
+  "version": "1",
+  "categories": [
+    {
+      "slug": "kesehatan",
+      "label": "Kesehatan",
+      "prototypes": [
+        "Vaksin baru disebut menyebabkan penyakit lain pada anak.",
+        "Ramuan herbal tertentu diklaim menyembuhkan penyakit tanpa obat dokter.",
+        "Rumah sakit pemerintah dinyatakan menolak pasien tanpa biaya.",
+        "Obat yang beredar di pasaran disebut mengandung bahan berbahaya.",
+        "Jadwal imunisasi nasional disebut dihapus tahun ini."
+      ]
+    },
+    {
+      "slug": "bencana-cuaca",
+      "label": "Bencana & Cuaca",
+      "prototypes": [
+        "Peringatan tsunami besar disebut berlaku untuk seluruh pantai selatan.",
+        "Prakiraan cuaca menyebut hujan es akan turun di semua kota.",
+        "Gempa berkekuatan besar dikabarkan akan terjadi pekan depan.",
+        "Bendungan dilaporkan jebol dan menenggelamkan beberapa kecamatan.",
+        "Awan panas gunung disebut mengarah ke permukiman warga."
+      ]
+    },
+    {
+      "slug": "politik-pemerintahan",
+      "label": "Politik & Pemerintahan",
+      "prototypes": [
+        "Seorang pejabat disebut mengundurkan diri melalui surat yang beredar.",
+        "Pemerintah dikabarkan membubarkan sebuah lembaga negara.",
+        "Jadwal pemilu disebut dipindahkan tanpa keputusan resmi.",
+        "Anggota dewan dinyatakan menerima suap dari perusahaan tertentu.",
+        "Presiden disebut menandatangani peraturan yang belum diumumkan."
+      ]
+    },
+    {
+      "slug": "ekonomi-keuangan",
+      "label": "Ekonomi & Keuangan",
+      "prototypes": [
+        "Harga bahan pokok disebut naik dua kali lipat bulan depan.",
+        "Pemerintah dikabarkan menghapus pajak untuk semua kendaraan.",
+        "Bank sentral dinyatakan membekukan seluruh rekening nasabah.",
+        "Anggaran bantuan daerah disebut dipotong tanpa pengumuman.",
+        "Uang rupiah baru disebut tidak berlaku lagi mulai besok."
+      ]
+    },
+    {
+      "slug": "penipuan-keamanan-digital",
+      "label": "Penipuan & Keamanan Digital",
+      "prototypes": [
+        "Pesan berantai meminta korban membuka tautan untuk mencairkan dana.",
+        "Akun resmi sebuah instansi disebut dibajak dan mengirim undian.",
+        "Penipu mengaku petugas bank dan meminta kode sekali pakai.",
+        "Aplikasi pinjaman ilegal disebut mendata kontak ponsel pengguna.",
+        "Undangan pernikahan berformat aplikasi disebut menyebarkan malware."
+      ]
+    },
+    {
+      "slug": "bantuan-layanan-publik",
+      "label": "Bantuan & Layanan Publik",
+      "prototypes": [
+        "Bantuan sosial disebut cair tanpa pendaftaran melalui aplikasi.",
+        "Warga diminta mengunggah foto kartu keluarga untuk mendapat subsidi.",
+        "Layanan pembuatan dokumen kependudukan disebut dipungut biaya baru.",
+        "Penerima bantuan disebut wajib membayar biaya administrasi di kantor pos.",
+        "Pendaftaran program bantuan dibuka hanya melalui tautan tertentu."
+      ]
+    },
+    {
+      "slug": "pendidikan",
+      "label": "Pendidikan",
+      "prototypes": [
+        "Beasiswa penuh disebut dibuka tanpa seleksi dan tanpa syarat.",
+        "Kurikulum sekolah dinyatakan menghapus mata pelajaran tertentu.",
+        "Biaya kuliah disebut naik untuk semua perguruan tinggi negeri.",
+        "Ujian nasional dikabarkan digelar ulang bulan depan.",
+        "Seleksi masuk sekolah disebut memakai nilai uang pendaftaran."
+      ]
+    },
+    {
+      "slug": "lingkungan-energi",
+      "label": "Lingkungan & Energi",
+      "prototypes": [
+        "Harga listrik disebut naik tiga kali lipat mulai bulan depan.",
+        "Pemerintah dikabarkan menghentikan seluruh ekspor batu bara.",
+        "Sungai dinyatakan tercemar limbah pabrik tanpa hasil uji resmi.",
+        "Subsidi bahan bakar disebut dihapus untuk kendaraan pribadi.",
+        "Hutan lindung dikabarkan dibuka untuk tambang baru."
+      ]
+    },
+    {
+      "slug": "hiburan-olahraga-gaya-hidup",
+      "label": "Hiburan, Olahraga & Gaya Hidup",
+      "prototypes": [
+        "Seorang pesepak bola disebut pindah klub melalui unggahan akun penggemar.",
+        "Artis dinyatakan meninggal dalam kabar yang beredar di grup pesan.",
+        "Makanan tertentu disebut dapat menggantikan pengobatan medis.",
+        "Turnamen olahraga dikabarkan dibatalkan karena kerusuhan.",
+        "Tren diet baru disebut berbahaya tanpa penjelasan ahli."
+      ]
+    },
+    {
+      "slug": "agama-sosial-budaya",
+      "label": "Agama & Sosial Budaya",
+      "prototypes": [
+        "Jadwal hari besar keagamaan disebut berubah tanpa pengumuman resmi.",
+        "Sebuah tempat ibadah dikabarkan ditutup permanen oleh pemerintah.",
+        "Tradisi daerah dinyatakan dilarang melalui surat yang beredar.",
+        "Tokoh agama disebut mengeluarkan fatwa yang tidak pernah disampaikan.",
+        "Kerusuhan antarkelompok dikabarkan terjadi di sebuah kampung."
+      ]
+    },
+    {
+      "slug": "lainnya",
+      "label": "Lainnya",
+      "prototypes": [
+        "Informasi umum yang tidak terkait topik berita tertentu.",
+        "Pesan berantai tanpa konteks yang jelas asalnya.",
+        "Kabar campuran dari beberapa topik sekaligus."
+      ]
+    }
+  ]
+}

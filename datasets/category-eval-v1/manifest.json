@@ -1,0 +1,38 @@
+{
+  "dataset_name": "hoaxlin-news-category-evaluation",
+  "version": "1.0.0",
+  "schema_version": "1.0.0",
+  "status": "APPROVED",
+  "query_count": 132,
+  "queries": {
+    "path": "queries.jsonl",
+    "sha256": "9fd1e6b53e9ca41b24bd1b91d2024c68b826e9557730a1ca6ca8918989a440ee"
+  },
+  "categories": {
+    "agama-sosial-budaya": 12,
+    "bantuan-layanan-publik": 12,
+    "bencana-cuaca": 12,
+    "ekonomi-keuangan": 12,
+    "hiburan-olahraga-gaya-hidup": 12,
+    "kesehatan": 12,
+    "lainnya": 12,
+    "lingkungan-energi": 12,
+    "pendidikan": 12,
+    "penipuan-keamanan-digital": 12,
+    "politik-pemerintahan": 12
+  },
+  "sources": {
+    "turnbackhoax.id": 132
+  },
+  "labels": {
+    "status": "OWNER_APPROVED",
+    "owner_decision": "E-4",
+    "approved_at": "2026-12-06",
+    "note": "Owner approved all 132 category labels on 2026-12-06. No label was changed by the agent after approval."
+  },
+  "provenance": {
+    "authoring": "Claims paraphrased by the agent from public MAFINDO/TurnBackHoax fact-check articles listed in each record's source_url.",
+    "excluded_inputs": "No user submission text, no datasets/challenge, no knowledge-base document bodies.",
+    "label_definition": "category = the Lampiran A slug a human assigns to the claim; not a retrieval or model output."
+  }
+}

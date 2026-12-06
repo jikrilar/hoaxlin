@@ -11,6 +11,9 @@
         @endif
     </dl>
     <x-results.prediction :label="$result->label" :confidence="$result->confidence_score" />
+    @if(filled($result->category))
+        <p class="hl-result__category" data-result-category>Kategori: {{ \App\Support\NewsCategory::label($result->category) }} <span class="hl-result__hint">(perkiraan otomatis, bukan bagian dari prediksi model)</span></p>
+    @endif
 </section>
 @include('partials.result.next-steps')
 <x-results.explanation :result="$result" />

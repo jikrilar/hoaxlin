@@ -67,3 +67,46 @@ Format entri:
   (RD.6). Belum ada keputusan pemilik; jangan menebak dengan menampilkan
   "tidak ditemukan" untuk kedua kasus.
 - **Status:** terbuka.
+
+## 2026-12-05 — RB.2e, evaluasi kategori dan ambang
+
+- **Masalah:** RB.2e mewajibkan `datasets/category-eval-v1/` (≥12 klaim per
+  kategori yang ditulis ulang dari publikasi cek-fakta/instansi publik) dengan
+  label kategori yang **disetujui pemilik** (Lampiran E-4), lalu pemilihan
+  `min_score_kategori`/`margin` dari hasil evaluasi. Tanpa persetujuan itu,
+  label mana pun akan menjadi tebakan agent dan ambangnya angka karangan —
+  keduanya dilarang plan dan `AGENTS.md`.
+- **Yang dibutuhkan:** keputusan pemilik E-4 atas daftar kategori (Lampiran A /
+  `config/news_categories.php`) dan persetujuan label set evaluasi kategori.
+  Setelah itu RB.2e dapat membuat set, menjalankan evaluator, dan mengusulkan
+  ambang; pemilik memilih nilai akhir.
+- **Status:** terbuka. RB.2 kode endpoint selesai dengan default tanpa ambang
+  (`min_score = 0`, `min_margin = 0`), jadi tidak ada nilai yang ditebak dan
+  kategori selalu berupa estimasi terbaik yang tersedia.
+
+## 2026-12-06 — E-1, tanggal rilis baseline sudah diputuskan tetapi belum terpasang di runtime
+
+- **Masalah:** pemilik menetapkan `v1.0.0` = `2026-08-21` dan nilai sudah ada di
+  `.env` lokal. Container `app` yang berjalan dibuat 2026-11-26, sebelum kode
+  Tahap A: `config/services.php` di dalamnya belum punya
+  `baseline_released_at` dan migrasi `released_at` belum diterapkan. Karena itu
+  seeder/command belum bisa mengisi kolom, dan UI masih menampilkan
+  "Belum tersedia".
+- **Yang dibutuhkan:** bukan keputusan pemilik lagi, melainkan langkah rilis
+  `RE.5`: build ulang image, `up -d --force-recreate app queue scheduler`,
+  `php artisan migrate --force`, lalu seeder/command tanggal. Tanpa itu jangan
+  mengklaim tanggal tampil.
+- **Status:** terbuka (menunggu rilis; bukan blocker desain).
+
+## 2026-12-06 — RB.2e, set evaluasi kategori DRAFT menunggu E-4
+
+- **Masalah:** `datasets/category-eval-v1/` sudah ada (132 klaim, 12 per
+  kategori), tetapi label kategori diberikan oleh agent dan **belum ditinjau
+  pemilik**. Akurasi baseline 0,447 dan hasil terbaik sweep 0,470; tidak ada
+  kombinasi ambang yang cukup kuat untuk dijadikan keputusan produksi.
+- **Yang dibutuhkan:** pemilik meninjau 132 label di
+  `datasets/category-eval-v1/review.md` dan memutuskan apakah (a) label disetujui
+  sehingga ambang boleh dipilih, (b) set diperbesar dulu, atau (c) fitur kategori
+  tidak dipertahankan sebagai perkiraan publik.
+- **Status:** terbuka. `min_score_kategori` dan `margin` tetap `0`; RB.2e belum
+  dicentang.

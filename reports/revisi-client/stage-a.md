@@ -149,6 +149,22 @@ image `hoaxlin-bert:v1.0.0` mengembalikannya. Ini **saran untuk pemilik (E-1)**,
 bukan keputusan agent: nilai tersebut adalah waktu ekspor artefak, bukan
 tanggal rilis resmi. `BERT_BASELINE_RELEASED_AT` sengaja dibiarkan kosong.
 
+## Keputusan E-1 (2026-12-06)
+
+Pemilik menetapkan tanggal rilis baseline `v1.0.0` = **2026-08-21**, konsisten
+dengan `provenance.exported_at` artefak (`2026-08-21T01:03:52Z`).
+
+Penerapan pada stack yang berjalan **belum dilakukan** dan bukan bagian commit
+ini: container `app` aktif dibuat 2026-11-26, sebelum kode Tahap A, sehingga
+`config/services.php` di dalamnya belum memuat `baseline_released_at` dan
+migrasi `released_at` belum ada. Nilai di `.env`
+(`BERT_BASELINE_RELEASED_AT=2026-08-21`) sudah diset lokal tetapi belum dibaca
+container lama. Setelah image dibangun ulang dan container direcreate
+(`RE.5`), tanggal masuk lewat `php artisan db:seed --class=ModelVersionSeeder
+--force` atau `model-versions:set-release-date v1.0.0 2026-08-21
+--admin=<id|email>`. Seeder bersifat write-once: tanggal tidak bergeser saat
+model diaktifkan ulang.
+
 ## Sisa tahap
 
 Tidak ada tugas Tahap A yang tersisa. Tahap B–E belum dimulai; E-1 masih terbuka

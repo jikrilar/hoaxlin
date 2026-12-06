@@ -31,6 +31,12 @@ datasets/**
 !datasets/samples/
 !datasets/samples/incremental-training-sample.csv
 
+# RA.4/RB.2: the Laravel test image asserts the RAG prototype snapshot is in
+# sync with config/news_categories.php, so it needs this one generated file.
+!rag-service/
+!rag-service/app/
+!rag-service/app/category_prototypes.json
+
 !app/
 !app/**
 !bootstrap/
