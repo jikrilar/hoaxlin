@@ -161,3 +161,15 @@ Format entri:
   dapat diambil dari PyPI. `docker build -f rag-service/Dockerfile` berhasil;
   image `hoaxlin-rag:v1.2.0` menjalankan service, `/version` = `1.2.0`, 227
   dokumen, `/health/ready` = ready, `/retrieve` 200.
+
+## 2026-12-06 — RD.1, judgment evaluation-v2 menunggu E-5
+
+- **Masalah:** `datasets/rag/evaluation-v2/` sudah berisi 121 query (77
+  answerable, 44 negatif) dengan judgment lengkap untuk 227 dokumen, tetapi
+  judgment dibuat oleh agent dan **belum ditinjau pemilik**. Sesuai plan, status
+  tetap `DRAFT`.
+- **Yang dibutuhkan:** pemilik meninjau `datasets/rag/evaluation-v2/relevance-review.md`
+  dan memutuskan: (a) setujui judgment sehingga RD.3 boleh memilih ambang,
+  (b) minta sebagian query dinilai ulang, atau (c) set diperbesar dulu.
+- **Status:** terbuka. RD.2/RD.3 boleh menyiapkan angka, tetapi keputusan ambang
+  (E-6) tidak boleh diambil sebelum E-5.

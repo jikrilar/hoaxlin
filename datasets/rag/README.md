@@ -16,10 +16,14 @@ knowledge-base input.
 
 ## Active direction
 
-KB v1.1.1 remains the baseline. Next work prioritizes a small, reproducible
-baseline-vs-improvement evaluation with independently reviewed relevance judgments
-for that corpus. This is a plan, not a completed experiment or evidence of improved
-accuracy. See the [main README](../../README.md#rag-knowledge-base-dan-retrieval).
+The runtime corpus is v1.2.0 (227 documents). v1.1.1 remains available as the
+previous baseline and is never overwritten. Next work prioritizes a reproducible
+baseline-vs-improvement evaluation with independently reviewed relevance
+judgments for v1.2.0. `evaluation-v2/` now holds a DRAFT 121-query set
+(36.4% negative queries) bound to the v1.2.0 corpus by checksum; its judgments
+are **not owner-approved yet** (E-5), so no metric from it may be used to set a
+production threshold. See the
+[main README](../../README.md#rag-knowledge-base-dan-retrieval).
 Do not change existing snapshots or overwrite historical evaluation reports;
 prepare reviewed/versioned successors only in an explicitly scoped task.
 
@@ -79,6 +83,12 @@ and 16 remain review-required. The 37 automated passes have not received
 human approval. The v1.1.1 report describes the checks and their limits.
 
 ## Retrieval evaluation (schema 1.0.0)
+
+`evaluation-v2/` is the DRAFT relevance set for corpus v1.2.0: 121 queries,
+77 answerable and 44 negative, with a 0/2/3 judgment for every corpus document
+and `judgments_complete: true`. It uses schema `2.0.0`, which allows negative
+queries that schema `1.0.0` rejected. Status is DRAFT pending owner review
+(E-5); see [`evaluation-v2/relevance-review.md`](evaluation-v2/relevance-review.md).
 
 `evaluation-v1/` is a separate, versioned retrieval relevance set. Each line
 in `queries.jsonl` has a unique `id`, a nonempty `query`, and nonempty
