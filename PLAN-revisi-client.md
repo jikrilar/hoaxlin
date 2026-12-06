@@ -258,7 +258,7 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 - **Penerimaan:** test tampilan untuk kedua kasus; tampilan 375/768/1280.
 
 ### RD.7 (S) Laporan tahap
-- [ ] `reports/revisi-client/rag/summary.md`: ringkasan hasil, batasan (ukuran set, sumber query, KB hanya 1.2.0, belum ada jaminan atas topik di luar KB), dan saran perluasan KB berikutnya berdasarkan failure analysis.
+- [x] `reports/revisi-client/rag/summary.md`: ringkasan hasil, batasan (ukuran set, sumber query, KB hanya 1.2.0, belum ada jaminan atas topik di luar KB), dan saran perluasan KB berikutnya berdasarkan failure analysis.
 
 ---
 
