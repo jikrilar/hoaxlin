@@ -225,9 +225,9 @@ Untuk setiap kategori di Lampiran A, kumpulkan dokumen mengikuti prioritas sumbe
 Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge). Mengikuti protokol evaluasi `AGENTS.md` §4: tetapkan corpus/query checksum, judgment independen, revision embedding, parameter; baseline dulu; **satu perubahan per eksperimen**; failure analysis; output ke direktori baru.
 
 ### RD.1 (L) Set relevansi v2
-- [ ] `datasets/rag/evaluation-v2/`: `queries.jsonl` (≥ 120 query) + `manifest.json` (checksum query + corpus v1.2.0) + `relevance-review.md`. Query: klaim bergaya pesan berantai/WhatsApp/judul berita, bahasa baku **dan** tidak baku, panjang beragam; seimbang antar kategori.
-- [ ] **≥ 30% query negatif** (`relevant_document_ids: []`: topik tidak ada di KB). Ini wajib agar ambang bisa dikalibrasi untuk kasus "tidak ditemukan".
-- [ ] Judgment dibuat dari **isi dokumen**, **bukan** dari peringkat/skor retrieval. Query ditulis ulang dari publikasi publik; bukan data pengguna/challenge.
+- [x] `datasets/rag/evaluation-v2/`: `queries.jsonl` (≥ 120 query) + `manifest.json` (checksum query + corpus v1.2.0) + `relevance-review.md`. Query: klaim bergaya pesan berantai/WhatsApp/judul berita, bahasa baku **dan** tidak baku, panjang beragam; seimbang antar kategori.
+- [x] **≥ 30% query negatif** (`relevant_document_ids: []`: topik tidak ada di KB). Ini wajib agar ambang bisa dikalibrasi untuk kasus "tidak ditemukan".
+- [x] Judgment dibuat dari **isi dokumen**, **bukan** dari peringkat/skor retrieval. Query ditulis ulang dari publikasi publik; bukan data pengguna/challenge.
 - **Penerimaan:** status `DRAFT` sampai pemilik menyetujui (Lampiran E-5). Jangan menjalankan eksperimen yang dilaporkan sebagai bukti sebelum persetujuan.
 
 ### RD.2 (M) Baseline
