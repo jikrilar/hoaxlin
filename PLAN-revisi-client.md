@@ -269,8 +269,8 @@ Branch: `chore/revisi-e-verification`.
 - [x] Seluruh pemeriksaan §0.3 (Laravel full suite, Pint, node tests, `npm run build`, RAG unit + service tests, validator KB). Catat angka aktual (lulus/skip/warning) di `reports/revisi-client/final.md`.
 
 ### RE.2 (M) Uji tumpukan nyata (bukan fixture)
-- [ ] Jalankan stack Docker lengkap (MySQL, Redis, BERT nyata, RAG v1.2.0). Kirim ≥ 10 pemeriksaan uji **yang ditulis sendiri** (bukan data pengguna) lintas kategori + 3 yang tidak berhubungan dengan KB. Verifikasi: kategori terisi, referensi relevan tampil, "tidak ditemukan" tampil untuk yang di luar KB, tanggal rilis tampil di footer/hasil/statistik.
-- [ ] Jika BERT/RAG artefak tidak tersedia, tulis **blocker** dan jangan mengklaim lulus.
+- [x] Jalankan stack Docker lengkap (MySQL, Redis, BERT nyata, RAG v1.2.0). Kirim ≥ 10 pemeriksaan uji **yang ditulis sendiri** (bukan data pengguna) lintas kategori + 3 yang tidak berhubungan dengan KB. Verifikasi: kategori terisi, referensi relevan tampil, "tidak ditemukan" tampil untuk yang di luar KB, tanggal rilis tampil di footer/hasil/statistik.
+- [x] Jika BERT/RAG artefak tidak tersedia, tulis **blocker** dan jangan mengklaim lulus.
 
 ### RE.3 (M) Verifikasi MySQL
 - [ ] Jalankan migrasi baru dan agregat statistik/dashboard pada **MySQL 8** (bukan hanya SQLite). Sertakan `EXPLAIN` untuk query kategori dan dashboard. Pastikan `whereBetween` dipakai dan indeks `category` terpakai.
