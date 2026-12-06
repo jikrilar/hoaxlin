@@ -252,9 +252,9 @@ Branch: `feat/revisi-d-rag-relevance` (dari `main` **setelah** B dan C ter-merge
 - **Penerimaan:** test `RagRetrieverTest`, `RetrieveSubmissionEvidenceTest`, `ResultEvidencePresentationTest` hijau; query negatif di test menghasilkan evidence kosong.
 
 ### RD.6 (M) Perilaku tampilan "tidak ditemukan"
-- [ ] Pastikan halaman hasil membedakan **(a) tidak ada referensi relevan** ("Tidak ditemukan referensi yang cukup relevan pada basis pengetahuan saat ini.") dari **(b) layanan referensi tidak tersedia** (degradasi yang sah; teks berbeda, tidak menyiratkan "tidak ada bukti"). ⚠ VERIFIKASI pola degradasi saat ini di `RetrieveSubmissionEvidence`/`DetectionPresentation`.
-- [ ] Tambahkan satu kalimat bantu bahwa pencarian hanya mencakup basis pengetahuan Hoaxlin, bukan seluruh internet (sudah ada pola serupa; pakai ulang, jangan menduplikasi disclaimer — maksimal 1 per halaman).
-- [ ] Tampilan skor: **jangan** menambah pita "tinggi/sedang/rendah" untuk kemiripan kecuali ditopang data RD.3; pertahankan persentase "Kemiripan dengan teks Anda" apa adanya.
+- [x] Pastikan halaman hasil membedakan **(a) tidak ada referensi relevan** ("Tidak ditemukan referensi yang cukup relevan pada basis pengetahuan saat ini.") dari **(b) layanan referensi tidak tersedia** (degradasi yang sah; teks berbeda, tidak menyiratkan "tidak ada bukti"). ⚠ VERIFIKASI pola degradasi saat ini di `RetrieveSubmissionEvidence`/`DetectionPresentation`.
+- [x] Tambahkan satu kalimat bantu bahwa pencarian hanya mencakup basis pengetahuan Hoaxlin, bukan seluruh internet (sudah ada pola serupa; pakai ulang, jangan menduplikasi disclaimer — maksimal 1 per halaman).
+- [x] Tampilan skor: **jangan** menambah pita "tinggi/sedang/rendah" untuk kemiripan kecuali ditopang data RD.3; pertahankan persentase "Kemiripan dengan teks Anda" apa adanya.
 - **Penerimaan:** test tampilan untuk kedua kasus; tampilan 375/768/1280.
 
 ### RD.7 (S) Laporan tahap
